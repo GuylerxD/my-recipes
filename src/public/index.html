@@ -1165,6 +1165,119 @@
     .meal-row.empty .meal-row-label { color: var(--text-muted); font-size: 0.85rem; }
     .meal-row-add { font-size: 0.88rem; font-weight: 600; color: var(--primary-text); }
 
+    /* Free-text meals ("3 משולשי פיצה האט") — no recipe, no photo */
+    .meal-row-icon {
+      width: 60px; height: 60px; border-radius: 12px; flex-shrink: 0;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    }
+    .slot-thumb.ff-thumb { display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--card-bg); }
+    .meal-row-items { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ff-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; line-height: 1.5;
+      color: var(--text-muted); background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 999px; padding: 0 7px; margin-inline-start: 6px; vertical-align: middle;
+    }
+    .ff-area { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .ff-area:empty { display: none; }
+    .ff-ask {
+      display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
+      padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; text-align: right;
+      background: var(--tag-active-bg); color: var(--tag-active-text); border: 0; font-size: 0.95rem; font-weight: 600;
+    }
+    .ff-ask span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ff-hint { font-size: 0.85rem; color: var(--text-muted); }
+    .ff-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ff-chip {
+      display: inline-flex; align-items: center; max-width: 100%; min-height: 40px;
+      border-radius: 999px; border: 1px solid var(--tag-border); background: var(--tag-bg); color: var(--tag-text);
+      overflow: hidden;
+    }
+    .ff-chip-main {
+      background: none; border: 0; color: inherit; cursor: pointer; font-size: 0.875rem; font-weight: 600;
+      padding: 8px 4px 8px 12px; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ff-chip-main small { font-weight: 500; color: var(--text-muted); }
+    .ff-chip-x {
+      background: none; border: 0; color: var(--text-muted); cursor: pointer; width: 36px; height: 40px; flex-shrink: 0; font-size: 1.1rem;
+    }
+    .ff-chip-x:hover { color: var(--danger); }
+    .ff-card {
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md);
+      padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .ff-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ff-card-label { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); }
+    .ff-conf { font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
+    .ff-conf.high { color: var(--olive-text); background: var(--olive-bg); border-color: var(--olive-border); }
+    .ff-conf.low { color: var(--warn); }
+    .ff-items { display: flex; flex-direction: column; gap: 8px; }
+    .ff-item {
+      display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px 36px; gap: 6px; align-items: end;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px;
+    }
+    .ff-item .form-control { min-height: 38px; padding: 6px 8px; }
+    .ff-item label { display: flex; flex-direction: column; gap: 2px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .ff-item-qty { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ff-item-x { width: 36px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; }
+    .ff-item-x:hover { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    @media (max-width: 420px) {
+      .ff-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; }
+      .ff-item .ff-item-name { grid-column: 1 / -1; }
+    }
+    .ff-totals { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ff-section-label { font-size: 0.8125rem; font-weight: 700; color: var(--text-muted); }
+    .ff-assume { display: flex; flex-direction: column; gap: 6px; }
+    .ff-assume-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.85rem; }
+    .ff-assume-row b { font-weight: 600; }
+    .ff-alt {
+      min-height: 32px; padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: 0.8125rem; font-weight: 600;
+      border: 1px dashed var(--slot-empty-border); background: transparent; color: var(--primary-text);
+    }
+    .ff-alt:hover { border-style: solid; }
+    .ff-note { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+    .ff-sources { font-size: 0.78rem; color: var(--text-muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .ff-sources a { color: var(--primary-text); }
+    .ff-fix { display: flex; gap: 6px; }
+    .ff-fix .form-control { flex: 1; min-width: 0; }
+    .ff-actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 12px; }
+    .ff-actions .btn-primary { flex-grow: 1; }
+    .ff-busy { font-size: 0.9rem; color: var(--text-muted); padding: 6px 2px; }
+    .ff-error { font-size: 0.9rem; color: var(--danger); line-height: 1.5; }
+
+    /* Chef bar on the daily planner */
+    .chef-bar {
+      display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    }
+    .chef-bar:focus-within { border-color: var(--primary-text); }
+    .chef-bar-icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 18px; background: var(--card-bg); display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+    .chef-bar-input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font-size: 1rem; outline: none; padding: 8px 2px; }
+    .chef-bar-input::placeholder { color: var(--text-muted); }
+    .chef-bar-send {
+      min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; cursor: pointer; flex-shrink: 0;
+      background: var(--tag-active-bg); color: var(--tag-active-text); font-weight: 700; font-size: 0.875rem;
+    }
+    .chef-bar-send:disabled { opacity: 0.6; cursor: default; }
+    .chef-result { display: flex; flex-direction: column; gap: 10px; }
+    .chef-result:empty { display: none; }
+    .chef-reply { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.55; color: var(--text); }
+    .chef-reply-text { flex: 1; min-width: 0; white-space: pre-line; }
+    .chef-suggest {
+      display: flex; gap: 10px; align-items: center; padding: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+    .chef-suggest img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .chef-suggest-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .chef-suggest-title { font-weight: 700; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chef-suggest-why { font-size: 0.8125rem; color: var(--text-muted); }
+    .ff-meal-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ff-meal-pick button {
+      min-height: 36px; padding: 4px 12px; border-radius: 999px; cursor: pointer; font-size: 0.8125rem; font-weight: 600;
+      border: 1px solid var(--tag-border); background: var(--tag-bg); color: var(--tag-text);
+    }
+    .ff-meal-pick button.selected { background: var(--tag-active-bg); color: var(--tag-active-text); border-color: var(--tag-active-bg); }
+
     .prep-chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .prep-chip {
       display: inline-flex;
@@ -1637,6 +1750,15 @@
             <h2 id="plannerDayHeading" class="planner-section-title">היום</h2>
             <button type="button" id="plannerViewToggle" class="link-btn" onclick="togglePlannerView()">לכל השבוע</button>
           </div>
+          <!-- Chef bar: log what you ate in free text, or ask what to eat -->
+          <form id="plannerChefBar" class="chef-bar" onsubmit="event.preventDefault(); sendPlannerChef();">
+            <span class="chef-bar-icon" aria-hidden="true">✨</span>
+            <input type="text" id="plannerChefInput" class="chef-bar-input" autocomplete="off" enterkeyhint="send"
+                   aria-label="ספרי לשף מה אכלת, או שאלי מה לאכול"
+                   placeholder="ספרי לשף: ״בצהריים אכלתי 2 טוסטים״ או ״מה לאכול בערב?״">
+            <button type="submit" id="plannerChefSend" class="chef-bar-send">שליחה</button>
+          </form>
+          <div id="plannerChefResult" class="chef-result" aria-live="polite"></div>
           <div id="plannerDayTotals" class="planner-day-totals"></div>
           <div id="plannerDayView" class="planner-day-view"></div>
           <div id="weeklyPlannerDaysGrid" class="planner-days-grid" style="display: none;"></div>
@@ -2044,8 +2166,12 @@
       </div>
 
       <div style="margin-bottom: 14px;">
-        <input type="text" id="chooseSearchInput" class="form-control" placeholder="חיפוש מתכון מהיר לפי שם..." oninput="filterChooseRecipes()">
+        <input type="text" id="chooseSearchInput" class="form-control" placeholder="חיפוש מתכון מהיר לפי שם..." autocomplete="off" enterkeyhint="go"
+               oninput="filterChooseRecipes()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askChefFromChooser(); }">
       </div>
+
+      <!-- Free text ("3 משולשי פיצה האט"): the chef estimates calories + protein -->
+      <div id="chooseFreeformArea" class="ff-area" aria-live="polite"></div>
 
       <div id="chooseModalRecipeList" style="display: grid; gap: 10px; max-height: 55vh; overflow-y: auto;">
         <!-- Recipes list items -->
@@ -3598,7 +3724,8 @@
       swap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>',
       close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
       circle: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>',
-      check: '<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6;"><path d="M5 12l4 4 10-10"/></svg>'
+      check: '<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.6;"><path d="M5 12l4 4 10-10"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
     };
     // =========================================================
     // TIP / FACT BUBBLES (content lives in cooking-tips.js)
@@ -3664,6 +3791,8 @@
     function resolveSlotRecipe(day, meal) {
       const slot = weeklyPlan[`${day}_${meal}`];
       if (!slot) return null;
+      // Free-text entries belong to one date; once that day has passed, the day name means next week.
+      if (isFreeformSlot(slot)) return slot.date && slot.date !== upcomingDateKey(day) ? null : slot;
       let recipe = null;
       if (slot.title && slot.title !== 'undefined') {
         recipe = slot;
@@ -3764,6 +3893,27 @@
       renderWeeklyPlanner();
     }
 
+    /** A slot marked "eaten" got new content (another recipe / edited free text): resend its values. */
+    function refreshEatenEntry(day, meal) {
+      if (!isEaten(day, meal)) return;
+      const recipe = resolveSlotRecipe(day, meal);
+      const log = getEatenLog();
+      const today = localDateKey();
+      const slotKey = `${day}_${meal}`;
+      if (!log[today] || !log[today][slotKey]) return;
+      if (!recipe) {
+        delete log[today][slotKey];
+      } else {
+        log[today][slotKey] = {
+          ...log[today][slotKey],
+          title: recipe.title || '',
+          calories: Math.round(Number(recipe.calories) || 0),
+          protein: Math.round((Number(recipe.protein_grams) || 0) * 10) / 10,
+        };
+      }
+      try { localStorage.setItem(EATEN_LOG_KEY, JSON.stringify(log)); } catch (e) {}
+    }
+
     function plannerEatButton(day, meal, mealTitle, { hero = false } = {}) {
       if (!isTodayDay(day)) return '';
       const eaten = isEaten(day, meal);
@@ -3773,14 +3923,17 @@
       return `<button type="button" class="${cls} ${eaten ? 'eaten' : ''}" aria-pressed="${eaten}" aria-label="${eaten ? 'ביטול סימון אכלתי' : 'אכלתי'}: ${safeTitle}" title="${eaten ? 'ביטול אכלתי' : 'אכלתי'}" onclick="event.stopPropagation(); toggleEaten('${escapeHtml(day)}', '${escapeHtml(meal)}')">${label}</button>`;
     }
 
-    function plannerMealActions(day, meal, mealTitle) {
+    function plannerMealActions(day, meal, mealTitle, { freeform = false } = {}) {
       const safeDay = escapeHtml(day);
       const safeMeal = escapeHtml(meal);
       const safeTitle = escapeHtml(mealTitle);
+      const swap = freeform
+        ? `<button type="button" class="icon-btn" aria-label="עריכת ${safeTitle}" title="עריכה" onclick="event.stopPropagation(); openRecipeChooser('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.edit}</button>`
+        : `<button type="button" class="icon-btn" aria-label="החלפת ${safeTitle}" title="החלפה" onclick="event.stopPropagation(); openRecipeChooser('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.swap}</button>`;
       return `
         <div class="meal-actions">
           ${plannerEatButton(day, meal, mealTitle)}
-          <button type="button" class="icon-btn" aria-label="החלפת ${safeTitle}" title="החלפה" onclick="event.stopPropagation(); openRecipeChooser('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.swap}</button>
+          ${swap}
           <button type="button" class="icon-btn danger" aria-label="הסרת ${safeTitle}" title="הסרה" onclick="event.stopPropagation(); removeSlot('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.close}</button>
         </div>
       `;
@@ -3788,6 +3941,8 @@
 
     function selectPlannerDay(index) {
       plannerSelectedDay = index;
+      // An open chef-bar result follows the day on screen (that's where "שמירה" will put it)
+      if (ffState.bar) ffState.bar.day = DAYS[index];
       plannerViewMode = 'day';
       try { localStorage.setItem('plannerViewMode', 'day'); } catch (e) {}
       renderWeeklyPlanner();
@@ -3853,6 +4008,11 @@
       const dayView = document.getElementById('plannerDayView');
       const weekGrid = document.getElementById('weeklyPlannerDaysGrid');
 
+      const chefBar = document.getElementById('plannerChefBar');
+      const chefResult = document.getElementById('plannerChefResult');
+      if (chefBar) chefBar.style.display = isWeek ? 'none' : '';
+      if (chefResult) chefResult.style.display = isWeek ? 'none' : '';
+
       if (isWeek) {
         if (heading) heading.textContent = 'כל השבוע';
         totalsEl.style.display = 'none';
@@ -3865,6 +4025,7 @@
       weekGrid.style.display = 'none';
       totalsEl.style.display = '';
       dayView.style.display = '';
+      renderPlannerChefResult();
 
       const day = DAYS[plannerSelectedDay];
       if (heading) {
@@ -3885,16 +4046,18 @@
       `;
 
       // Hero: today → the meal for the current hour (or the next planned one); other days → lunch, else dinner.
+      // Only real recipes are heroes ("להתחיל לבשל"); free-text entries stay as rows.
+      const cookable = f => f.recipe && !isFreeformSlot(f.recipe);
       let hero = null;
       if (plannerSelectedDay === todayIdx) {
         const nowIdx = currentMealIndex();
-        hero = filled.slice(nowIdx).find(f => f.recipe)
-          || filled.slice(0, nowIdx).reverse().find(f => f.recipe)
+        hero = filled.slice(nowIdx).find(cookable)
+          || filled.slice(0, nowIdx).reverse().find(cookable)
           || null;
       } else {
-        hero = filled.find(f => f.recipe && f.meal === 'צהריים')
-          || filled.find(f => f.recipe && f.meal === 'ארוחת ערב')
-          || filledOnly[0]
+        hero = filled.find(f => cookable(f) && f.meal === 'צהריים')
+          || filled.find(f => cookable(f) && f.meal === 'ארוחת ערב')
+          || filled.find(cookable)
           || null;
       }
 
@@ -3903,7 +4066,7 @@
         // Empty day: a friendly note + a general tip instead of just empty slots
         html += `
           <div class="empty-state" style="text-align: right;">
-            <p>${plannerSelectedDay === todayIdx ? 'עוד לא שובצו ארוחות להיום.' : `עוד לא שובצו ארוחות ליום ${escapeHtml(day)}.`} אפשר לשבץ מנה בכל אחת מהארוחות למטה.</p>
+            <p>${plannerSelectedDay === todayIdx ? 'עוד לא שובצו ארוחות להיום.' : `עוד לא שובצו ארוחות ליום ${escapeHtml(day)}.`} אפשר לשבץ מנה בכל אחת מהארוחות למטה, או לספר לשף מה אכלת.</p>
             ${tipBubbleHtml(generalTipText(plannerSelectedDay))}
           </div>
         `;
@@ -3939,8 +4102,24 @@
           return `
             <button type="button" class="meal-row empty" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
               <span class="meal-row-label">${safeMeal}</span>
-              <span class="meal-row-add">+ שיבוץ מנה</span>
+              <span class="meal-row-add">+ מנה או מה אכלתי</span>
             </button>
+          `;
+        }
+        if (isFreeformSlot(recipe)) {
+          const safeTitle = escapeHtml(recipe.title);
+          const itemsText = freeformItemsSummary(recipe);
+          return `
+            <div class="meal-row ${isEaten(day, meal) ? 'eaten' : ''}" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
+              <span class="meal-row-icon" aria-hidden="true">${freeformEmoji(recipe)}</span>
+              <div class="meal-row-info">
+                <span class="meal-row-label">${safeMeal}<span class="ff-badge">${recipe.source === 'manual' ? 'רשום ידנית' : 'חישוב השף'}</span></span>
+                <span class="meal-row-title" title="${safeTitle}">${safeTitle}</span>
+                ${itemsText ? `<span class="meal-row-items" title="${escapeHtml(itemsText)}">${escapeHtml(itemsText)}</span>` : ''}
+                <span class="meal-row-meta">${Number(recipe.calories) || 0} קל׳ · ${Number(recipe.protein_grams) || 0} ג׳ חלבון</span>
+              </div>
+              ${plannerMealActions(day, meal, recipe.title, { freeform: true })}
+            </div>
           `;
         }
         const safeId = escapeHtml(recipe.id || recipe.recipeId || '');
@@ -3991,7 +4170,7 @@
       const seen = new Set();
       DAYS.forEach(day => MEALS.forEach(meal => {
         const recipe = resolveSlotRecipe(day, meal);
-        if (!recipe) return;
+        if (!recipe || isFreeformSlot(recipe)) return; // free-text meals have nothing to buy
         const full = allRecipes.find(r => String(r.id) === String(recipe.id || recipe.recipeId)) || recipe;
         getRecipeIngredients(full).forEach(ing => {
           const name = String(typeof ing === 'string' ? ing : (ing.name || '')).trim();
@@ -4078,43 +4257,35 @@
         let totalProt = 0;
 
         const slotsHtml = MEALS.map(meal => {
-          const key = `${day}_${meal}`;
-          const slot = weeklyPlan[key];
-          let recipe = null;
+          const recipe = resolveSlotRecipe(day, meal);
 
-          if (slot) {
-            if (slot.title && slot.title !== 'undefined') {
-              recipe = slot;
-            } else if (slot.recipeId) {
-              recipe = allRecipes.find(r => String(r.id) === String(slot.recipeId));
-            } else {
-              recipe = allRecipes.find(r => String(r.id) === String(slot));
-            }
-          }
-
-          if (recipe && recipe.title && recipe.title !== 'undefined') {
+          if (recipe) {
             const cal = Number(recipe.calories) || 0;
             const prot = Number(recipe.protein_grams) || 0;
             totalCal += cal;
             totalProt += prot;
-            const img = getSmartRecipeImage(recipe);
+            const freeform = isFreeformSlot(recipe);
             const safeTitle = escapeHtml(recipe.title);
             const safeDay = escapeHtml(day);
             const safeMeal = escapeHtml(meal);
             const safeId = escapeHtml(recipe.id || recipe.recipeId || '');
+            const openJs = freeform ? `openRecipeChooser('${safeDay}', '${safeMeal}')` : `openRecipeDetails('${safeId}')`;
+            const thumb = freeform
+              ? `<span class="slot-thumb ff-thumb" aria-hidden="true">${freeformEmoji(recipe)}</span>`
+              : `<img class="slot-thumb" src="${escapeHtml(getSmartRecipeImage(recipe))}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">`;
 
             return `
-              <div class="meal-slot filled" style="cursor: pointer;" onclick="openRecipeDetails('${safeId}')">
+              <div class="meal-slot filled" style="cursor: pointer;" onclick="${openJs}">
                 <div class="slot-label">${safeMeal}</div>
                 <div class="slot-content">
-                  <img class="slot-thumb" src="${escapeHtml(img)}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
+                  ${thumb}
                   <div class="slot-info">
                     <div class="slot-title" title="${safeTitle}">${safeTitle}</div>
                     <div class="slot-meta">🔥 ${cal} קל' | 💪 ${prot}g חלבון</div>
                   </div>
                 </div>
                 <div class="slot-actions">
-                  <button class="btn btn-sm btn-outline" style="padding: 2px 8px; font-size: 0.8125rem;" onclick="event.stopPropagation(); openRecipeChooser('${safeDay}', '${safeMeal}')">החלף</button>
+                  <button class="btn btn-sm btn-outline" style="padding: 2px 8px; font-size: 0.8125rem;" onclick="event.stopPropagation(); openRecipeChooser('${safeDay}', '${safeMeal}')">${freeform ? 'עריכה' : 'החלף'}</button>
                   <button class="btn btn-sm btn-danger" style="padding: 2px 8px; font-size: 0.8125rem;" onclick="event.stopPropagation(); removeSlot('${safeDay}', '${safeMeal}')">&times;</button>
                 </div>
               </div>
@@ -4125,7 +4296,7 @@
             return `
               <div class="meal-slot empty" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
                 <div class="slot-label">${safeMeal}</div>
-                <div style="font-size: 0.85rem; color: var(--primary-text); font-weight: 700;">+ שיבוץ מתכון</div>
+                <div style="font-size: 0.85rem; color: var(--primary-text); font-weight: 700;">+ מנה או מה אכלתי</div>
               </div>
             `;
           }
@@ -4184,8 +4355,12 @@
 
     function openWeekendPrepChooser() {
       activeSlotTarget = { isWeekendPrep: true };
+      ffState.modal = null;
+      document.getElementById('chooseFreeformArea').innerHTML = '';
+      document.getElementById('chooseModalRecipeList').style.display = 'grid';
       document.getElementById('chooseModalTitle').textContent = 'הוספת הכנת בסיס לסופ"ש';
       document.getElementById('chooseModalSubtitle').textContent = 'בחרי מתכון שהוגדר כהכנת בסיס (רטבים, ממרחים, לחמים)';
+      document.getElementById('chooseSearchInput').placeholder = 'חיפוש מתכון מהיר לפי שם...';
       document.getElementById('chooseSearchInput').value = '';
       document.getElementById('chooseRecipeModal').classList.add('open');
       const baseRecipes = allRecipes.filter(r => Boolean(r.is_base_prep));
@@ -4245,16 +4420,33 @@
 
     function openRecipeChooser(day, meal) {
       activeSlotTarget = { day, meal };
-      document.getElementById('chooseModalTitle').textContent = `שיבוץ מתכון ליום ${day}`;
-      document.getElementById('chooseModalSubtitle').textContent = `בחר מתכון מהמאגר לארוחת ${meal}`;
-      document.getElementById('chooseSearchInput').value = '';
+      const current = resolveSlotRecipe(day, meal);
+      const input = document.getElementById('chooseSearchInput');
+      document.getElementById('chooseModalTitle').textContent = `${meal} · יום ${day}`;
+      document.getElementById('chooseModalSubtitle').textContent = current && !isFreeformSlot(current)
+        ? `כרגע: ${current.title}. אפשר לבחור מתכון אחר, או לכתוב מה אכלת במקום`
+        : 'בחרי מתכון מהמאגר, או כתבי מה אכלת והשף יחשב קלוריות וחלבון';
+      input.placeholder = 'חיפוש מתכון, או מה אכלת (למשל: 3 משולשי פיצה האט)';
+      input.value = '';
+      ffState.modal = { day, meal };
+      if (isFreeformSlot(current)) {
+        // Editing an existing free-text entry: open its card
+        ffState.modal.entry = cloneFreeform(current);
+        ffState.modal.editing = true;
+        ffState.modal.text = current.text || current.title;
+        input.value = current.text || '';
+      }
       document.getElementById('chooseRecipeModal').classList.add('open');
-      renderChooseRecipesList(allRecipes);
+      filterChooseRecipes();
     }
 
     function closeChooseRecipeModal() {
       document.getElementById('chooseRecipeModal').classList.remove('open');
       activeSlotTarget = null;
+      ffState.modal = null;
+      const area = document.getElementById('chooseFreeformArea');
+      if (area) area.innerHTML = '';
+      document.getElementById('chooseModalRecipeList').style.display = 'grid';
     }
 
     function filterChooseRecipes() {
@@ -4266,15 +4458,17 @@
       const filtered = sourceList.filter(r => {
         return (r.title || '').toLowerCase().includes(query) ||
                (r.description || '').toLowerCase().includes(query) ||
-               (r.tags || '').toLowerCase().includes(query);
+               getRecipeTags(r).join(' ').toLowerCase().includes(query);
       });
       renderChooseRecipesList(filtered);
+      renderChooserFreeform();
     }
 
     function renderChooseRecipesList(recipes) {
       const container = document.getElementById('chooseModalRecipeList');
       if (recipes.length === 0) {
-        container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">לא נמצאו מתכונים מתאימים.</div>';
+        const freeText = ffState.modal && (document.getElementById('chooseSearchInput').value || '').trim().length >= 2;
+        container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px;">${freeText ? 'אין מתכון כזה במאגר. השף יכול לחשב את זה (הכפתור למעלה, או Enter).' : 'לא נמצאו מתכונים מתאימים.'}</div>`;
         return;
       }
 
@@ -4305,13 +4499,16 @@
       const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
       if (!recipe) return;
 
-      const key = `${activeSlotTarget.day}_${activeSlotTarget.meal}`;
-      weeklyPlan[key] = recipe;
-      saveStoredPlan(weeklyPlan);
-      persistSlotToBackend(activeSlotTarget.day, activeSlotTarget.meal, recipe.id);
-
+      assignRecipeToSlot(activeSlotTarget.day, activeSlotTarget.meal, recipe);
       closeChooseRecipeModal();
       renderWeeklyPlanner();
+    }
+
+    function assignRecipeToSlot(day, meal, recipe) {
+      weeklyPlan[`${day}_${meal}`] = recipe;
+      saveStoredPlan(weeklyPlan);
+      persistSlotToBackend(day, meal, recipe.id);
+      refreshEatenEntry(day, meal);
     }
 
     function removeSlot(day, meal) {
@@ -4335,6 +4532,814 @@
       pendingAssignRecipeId = recipe.id;
       document.getElementById('quickAssignRecipeName').textContent = recipe.title;
       document.getElementById('quickAssignSlotModal').classList.add('open');
+    }
+
+    // =========================================================
+    // FREE-TEXT MEALS ("3 משולשי פיצה האט", "2 עוגיות ותה")
+    // The chef (Gemini) estimates calories + protein; the entry sits in the
+    // slot like a recipe, so day totals and "אכלתי" work unchanged.
+    // Slot shape: { kind: 'freeform', title, text, items: [{ name, quantity, calories, protein_grams }],
+    //   calories, protein_grams, assumptions: [{ assumed, alternatives }], confidence, note,
+    //   source: 'ai' | 'ai-web' | 'manual', sources: [{ title, uri }], date: 'YYYY-MM-DD', at }
+    // `date` is the slot's actual date: the entry disappears once that day has passed.
+    // =========================================================
+    const QUICK_MEALS_KEY = 'my_recipes_quick_meals';
+    const QUICK_MEALS_MAX = 12;
+    // UI state per host: 'modal' (the add-meal window) and 'bar' (the chef bar on the planner).
+    const ffState = { modal: null, bar: null };
+
+    function isFreeformSlot(slot) {
+      return !!slot && typeof slot === 'object' && slot.kind === 'freeform';
+    }
+
+    /** Date of the next occurrence of `day` (today counts), matching the planner's "from today" strip. */
+    function upcomingDateKey(day) {
+      const idx = DAYS.indexOf(day);
+      const now = new Date();
+      const offset = idx < 0 ? 0 : (idx - now.getDay() + 7) % 7;
+      return localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset));
+    }
+
+    /** Drops free-text entries whose date has passed (their weekday now means next week). */
+    function pruneStaleFreeform(plan) {
+      let changed = false;
+      Object.keys(plan).forEach(key => {
+        const slot = plan[key];
+        if (!isFreeformSlot(slot)) return;
+        const day = key.split('_')[0];
+        if (slot.date && slot.date !== upcomingDateKey(day)) {
+          delete plan[key];
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    const round1 = n => Math.round((Number(n) || 0) * 10) / 10;
+
+    function freeformTotals(items) {
+      const list = Array.isArray(items) ? items : [];
+      return {
+        calories: Math.round(list.reduce((s, i) => s + (Number(i.calories) || 0), 0)),
+        protein_grams: round1(list.reduce((s, i) => s + (Number(i.protein_grams) || 0), 0))
+      };
+    }
+
+    function freeformItemsSummary(entry) {
+      const items = Array.isArray(entry.items) ? entry.items : [];
+      const text = items.map(i => [i.quantity, i.name].filter(Boolean).join(' ')).join(' · ');
+      return text === entry.title ? '' : text;
+    }
+
+    const FREEFORM_EMOJI = [
+      [/פיצ/, '🍕'], [/עוגי|ביסקוו|קרקר|וופל/, '🍪'], [/עוג(ה|ת)|מאפה|קרואסון|בורקס/, '🥐'],
+      [/שוקולד|במבה|ביסלי|חטיף|צ׳יפס|ציפס/, '🍫'], [/גלידה|ארטיק/, '🍦'], [/המבורגר|בורגר/, '🍔'],
+      [/סושי/, '🍣'], [/פסטה|ספגטי|לזניה|נודלס/, '🍝'], [/סלט/, '🥗'],
+      [/שווארמה|פלאפל|סביח/, '🥙'], [/טוסט|כריך|סנדוויץ|לחם|בייגל|פיתה|לחמני/, '🥪'],
+      [/ביצ|חביתה|שקשוקה/, '🍳'], [/מרק/, '🍲'], [/יוגורט|קוטג|גבינ|חלב/, '🥛'],
+      [/פרי|תפוח|בננה|ענב|תות|אבטיח|תמר/, '🍎'], [/(^|[\s,ו])תה($|[\s,])|קפה|הפוך|אספרסו/, '☕'],
+      [/מיץ|קולה|סודה|משקה/, '🥤']
+    ];
+
+    function freeformEmoji(entry) {
+      const text = [entry.title, ...(entry.items || []).map(i => i.name)].join(' ');
+      const hit = FREEFORM_EMOJI.find(([re]) => re.test(text));
+      return hit ? hit[1] : '🍽️';
+    }
+
+    function cloneFreeform(entry) {
+      return JSON.parse(JSON.stringify(entry));
+    }
+
+    function cleanFreeformItem(i) {
+      return {
+        name: String(i?.name || '').trim().slice(0, 80),
+        quantity: String(i?.quantity || '').trim().slice(0, 40),
+        calories: Math.max(0, Math.round(Number(i?.calories) || 0)),
+        protein_grams: Math.max(0, round1(i?.protein_grams))
+      };
+    }
+
+    // ---------- Recent free-text meals: one tap, no AI call ----------
+    const quickKey = t => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+    function getQuickMeals() {
+      try {
+        const list = JSON.parse(localStorage.getItem(QUICK_MEALS_KEY) || '[]');
+        return Array.isArray(list) ? list.filter(q => q && q.title && Array.isArray(q.items)) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQuickMeals(list) {
+      try { localStorage.setItem(QUICK_MEALS_KEY, JSON.stringify(list.slice(0, QUICK_MEALS_MAX))); } catch (e) {}
+    }
+
+    function rememberQuickMeal(entry) {
+      const key = quickKey(entry.title);
+      if (!key) return;
+      const rest = getQuickMeals().filter(q => quickKey(q.title) !== key);
+      saveQuickMeals([{ title: entry.title, text: entry.text || '', items: entry.items, source: entry.source || 'manual', usedAt: Date.now() }, ...rest]);
+    }
+
+    function forgetQuickMeal(index) {
+      const list = getQuickMeals();
+      list.splice(index, 1);
+      saveQuickMeals(list);
+      renderChooserFreeform();
+    }
+
+    function useQuickMeal(index) {
+      const st = ffState.modal;
+      const quick = getQuickMeals()[index];
+      if (!st || !quick) return;
+      const { day, meal } = st;
+      const res = saveFreeformToSlot(day, meal, { ...quick, items: quick.items.map(cleanFreeformItem) });
+      if (!res) return;
+      closeChooseRecipeModal();
+      renderWeeklyPlanner();
+      toastFreeformSaved(res, day, meal);
+    }
+
+    // ---------- Saving / undo ----------
+    function clearBackendSlot(day, meal) {
+      if (!backendAvailable) return;
+      // The server's weekly_plan only knows recipe ids: free-text entries live on the device,
+      // so the server's slot is cleared (otherwise it would bring the old recipe back on load).
+      fetch('/api/weekly-plan', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ day_of_week: day, meal_type: meal })
+      }).catch(() => {});
+    }
+
+    /** Puts a free-text entry in a slot. append: add its items to the free-text entry already there. */
+    function saveFreeformToSlot(day, meal, draft, { append = false } = {}) {
+      const key = `${day}_${meal}`;
+      const previous = weeklyPlan[key];
+      const ownItems = (draft.items || []).map(cleanFreeformItem).filter(i => i.name);
+      if (ownItems.length === 0) return null;
+      const ownTitle = String(draft.title || '').trim() || ownItems.map(i => i.name).join(' + ');
+      let items = ownItems;
+      let title = ownTitle;
+      let text = String(draft.text || '').trim();
+      const current = resolveSlotRecipe(day, meal);
+      if (append && isFreeformSlot(current)) {
+        items = [...current.items.map(cleanFreeformItem), ...ownItems];
+        title = `${current.title} + ${ownTitle}`;
+        text = [current.text, text].filter(Boolean).join(' + ');
+      }
+      const slot = {
+        kind: 'freeform',
+        title: title.slice(0, 120),
+        text,
+        items,
+        ...freeformTotals(items),
+        assumptions: Array.isArray(draft.assumptions) ? draft.assumptions : [],
+        confidence: draft.confidence || '',
+        note: draft.note || '',
+        source: draft.source || 'manual',
+        sources: Array.isArray(draft.sources) ? draft.sources : [],
+        date: upcomingDateKey(day),
+        at: Date.now()
+      };
+      weeklyPlan[key] = slot;
+      saveStoredPlan(weeklyPlan);
+      clearBackendSlot(day, meal);
+      refreshEatenEntry(day, meal);
+      rememberQuickMeal({ title: ownTitle, text: draft.text, items: ownItems, source: slot.source });
+      return { slot, previous };
+    }
+
+    function restoreSlot(day, meal, previous) {
+      const key = `${day}_${meal}`;
+      if (previous) weeklyPlan[key] = previous;
+      else delete weeklyPlan[key];
+      saveStoredPlan(weeklyPlan);
+      const prevId = previous && !isFreeformSlot(previous) ? (previous.id || previous.recipeId) : null;
+      if (prevId) persistSlotToBackend(day, meal, prevId);
+      refreshEatenEntry(day, meal);
+      renderWeeklyPlanner();
+    }
+
+    function toastFreeformSaved(res, day, meal) {
+      const where = day === DAYS[new Date().getDay()] ? meal : `${meal} · יום ${day}`;
+      showToast(`✓ ״${res.slot.title}״ נרשם ב${where} · ${res.slot.calories} קל׳`, {
+        action: { label: 'ביטול', onClick: () => restoreSlot(day, meal, res.previous) }
+      });
+    }
+
+    // ---------- Gemini: free text → items with calories + protein ----------
+    const FREEFORM_ENTRY_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        title: { type: 'STRING' },
+        items: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              name: { type: 'STRING' },
+              quantity: { type: 'STRING' },
+              calories: { type: 'INTEGER' },
+              protein_grams: { type: 'NUMBER' }
+            },
+            required: ['name', 'quantity', 'calories', 'protein_grams']
+          }
+        },
+        assumptions: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: { assumed: { type: 'STRING' }, alternatives: { type: 'ARRAY', items: { type: 'STRING' } } },
+            required: ['assumed', 'alternatives']
+          }
+        },
+        confidence: { type: 'STRING', enum: ['high', 'medium', 'low'] },
+        note: { type: 'STRING' }
+      },
+      required: ['title', 'items', 'assumptions', 'confidence']
+    };
+
+    const FREEFORM_RULES = `המשתמשת גרה בישראל: מותגים, רשתות ומנות לפי הגרסה הישראלית (למשל פיצה האט ישראל, דומינוס ישראל, מקדונלד'ס ישראל, אסם, עלית, שטראוס, תנובה).
+כללים לרישום מה שנאכל (entry):
+1. items: פריט לכל מאכל או משקה. name: שם קצר וברור בעברית, כולל המותג אם ידוע. quantity: הכמות שנאכלה כפי שהבנת ("3 משולשים", "כוס", "2 יחידות").
+2. calories ו-protein_grams: הסכום לכל הכמות של הפריט (לא ליחידה אחת). מספר אחד סביר, לא טווח.
+3. אם לא צוינה כמות — הנח מנה רגילה אחת וציין זאת ב-assumptions.
+4. assumptions: עד 3 הנחות שמשנות את המספרים באופן משמעותי (גודל, סוג בצק, סוכר בתה, רוטב). לכל הנחה עד 3 חלופות קצרות ומציאותיות ב-alternatives. בלי הנחות שוליות.
+5. confidence: high למוצר ממותג או רשת עם ערכים ידועים וכמות ברורה; medium להערכה סבירה; low כשהתיאור כללי מאוד.
+6. title: שם קצר לכל מה שנאכל (עד 6 מילים), למשל "3 משולשי פיצה האט".
+7. note: משפט קצר אחד לכל היותר, או ריק. בלי מוסר ובלי הטפה.
+8. אם הטקסט לא מתאר אוכל או שתייה — items ריק ו-note שמסביר בקצרה.`;
+
+    function freeformSystemInstruction(web) {
+      const base = `אתה תזונאי שמעריך ערכים תזונתיים של מה שהמשתמשת אכלה, מתוך תיאור חופשי. ענה בעברית.\n${FREEFORM_RULES}`;
+      if (!web) return base;
+      return `${base}
+חפש בגוגל את הערכים התזונתיים הרשמיים (אתר הרשת או היצרן, תווית המוצר, טבלאות ערכים מוכרות) והשתמש בהם; confidence=high רק אם מצאת ערכים רשמיים למוצר עצמו.
+החזר JSON בלבד, בלי טקסט נוסף, במבנה:
+{"title": "...", "items": [{"name": "...", "quantity": "...", "calories": 0, "protein_grams": 0}], "assumptions": [{"assumed": "...", "alternatives": ["..."]}], "confidence": "high|medium|low", "note": "..."}`;
+    }
+
+    function normalizeFreeformEntry(raw, text, source) {
+      const items = (Array.isArray(raw?.items) ? raw.items : []).map(cleanFreeformItem).filter(i => i.name);
+      if (items.length === 0) {
+        throw new Error(String(raw?.note || '').trim() || 'השף לא זיהה בטקסט מאכל או משקה. נסי לנסח אחרת.');
+      }
+      const assumptions = (Array.isArray(raw.assumptions) ? raw.assumptions : [])
+        .map(a => (typeof a === 'string'
+          ? { assumed: a.trim(), alternatives: [] }
+          : { assumed: String(a?.assumed || '').trim(), alternatives: stringList(a?.alternatives).slice(0, 3) }))
+        .filter(a => a.assumed)
+        .slice(0, 3);
+      return {
+        kind: 'freeform',
+        title: String(raw.title || '').trim().slice(0, 80) || String(text).slice(0, 80),
+        text: String(text || ''),
+        items,
+        assumptions,
+        confidence: ['high', 'medium', 'low'].includes(raw.confidence) ? raw.confidence : 'medium',
+        note: String(raw.note || '').trim(),
+        source,
+        sources: []
+      };
+    }
+
+    async function estimateFreeformMeal(apiKey, text, { web = false, previous = null, correction = '' } = {}) {
+      let prompt = `מה אכלתי: ${text}`;
+      if (previous) {
+        prompt += `\n\nההערכה הקודמת שלך:\n${JSON.stringify({
+          title: previous.title,
+          items: previous.items,
+          assumptions: (previous.assumptions || []).map(a => a.assumed)
+        })}`;
+      }
+      if (correction) prompt += `\n\nתיקון שלי: ${correction}\nעדכן את ההערכה בהתאם.`;
+      else if (web) prompt += '\n\nבדוק ברשת את הערכים המדויקים ועדכן את ההערכה.';
+
+      const opts = {
+        systemInstruction: freeformSystemInstruction(web),
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        temperature: 0.2,
+        rounds: 2,
+        timeoutMs: web ? 40000 : 25000,
+        deadlineMs: web ? 60000 : 45000
+      };
+      if (web) opts.tools = [{ google_search: {} }];
+      else opts.responseSchema = FREEFORM_ENTRY_SCHEMA;
+
+      const { text: out, candidate } = await window.GeminiClient.generateWithMeta(apiKey, opts);
+      const entry = normalizeFreeformEntry(window.GeminiClient.parseJson(out), text, web ? 'ai-web' : 'ai');
+      if (web) {
+        entry.sources = (candidate?.groundingMetadata?.groundingChunks || [])
+          .map(c => c && c.web)
+          .filter(w => w && /^https?:\/\//.test(String(w.uri || '')))
+          .slice(0, 3)
+          .map(w => ({ title: String(w.title || 'מקור').slice(0, 60), uri: String(w.uri) }));
+      }
+      return entry;
+    }
+
+    function rerenderFreeform(host) {
+      if (host === 'modal') renderChooserFreeform();
+      else renderPlannerChefResult();
+    }
+
+    async function runFreeformEstimate(host, text, { web = false, correction = '' } = {}) {
+      const st = ffState[host];
+      if (!st || !text) return;
+      st.text = text;
+      const apiKey = getChefApiKey();
+      if (!apiKey) {
+        st.error = 'כדי שהשף יחשב, צריך לחבר מפתח Gemini (חינמי, לוקח דקה). אפשר גם לרשום ידנית.';
+        st.needsKey = true;
+        rerenderFreeform(host);
+        return;
+      }
+      const previous = (web || correction) ? st.entry : null;
+      const token = st.token = (st.token || 0) + 1;
+      Object.assign(st, { busy: web ? 'web' : 'estimate', error: '', needsKey: false });
+      if (!previous) st.entry = null;
+      rerenderFreeform(host);
+      try {
+        const entry = await estimateFreeformMeal(apiKey, text, { web, previous, correction });
+        if (ffState[host] !== st || st.token !== token) return; // closed or superseded
+        st.entry = entry;
+        st.fix = '';
+      } catch (err) {
+        if (ffState[host] !== st || st.token !== token) return;
+        st.error = '⚠️ ' + (err.message || 'משהו השתבש');
+        st.needsKey = err.status === 400 || err.status === 403;
+      } finally {
+        if (ffState[host] === st && st.token === token) {
+          st.busy = '';
+          rerenderFreeform(host);
+        }
+      }
+    }
+
+    // ---------- The add-meal window ----------
+    function askChefFromChooser() {
+      if (!ffState.modal || !activeSlotTarget || activeSlotTarget.isWeekendPrep) return;
+      const text = document.getElementById('chooseSearchInput').value.trim();
+      if (text.length < 2) return;
+      ffState.modal.editing = false;
+      runFreeformEstimate('modal', text);
+    }
+
+    function renderChooserFreeform() {
+      const area = document.getElementById('chooseFreeformArea');
+      const list = document.getElementById('chooseModalRecipeList');
+      if (!area || !list) return;
+      const st = ffState.modal;
+      if (!st || !activeSlotTarget || activeSlotTarget.isWeekendPrep) {
+        area.innerHTML = '';
+        list.style.display = 'grid';
+        return;
+      }
+      if (st.entry || st.busy || st.error) {
+        list.style.display = 'none';
+        area.innerHTML = renderFreeformCard('modal');
+        return;
+      }
+      list.style.display = 'grid';
+      const raw = document.getElementById('chooseSearchInput').value.trim();
+      const q = quickKey(raw);
+      const quick = getQuickMeals()
+        .map((m, i) => ({ m, i }))
+        .filter(({ m }) => !q || quickKey(m.title).includes(q) || quickKey(m.text).includes(q))
+        .slice(0, 8);
+
+      let html = '';
+      if (raw.length >= 2) {
+        html += `<button type="button" class="ff-ask" onclick="askChefFromChooser()"><span>✨ השף יחשב: ״${escapeHtml(raw)}״</span></button>`;
+      }
+      if (quick.length > 0) {
+        html += `
+          <div class="ff-section-label">אכלת לאחרונה · הקשה אחת לרישום</div>
+          <div class="ff-chips">
+            ${quick.map(({ m, i }) => `
+              <span class="ff-chip">
+                <button type="button" class="ff-chip-main" title="${escapeHtml(m.title)}" onclick="useQuickMeal(${i})">${freeformEmoji(m)} ${escapeHtml(m.title)} <small>· ${freeformTotals(m.items).calories} קל׳</small></button>
+                <button type="button" class="ff-chip-x" aria-label="הסרת ${escapeHtml(m.title)} מהרשימה" title="הסרה מהרשימה" onclick="forgetQuickMeal(${i})">×</button>
+              </span>`).join('')}
+          </div>`;
+      }
+      if (!raw) {
+        html += `<p class="ff-hint">אכלת משהו שלא במאגר? כתבי אותו בשדה למעלה, למשל ״2 עוגיות אוסם וכוס תה״, והשף יחשב. <button type="button" class="link-btn" style="padding: 0;" onclick="startManualFreeform('modal')">או רישום ידני</button></p>`;
+      }
+      area.innerHTML = html;
+    }
+
+    function startManualFreeform(host) {
+      const st = ffState[host];
+      if (!st) return;
+      const text = host === 'modal' ? document.getElementById('chooseSearchInput').value.trim() : (st.text || '');
+      st.token = (st.token || 0) + 1; // cancels a running estimate
+      Object.assign(st, {
+        busy: '', error: '', needsKey: false, editing: false,
+        entry: { kind: 'freeform', title: text, text, items: [{ name: text, quantity: '', calories: 0, protein_grams: 0 }], assumptions: [], confidence: '', note: '', source: 'manual', sources: [] }
+      });
+      rerenderFreeform(host);
+      focusLastFreeformInput(host, 'input[type="number"]');
+    }
+
+    function focusLastFreeformInput(host, selector) {
+      const root = document.getElementById(host === 'modal' ? 'chooseFreeformArea' : 'plannerChefResult');
+      const inputs = root ? root.querySelectorAll(`.ff-item ${selector}`) : [];
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+
+    // ---------- The estimate card (shared by the window and the chef bar) ----------
+    const CONFIDENCE_LABEL = { high: 'ערכים מוכרים', medium: 'הערכה', low: 'הערכה גסה' };
+
+    function ffSaveButtons(host) {
+      const st = ffState[host];
+      const dis = st.busy ? 'disabled' : '';
+      if (!st.day || !st.meal) return '';
+      const current = resolveSlotRecipe(st.day, st.meal);
+      if (st.editing || !current) {
+        const label = st.editing ? 'שמירת השינויים' : `שמירה ב${st.meal}`;
+        return `<button type="button" class="btn btn-primary btn-sm" ${dis} onclick="ffSave('${host}')">${escapeHtml(label)}</button>`;
+      }
+      if (isFreeformSlot(current)) {
+        return `
+          <button type="button" class="btn btn-primary btn-sm" ${dis} onclick="ffSave('${host}', true)">הוספה ל״${escapeHtml(current.title)}״</button>
+          <button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffSave('${host}')">החלפה</button>`;
+      }
+      return `<button type="button" class="btn btn-primary btn-sm" ${dis} onclick="ffSave('${host}')">שמירה במקום ${escapeHtml(current.title)}</button>`;
+    }
+
+    function ffMealPicker(host) {
+      const st = ffState[host];
+      return `
+        <div class="ff-section-label">${st.day === DAYS[new Date().getDay()] ? 'לאיזו ארוחה היום?' : `לאיזו ארוחה ביום ${escapeHtml(st.day)}?`}</div>
+        <div class="ff-meal-pick" role="radiogroup" aria-label="ארוחה">
+          ${MEALS.map((m, i) => `<button type="button" role="radio" aria-checked="${m === st.meal}" class="${m === st.meal ? 'selected' : ''}" onclick="ffPickMeal('${host}', ${i})">${escapeHtml(m)}</button>`).join('')}
+        </div>`;
+    }
+
+    function renderFreeformCard(host) {
+      const st = ffState[host];
+      if (!st) return '';
+      const keyBtn = st.needsKey ? '<button type="button" class="btn btn-primary btn-sm" onclick="toggleApiKeyModal()">🔑 חיבור מפתח Gemini</button>' : '';
+      const err = st.error ? `<div class="ff-error">${escapeHtml(st.error)}</div>` : '';
+      const cancelBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="ffCancel('${host}')">ביטול</button>`;
+
+      if (!st.entry) {
+        if (st.busy) {
+          return `<div class="ff-card"><div class="ff-busy">✨ השף מחשב את ״${escapeHtml(st.text || '')}״...</div><div class="ff-actions" style="border: 0; padding: 0;">${cancelBtn}</div></div>`;
+        }
+        return `
+          <div class="ff-card">
+            ${err}
+            <div class="ff-actions">
+              ${keyBtn}
+              <button type="button" class="btn btn-outline btn-sm" onclick="startManualFreeform('${host}')">רישום ידני</button>
+              ${cancelBtn}
+            </div>
+          </div>`;
+      }
+
+      const e = st.entry;
+      const dis = st.busy ? 'disabled' : '';
+      const t = freeformTotals(e.items);
+      const isManual = e.source === 'manual';
+      const label = isManual ? 'רישום ידני' : e.source === 'ai-web' ? 'השף בדק ברשת' : 'השף חישב';
+      const conf = !isManual && e.confidence
+        ? `<span class="ff-conf ${escapeHtml(e.confidence)}">${escapeHtml(CONFIDENCE_LABEL[e.confidence] || 'הערכה')}</span>` : '';
+      const busyLine = st.busy
+        ? `<div class="ff-busy">${st.busy === 'web' ? '🔎 בודקת ערכים רשמיים ברשת...' : '✨ השף מחשב מחדש...'}</div>` : '';
+
+      const items = e.items.map((it, i) => `
+        <div class="ff-item">
+          <div class="ff-item-name">
+            <input class="form-control" type="text" value="${escapeHtml(it.name)}" placeholder="מה אכלת" aria-label="שם הפריט" oninput="ffSetItem('${host}', ${i}, 'name', this.value)">
+            ${it.quantity ? `<div class="ff-item-qty">${escapeHtml(it.quantity)}</div>` : ''}
+          </div>
+          <label>קל׳<input class="form-control" type="number" inputmode="numeric" min="0" step="1" value="${Number(it.calories) || 0}" oninput="ffSetItem('${host}', ${i}, 'calories', this.value)"></label>
+          <label>חלבון (ג׳)<input class="form-control" type="number" inputmode="decimal" min="0" step="0.1" value="${Number(it.protein_grams) || 0}" oninput="ffSetItem('${host}', ${i}, 'protein_grams', this.value)"></label>
+          <button type="button" class="ff-item-x" aria-label="הסרת ${escapeHtml(it.name || 'הפריט')}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})">×</button>
+        </div>`).join('');
+
+      const assumptions = (e.assumptions || []).length > 0 ? `
+        <div class="ff-assume">
+          <div class="ff-section-label">השף הניח · אפשר לתקן בהקשה</div>
+          ${e.assumptions.map((a, ai) => `
+            <div class="ff-assume-row">
+              <span><b>${escapeHtml(a.assumed)}</b></span>
+              ${(a.alternatives || []).map((alt, j) => `<button type="button" class="ff-alt" ${dis} onclick="ffPickAlternative('${host}', ${ai}, ${j})">${escapeHtml(alt)}</button>`).join('')}
+            </div>`).join('')}
+        </div>` : '';
+
+      const sources = (e.sources || []).length > 0
+        ? `<div class="ff-sources">מקורות: ${e.sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>`).join('')}</div>` : '';
+
+      const fix = isManual ? '' : `
+        <div class="ff-fix">
+          <input id="ffFix_${host}" class="form-control" type="text" autocomplete="off" value="${escapeHtml(st.fix || '')}" placeholder="משהו לא מדויק? למשל: זה היה בצק דק" aria-label="תיקון לשף"
+                 oninput="ffState['${host}'] && (ffState['${host}'].fix = this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ffApplyFix('${host}'); }">
+          <button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffApplyFix('${host}')">תיקון</button>
+        </div>`;
+
+      const canWeb = !!getChefApiKey() && e.source !== 'ai-web' && (st.text || e.title);
+      const webBtn = canWeb ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffWebCheck('${host}')">🔎 בדיקה מדויקת ברשת</button>` : '';
+
+      return `
+        <div class="ff-card">
+          <div class="ff-card-head"><span class="ff-card-label">${label}</span>${conf}</div>
+          ${busyLine}
+          ${err}
+          <input class="form-control" type="text" value="${escapeHtml(e.title)}" aria-label="שם לארוחה" placeholder="שם לארוחה" oninput="ffSetTitle('${host}', this.value)">
+          <div class="ff-items">${items}</div>
+          <div class="ff-totals">
+            <span class="totals-chip" id="ffTotals_${host}">סה״כ ${t.calories} קל׳ · ${t.protein_grams} ג׳ חלבון</span>
+            <button type="button" class="link-btn" onclick="ffAddItem('${host}')">+ פריט</button>
+          </div>
+          ${assumptions}
+          ${e.note ? `<div class="ff-note">${escapeHtml(e.note)}</div>` : ''}
+          ${sources}
+          ${fix}
+          ${host === 'bar' ? ffMealPicker(host) : ''}
+          <div class="ff-actions">
+            ${ffSaveButtons(host)}
+            ${webBtn}
+            ${keyBtn}
+            ${cancelBtn}
+          </div>
+        </div>`;
+    }
+
+    function ffSetItem(host, index, field, value) {
+      const item = ffState[host]?.entry?.items?.[index];
+      if (!item) return;
+      item[field] = field === 'name' ? value : Math.max(0, Number(value) || 0);
+      if (field !== 'name') {
+        const t = freeformTotals(ffState[host].entry.items);
+        const el = document.getElementById(`ffTotals_${host}`);
+        if (el) el.textContent = `סה״כ ${t.calories} קל׳ · ${t.protein_grams} ג׳ חלבון`;
+      }
+    }
+
+    function ffSetTitle(host, value) {
+      const e = ffState[host]?.entry;
+      if (e) e.title = value;
+    }
+
+    function ffAddItem(host) {
+      const e = ffState[host]?.entry;
+      if (!e) return;
+      e.items.push({ name: '', quantity: '', calories: 0, protein_grams: 0 });
+      rerenderFreeform(host);
+      focusLastFreeformInput(host, 'input[type="text"]');
+    }
+
+    function ffRemoveItem(host, index) {
+      const e = ffState[host]?.entry;
+      if (!e) return;
+      e.items.splice(index, 1);
+      rerenderFreeform(host);
+    }
+
+    function ffPickAlternative(host, ai, j) {
+      const st = ffState[host];
+      const a = st?.entry?.assumptions?.[ai];
+      if (!a || !a.alternatives[j] || st.busy) return;
+      runFreeformEstimate(host, st.text || st.entry.title, { correction: `${a.alternatives[j]} (ולא ${a.assumed})` });
+    }
+
+    function ffApplyFix(host) {
+      const st = ffState[host];
+      const fix = String(st?.fix || '').trim();
+      if (!st || !st.entry || !fix || st.busy) return;
+      runFreeformEstimate(host, st.text || st.entry.title, { correction: fix });
+    }
+
+    function ffWebCheck(host) {
+      const st = ffState[host];
+      if (!st || !st.entry || st.busy) return;
+      runFreeformEstimate(host, st.text || st.entry.title, { web: true });
+    }
+
+    function ffPickMeal(host, index) {
+      const st = ffState[host];
+      if (!st || !MEALS[index]) return;
+      st.meal = MEALS[index];
+      rerenderFreeform(host);
+    }
+
+    function ffCancel(host) {
+      const st = ffState[host];
+      if (host === 'modal') {
+        if (!st) return;
+        if (st.editing) { closeChooseRecipeModal(); return; }
+        ffState.modal = { day: st.day, meal: st.meal }; // back to search + recent items
+        renderChooserFreeform();
+        document.getElementById('chooseSearchInput').focus();
+        return;
+      }
+      ffState.bar = null;
+      renderPlannerChefResult();
+    }
+
+    function ffSave(host, append = false) {
+      const st = ffState[host];
+      if (!st || !st.entry || st.busy) return;
+      const { day, meal } = st;
+      if (!day || !meal) return;
+      const res = saveFreeformToSlot(day, meal, st.entry, { append: append && !st.editing });
+      if (!res) {
+        showToast('אין מה לשמור: הוסיפי לפחות פריט אחד עם שם', { type: 'warn' });
+        return;
+      }
+      if (host === 'modal') {
+        closeChooseRecipeModal();
+      } else {
+        // Keep the chef's comment on the day (written for after this entry) until dismissed
+        ffState.bar = st.reply ? { day, reply: st.reply, done: true } : null;
+      }
+      renderWeeklyPlanner();
+      toastFreeformSaved(res, day, meal);
+    }
+
+    // =========================================================
+    // CHEF BAR on the daily planner: "בצהריים אכלתי 2 טוסטים" → logs it;
+    // "מה לאכול בערב?" → suggests saved recipes; anything else → short answer.
+    // =========================================================
+    const PLANNER_CHEF_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        action: { type: 'STRING', enum: ['log', 'suggest', 'answer'] },
+        reply: { type: 'STRING' },
+        meal: { type: 'STRING', enum: MEALS },
+        entry: FREEFORM_ENTRY_SCHEMA,
+        suggestions: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: { saved_recipe_id: { type: 'STRING' }, why: { type: 'STRING' } },
+            required: ['saved_recipe_id', 'why']
+          }
+        }
+      },
+      required: ['action', 'reply']
+    };
+
+    function nextEmptyMeal(day) {
+      const isToday = day === DAYS[new Date().getDay()];
+      const from = isToday ? currentMealIndex() : 0;
+      const order = [...MEALS.slice(from), ...MEALS.slice(0, from)];
+      return order.find(m => !resolveSlotRecipe(day, m)) || MEALS[from];
+    }
+
+    function buildPlannerChefSystem(day) {
+      const now = new Date();
+      const isToday = day === DAYS[now.getDay()];
+      const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      const dateText = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long' }).format(now);
+      const slots = MEALS.map(meal => {
+        const r = resolveSlotRecipe(day, meal);
+        if (!r) return `- ${meal}: (ריק)`;
+        const kind = isFreeformSlot(r) ? 'רישום חופשי' : 'מתכון מהמאגר';
+        const eaten = isEaten(day, meal) ? ', סומן שנאכל' : '';
+        return `- ${meal}: ${r.title} (${kind}, ${Number(r.calories) || 0} קל׳, ${Number(r.protein_grams) || 0} ג׳ חלבון${eaten})`;
+      }).join('\n');
+      const filled = MEALS.map(m => resolveSlotRecipe(day, m)).filter(Boolean);
+      const totalCal = filled.reduce((s, r) => s + (Number(r.calories) || 0), 0);
+      const totalProt = round1(filled.reduce((s, r) => s + (Number(r.protein_grams) || 0), 0));
+      const library = allRecipes.slice(0, 120).map(r =>
+        `[${r.id}] ${r.title} | ${Number(r.calories) || 0} קל׳ | ${Number(r.protein_grams) || 0} ג׳ חלבון | ${getRecipeTags(r).slice(0, 4).join(', ')}`
+      ).join('\n') || '(אין מתכונים שמורים)';
+      const pantry = currentPantryStock.length > 0 ? currentPantryStock.slice(0, 100).join(', ') : '(לא נטען)';
+
+      return `אתה השף והתזונאי האישי של המשתמשת, בתוך מסך התפריט היומי שלה. ענה תמיד בעברית ובלשון נקבה.
+${CHEF_PROFILE}
+
+עכשיו: יום ${DAYS[now.getDay()]}, ${dateText}, השעה ${time}. הארוחה של השעה הזאת: ${MEALS[currentMealIndex(now)]}.
+היום שמוצג במסך: ${isToday ? 'היום' : `יום ${day} (לא היום)`}.
+מה רשום ביום הזה:
+${slots}
+סה״כ ביום הזה עד עכשיו: ${totalCal} קל׳, ${totalProt} ג׳ חלבון.
+
+המתכונים השמורים שלה (המזהה בסוגריים מרובעים):
+${library}
+
+המזווה: ${pantry}
+
+קבע מה הבקשה, ומלא את השדות בהתאם:
+1. action="log" — היא מספרת מה אכלה או מה תאכל (למשל "בצהריים אכלתי 2 טוסטים", "אכלתי עכשיו יוגורט", "בערב אני אוכלת בחוץ סושי"). meal: הארוחה שהזכירה; אם לא הזכירה — ${isToday ? 'הארוחה של השעה הזאת' : 'הארוחה הריקה הראשונה ביום הזה'}. entry: לפי הכללים הבאים.
+${FREEFORM_RULES}
+   reply: משפט או שניים — מה נרשם, ותמונת מצב קצרה של היום אחרי הרישום (קלוריות וחלבון), ואם מתאים, מה כדאי בהמשך היום.
+2. action="suggest" — היא שואלת מה לאכול או מה להכין. suggestions: עד 3 מתכונים מהרשימה השמורה בלבד, עם saved_recipe_id המדויק ו-why קצר (עד 8 מילים). העדף מה שמשלים את היום (למשל חלבון אם חסר). meal: הארוחה שהיא שואלת עליה (או ${isToday ? 'לפי השעה' : 'הארוחה הריקה הראשונה'}). reply: משפט או שניים.
+3. action="answer" — כל דבר אחר (שאלת תזונה, סיכום היום). reply בלבד, עד 4 משפטים קצרים.
+בכל מקרה: בלי מוסר ובלי הטפה.`;
+    }
+
+    async function sendPlannerChef() {
+      const input = document.getElementById('plannerChefInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const day = DAYS[plannerSelectedDay];
+      const st = ffState.bar = { day, text, busy: 'chef', token: 1 };
+
+      const apiKey = getChefApiKey();
+      if (!apiKey) {
+        Object.assign(st, { busy: '', error: 'כדי לדבר עם השף צריך לחבר מפתח Gemini (חינמי, לוקח דקה).', needsKey: true });
+        renderPlannerChefResult();
+        return;
+      }
+
+      const btn = document.getElementById('plannerChefSend');
+      btn.disabled = true;
+      renderPlannerChefResult();
+      try {
+        const out = await window.GeminiClient.generate(apiKey, {
+          systemInstruction: buildPlannerChefSystem(day),
+          contents: [{ role: 'user', parts: [{ text }] }],
+          responseSchema: PLANNER_CHEF_SCHEMA,
+          temperature: 0.3,
+          rounds: 2,
+          timeoutMs: 25000,
+          deadlineMs: 45000
+        });
+        if (ffState.bar !== st) return;
+        const data = window.GeminiClient.parseJson(out);
+        st.reply = String(data.reply || '').trim();
+        const meal = MEALS.includes(data.meal) ? data.meal : null;
+        if (data.action === 'log' && data.entry) {
+          st.entry = normalizeFreeformEntry(data.entry, text, 'ai');
+          st.meal = meal || (st.day === DAYS[new Date().getDay()] ? MEALS[currentMealIndex()] : nextEmptyMeal(st.day));
+        } else if (data.action === 'suggest') {
+          st.meal = meal || nextEmptyMeal(st.day);
+          st.suggestions = (Array.isArray(data.suggestions) ? data.suggestions : [])
+            .map(s => ({ recipe: allRecipes.find(r => String(r.id) === String(s?.saved_recipe_id)), why: String(s?.why || '').trim() }))
+            .filter(s => s.recipe)
+            .slice(0, 3);
+        }
+        if (!st.reply && !st.entry && !(st.suggestions || []).length) st.reply = 'לא הבנתי עד הסוף. אפשר לנסח אחרת?';
+        input.value = '';
+      } catch (err) {
+        if (ffState.bar !== st) return;
+        st.error = '⚠️ ' + (err.message || 'משהו השתבש');
+        st.needsKey = err.status === 400 || err.status === 403;
+      } finally {
+        btn.disabled = false;
+        if (ffState.bar === st) {
+          st.busy = '';
+          renderPlannerChefResult();
+        }
+      }
+    }
+
+    function plannerChefAssign(index) {
+      const st = ffState.bar;
+      const s = st?.suggestions?.[index];
+      if (!s || !st.meal) return;
+      const key = `${st.day}_${st.meal}`;
+      const previous = weeklyPlan[key];
+      assignRecipeToSlot(st.day, st.meal, s.recipe);
+      const { day, meal } = st;
+      ffState.bar = null;
+      renderWeeklyPlanner();
+      showToast(`✓ ״${s.recipe.title}״ שובץ ל${meal}`, { action: { label: 'ביטול', onClick: () => restoreSlot(day, meal, previous) } });
+    }
+
+    function renderPlannerChefResult() {
+      const el = document.getElementById('plannerChefResult');
+      if (!el) return;
+      const st = ffState.bar;
+      if (!st) { el.innerHTML = ''; return; }
+
+      if (st.busy === 'chef') {
+        el.innerHTML = `<div class="ff-busy">✨ השף חושב על ״${escapeHtml(st.text)}״...</div>`;
+        return;
+      }
+      if (st.entry || st.error) {
+        el.innerHTML = renderFreeformCard('bar');
+        return;
+      }
+
+      let html = st.reply ? tipBubbleHtml(st.reply, { label: '✨ השף', onCloseJs: "ffCancel('bar')", closeLabel: 'סגירה' }) : '';
+      const suggestions = st.suggestions || [];
+      if (suggestions.length > 0) {
+        html += `<div class="ff-section-label">לשבץ ב${st.meal ? escapeHtml(st.meal) : ''}:</div>`;
+        html += suggestions.map((s, i) => {
+          const r = s.recipe;
+          return `
+            <div class="chef-suggest">
+              <img src="${escapeHtml(getSmartRecipeImage(r))}" alt="" onerror="this.onerror=null; this.src='${PLANNER_FALLBACK_IMG}'">
+              <div class="chef-suggest-info">
+                <span class="chef-suggest-title">${escapeHtml(r.title)}</span>
+                <span class="chef-suggest-why">${escapeHtml([s.why, `${Number(r.calories) || 0} קל׳ · ${Number(r.protein_grams) || 0} ג׳ חלבון`].filter(Boolean).join(' · '))}</span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openRecipeDetails('${escapeHtml(r.id)}')">פתיחה</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="plannerChefAssign(${i})">שיבוץ</button>
+            </div>`;
+        }).join('');
+        html += `<div class="ff-meal-pick" role="radiogroup" aria-label="ארוחה">${MEALS.map((m, i) => `<button type="button" role="radio" aria-checked="${m === st.meal}" class="${m === st.meal ? 'selected' : ''}" onclick="ffPickMeal('bar', ${i})">${escapeHtml(m)}</button>`).join('')}</div>`;
+      }
+      el.innerHTML = html;
     }
 
     // =========================================================
@@ -6290,6 +7295,7 @@ ${library}
       await loadCustomPhotos(); // the user's own photos, before anything renders a recipe image
       applyRecipeView();
       weeklyPlan = getStoredPlan();
+      if (pruneStaleFreeform(weeklyPlan)) saveStoredPlan(weeklyPlan);
       weekendPreps = getStoredWeekendPreps();
 
       try {
@@ -6324,6 +7330,10 @@ ${library}
                   protein_grams: s.protein_grams || 0,
                   image_url: s.image_url || ''
                 };
+              });
+              // Free-text entries exist only on the device (the server stores recipe ids): keep them
+              Object.keys(weeklyPlan).forEach(k => {
+                if (isFreeformSlot(weeklyPlan[k])) syncedPlan[k] = weeklyPlan[k];
               });
               weeklyPlan = syncedPlan;
               saveStoredPlan(weeklyPlan);
