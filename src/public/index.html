@@ -1800,12 +1800,12 @@
         <img src="icons/icon.svg" alt="MY RECIPES" class="app-brand-icon">
         <div class="app-title-group">
           <h1>MY RECIPES</h1>
-          <p>תפריט שבועי חם, שף AI וסנכרון Listi</p>
+          <p>התפריט, המתכונים והמזווה שלך במקום אחד</p>
         </div>
       </div>
       <div style="display: flex; gap: var(--space-sm); align-items: center;">
         <button id="btnInstallApp" class="btn btn-primary btn-sm" style="display: none; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm);" onclick="triggerPwaInstall()">
-          <svg class=icon aria-hidden=true><use href=#i-download></use></svg> התקן אפליקציה
+          <svg class=icon aria-hidden=true><use href=#i-download></use></svg> התקנה למסך הבית
         </button>
         <span class="badge badge-mint"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> ענן מסונכרן</span>
         <button type="button" id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="מעבר למצב כהה" title="מעבר למצב כהה">
@@ -1819,10 +1819,10 @@
     <nav class="tabs-desktop" aria-label="Desktop Navigation">
       <button class="tab-btn active" data-tab="planner" onclick="showTab('planner')"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> תכנון שבועי</button>
       <button class="tab-btn" data-tab="whatToCook" onclick="showTab('whatToCook')"><svg class=icon aria-hidden=true><use href=#i-cooking-pot></use></svg> מה להכין</button>
-      <button class="tab-btn" data-tab="recipes" onclick="showTab('recipes')"><svg class=icon aria-hidden=true><use href=#i-book-open></use></svg> מאגר מתכונים</button>
-      <button class="tab-btn" data-tab="aiChef" onclick="showTab('aiChef')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> שף AI (Gemini)</button>
-      <button class="tab-btn" data-tab="pantry" onclick="showTab('pantry')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> מזווה וקניות (Listi)</button>
-      <button class="tab-btn" data-tab="integrations" onclick="showTab('integrations')"><svg class=icon aria-hidden=true><use href=#i-plug></use></svg> ממשקי API</button>
+      <button class="tab-btn" data-tab="recipes" onclick="showTab('recipes')"><svg class=icon aria-hidden=true><use href=#i-book-open></use></svg> מתכונים</button>
+      <button class="tab-btn" data-tab="aiChef" onclick="showTab('aiChef')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> שף AI</button>
+      <button class="tab-btn" data-tab="pantry" onclick="showTab('pantry')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> מזווה וקניות</button>
+      <button class="tab-btn" data-tab="integrations" onclick="showTab('integrations')"><svg class=icon aria-hidden=true><use href=#i-plug></use></svg> חיבורים</button>
     </nav>
 
     <!-- 1. WEEKLY MEAL PREP TAB -->
@@ -1893,16 +1893,16 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); flex-wrap: wrap; gap: var(--space-sm);">
           <div>
             <h2 class="page-title">מה אפשר להכין עכשיו?</h2>
-            <p style="color: var(--text-muted); font-size: var(--text-sm);">הצלבה חכמה בין מצרכי המתכונים למלאי הזמין במזווה (Listi Sync)</p>
+            <p style="color: var(--text-muted); font-size: var(--text-sm);">מתכונים שאפשר להכין עם מה שיש עכשיו במזווה</p>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="loadWhatToCook()"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> רענן הצלבה</button>
+          <button class="btn btn-outline btn-sm" onclick="loadWhatToCook()"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> בדיקה מחדש מול המזווה</button>
         </div>
 
         <div class="filter-bar">
           <div class="filter-row">
-            <span style="font-weight: 700; font-size: var(--text-sm);">רמת התאמה:</span>
+            <span style="font-weight: 700; font-size: var(--text-sm);">מה להציג:</span>
             <button class="btn btn-sm btn-outline tier-btn active" id="tierAll" onclick="setMatchTier('all')">הכל</button>
-            <button class="btn btn-sm btn-outline tier-btn" id="tier100" onclick="setMatchTier('100')"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> 100% התאמה בלבד</button>
+            <button class="btn btn-sm btn-outline tier-btn" id="tier100" onclick="setMatchTier('100')"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> יש הכל בבית</button>
             <button class="btn btn-sm btn-outline tier-btn" id="tierMissing" onclick="setMatchTier('missing_1_2')">חסרים 1-2 מצרכים</button>
           </div>
 
@@ -1912,7 +1912,7 @@
           </div>
 
           <div>
-            <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); margin-bottom: var(--space-sm);">סינון אישי לפי תגיות (התאמה מלאה - AND):</div>
+            <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); margin-bottom: var(--space-sm);">תגיות (רק מתכונים שמתאימים לכולן):</div>
             <div id="whatToCookTagCloud" class="tag-cloud"></div>
           </div>
         </div>
@@ -1920,7 +1920,7 @@
 
       <div id="whatToCookGrid" class="grid"></div>
       <div id="noMatchMsg" class="empty-state" style="display: none; padding: var(--space-2xl) 0; max-width: 560px; margin: 0 auto;">
-        <p>לא נמצאו מתכונים התואמים את המלאי והתגיות שנבחרו.</p>
+        <p>אין מתכון שמתאים למזווה ולתגיות שבחרת. אפשר להוריד תגית או לבחור "הכל".</p>
         <div id="noMatchTip"></div>
       </div>
     </section>
@@ -1931,15 +1931,15 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-sm);">
           <h2 class="page-title">ספריית המתכונים</h2>
           <div style="display: flex; gap: var(--space-sm);">
-            <button class="btn btn-outline btn-sm" onclick="resetRecipesToDefault()">שחזר מתכוני בסיס</button>
-            <button class="btn btn-primary" onclick="openAddRecipeModal()">+ הוסף מתכון חדש</button>
+            <button class="btn btn-outline btn-sm" onclick="resetRecipesToDefault()">שחזור מתכוני הבסיס</button>
+            <button class="btn btn-primary" onclick="openAddRecipeModal()">+ הוספת מתכון</button>
           </div>
         </div>
 
         <div class="filter-bar">
           <div class="filter-row">
-            <input type="text" id="recipeSearchInput" class="search-input" placeholder="חיפוש חופשי לפי שם מנה, מצרכים או תיאור..." oninput="handleSearchInput()">
-            <button class="btn btn-outline btn-sm" onclick="clearFilters()">נקה חיפוש</button>
+            <input type="text" id="recipeSearchInput" class="search-input" placeholder="חיפוש לפי שם, מצרך או תיאור" oninput="handleSearchInput()">
+            <button class="btn btn-outline btn-sm" onclick="clearFilters()">ניקוי החיפוש</button>
           </div>
 
           <div class="filter-row" style="margin-top: var(--space-xs);">
@@ -1966,7 +1966,7 @@
 
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm);">
-              <span style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted);">סינון לפי תגיות (התאמה מלאה - AND):</span>
+              <span style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted);">תגיות (רק מתכונים שמתאימים לכולן):</span>
               <button class="btn btn-outline btn-sm" onclick="openTagModal()"><svg class=icon aria-hidden=true><use href=#i-tag></use></svg> ניהול תגיות</button>
             </div>
             <div id="galleryTagCloud" class="tag-cloud"></div>
@@ -1976,7 +1976,7 @@
 
       <div id="recipeGallery" class="grid"></div>
       <div id="noRecipesMsg" class="empty-state" style="display: none; padding: var(--space-2xl) 0; max-width: 560px; margin: 0 auto;">
-        <p>לא נמצאו מתכונים התואמים את החיפוש והתגיות שנבחרו.</p>
+        <p>אין מתכון שמתאים לחיפוש ולתגיות שבחרת. נסי מילה אחרת או הורידי תגית.</p>
         <div id="noRecipesTip"></div>
       </div>
     </section>
@@ -1988,15 +1988,15 @@
           <div>
             <div style="display: flex; align-items: center; gap: var(--space-sm);">
               <span style="font-size: 1.35rem;"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg></span>
-              <h2 class="page-title">Gemini Chef — אייג'נט מתכונים חכם</h2>
+              <h2 class="page-title">השף שלך</h2>
             </div>
             <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-2xs);">
-              שוחחי איתי כמו בג'מיני: אבנה עבורך מתכונים מותאמים אישית למכשירי נינג'ה, יעדי חלבון ומלאי המזווה מ-Listi.
+              ספרי לי מה בא לך, ואציע מתכון שמתאים למה שיש במזווה, למכשירי הנינג'ה וליעד החלבון שלך.
             </p>
           </div>
           <div style="display: flex; gap: var(--space-sm); align-items: center;">
             <button class="btn btn-outline btn-sm" onclick="toggleApiKeyModal()">
-              <svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> מפתח Gemini API
+              <svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> מפתח Gemini
             </button>
             <button class="btn btn-outline btn-sm" onclick="clearAiChat()">
               <svg class=icon aria-hidden=true><use href=#i-message-square-plus></use></svg> שיחה חדשה
@@ -2039,9 +2039,9 @@
 
         <!-- Chat Input Bar -->
         <div style="display: flex; gap: var(--space-sm); align-items: flex-end;">
-          <textarea id="aiUserInput" class="form-control" rows="2" placeholder="ספרי ל-Gemini Chef מה בא לך לאכול, אילו מצרכים תרצי לשלב, או בקשי שינוי במתכון..." style="resize: none;"></textarea>
+          <textarea id="aiUserInput" class="form-control" rows="2" placeholder="מה בא לך לאכול? אפשר גם לבקש לשלב מצרך או לשנות מתכון" style="resize: none;"></textarea>
           <button class="btn btn-primary" id="btnSendAi" onclick="sendAiMessage()" style="padding: var(--space-lg) var(--space-xl); height: 100%; font-weight: 700;">
-            <span>שלח</span>
+            <span>שליחה</span>
           </button>
         </div>
       </div>
@@ -2052,12 +2052,12 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-md);">
           <div>
-            <h2 class="page-title">מזווה ורשימת קניות (Listi Cloud Sync)</h2>
-            <p style="color: var(--text-muted); font-size: var(--text-sm);">סנכרון מלא מול שרת Listi (Pin: 1201)</p>
+            <h2 class="page-title">מזווה ורשימת קניות</h2>
+            <p style="color: var(--text-muted); font-size: var(--text-sm);">מה יש בבית ומה צריך לקנות, מתוך Listi</p>
             <p id="pantrySyncStatus" style="color: var(--text-muted); font-size: var(--text-xs); margin-top: var(--space-xs);"></p>
           </div>
           <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="syncFromListiCloud(this)"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> סנכרן עכשיו מ-Listi בענן</button>
+            <button class="btn btn-primary" onclick="syncFromListiCloud(this)"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> עדכון מ-Listi</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -2066,7 +2066,7 @@
               <tr>
                 <th>מצרך</th>
                 <th>כמות</th>
-                <th>סטטוס</th>
+                <th>מצב</th>
                 <th>עודכן לאחרונה</th>
               </tr>
             </thead>
@@ -2079,8 +2079,8 @@
     <!-- 6. INTEGRATIONS TAB -->
     <section id="tab-integrations" class="tab-content" style="display: none;">
       <div class="card">
-        <h2 class="page-title">ממשקי אינטגרציה פעילים</h2>
-        <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-xs);">תקשורת מאובטחת ומסוננת עם אפליקציות חיצוניות</p>
+        <h2 class="page-title">חיבורים לאפליקציות אחרות</h2>
+        <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-xs);">מה האפליקציה מקבלת ושולחת, ולאן</p>
         <div style="margin-top: var(--space-lg); display: grid; gap: var(--space-md);">
           <div style="background: var(--card-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
             <strong>1. סנכרון Listi:</strong> <code>https://guyler.tail904df6.ts.net</code><br>
@@ -2140,27 +2140,27 @@
       </div>
 
       <div class="import-box">
-        <label class="form-label"><svg class=icon aria-hidden=true><use href=#i-link></use></svg> ייבוא מקישור (Import from URL)</label>
+        <label class="form-label"><svg class=icon aria-hidden=true><use href=#i-link></use></svg> ייבוא מקישור</label>
         <div class="import-row">
-          <input type="url" id="importUrlInput" class="form-control" placeholder="הדבק כאן קישור למתכון (למשל: Mako, עוגיונט, Recipe Schema...)">
-          <button type="button" class="btn btn-primary" id="btnScrape" onclick="scrapeFromUrl()">ייבא</button>
+          <input type="url" id="importUrlInput" class="form-control" placeholder="הדביקי קישור למתכון, למשל ממאקו או מעוגיו-נט">
+          <button type="button" class="btn btn-primary" id="btnScrape" onclick="scrapeFromUrl()">ייבוא</button>
         </div>
         <div id="importStatus" style="font-size: var(--text-sm); margin-top: var(--space-xs); color: var(--text-muted); font-weight: 600;"></div>
       </div>
 
       <div style="margin-bottom: var(--space-lg);">
         <button type="button" class="btn btn-outline btn-sm" style="width: 100%; text-align: center;" onclick="toggleSmartPaste()">
-          <svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> לא מצליח לשאוב מהאתר? לחץ כאן להדבקה חכמה של טקסט מתכון
+          <svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> האתר לא נטען? אפשר להדביק את טקסט המתכון
         </button>
         <div id="smartPasteSection" style="display: none; margin-top: var(--space-md); background: var(--card-bg); border: 1px solid var(--border); padding: var(--space-md); border-radius: var(--radius-sm);">
-          <label class="form-label" style="font-size: var(--text-sm);">הדבק כאן את טקסט המתכון (מווטסאפ, אינסטגרם, פוסט או אתר):</label>
+          <label class="form-label" style="font-size: var(--text-sm);">הדביקי את טקסט המתכון (מווטסאפ, מאינסטגרם או מכל אתר):</label>
           <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm);">
-            <button type="button" class="btn btn-primary btn-sm" onclick="pasteRecipeFromClipboard()"><svg class=icon aria-hidden=true><use href=#i-clipboard-paste></use></svg> הדבק מהלוח ונתח</button>
-            <a id="smartPasteOpenSite" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener" style="display: none;"><svg class=icon aria-hidden=true><use href=#i-external-link></use></svg> פתח את המתכון באתר</a>
+            <button type="button" class="btn btn-primary btn-sm" onclick="pasteRecipeFromClipboard()"><svg class=icon aria-hidden=true><use href=#i-clipboard-paste></use></svg> הדבקה מהלוח ומילוי</button>
+            <a id="smartPasteOpenSite" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener" style="display: none;"><svg class=icon aria-hidden=true><use href=#i-external-link></use></svg> פתיחת המתכון באתר</a>
           </div>
-          <textarea id="smartPasteInput" class="form-control" rows="4" placeholder="הדבק כאן את כל הטקסט..."></textarea>
+          <textarea id="smartPasteInput" class="form-control" rows="4" placeholder="הדביקי כאן את כל הטקסט"></textarea>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-sm);">
-            <button type="button" class="btn btn-primary btn-sm" onclick="parseSmartPasteText()">נתח ומלא את הטופס</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="parseSmartPasteText()">מילוי הטופס מהטקסט</button>
             <span id="smartPasteStatus" style="font-size: var(--text-sm); color: var(--primary-text); font-weight: 700;"></span>
           </div>
         </div>
@@ -2168,19 +2168,19 @@
 
       <form id="addRecipeForm" onsubmit="handleSaveRecipe(event)">
         <div class="form-group">
-          <label class="form-label" for="formTitle">כותרת המנה *</label>
+          <label class="form-label" for="formTitle">שם המנה *</label>
           <input type="text" id="formTitle" class="form-control" required placeholder="למשל: סלמון צלוי בחרדל ועשבי תיבול">
         </div>
 
         <div class="form-group">
           <label class="form-label" for="formDescription">תיאור קצר</label>
-          <input type="text" id="formDescription" class="form-control" placeholder="תיאור תמציתי של המנה והערכים שלה">
+          <input type="text" id="formDescription" class="form-control" placeholder="משפט או שניים על המנה">
         </div>
 
         <div class="form-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
             <label class="form-label" style="margin-bottom: 0;">מצרכים נדרשים</label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addIngredientRow()">+ הוסף מצרך</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addIngredientRow()">+ עוד מצרך</button>
           </div>
           <div id="ingredientsContainer"></div>
         </div>
@@ -2215,7 +2215,7 @@
 
         <div class="form-row form-group">
           <div>
-            <label class="form-label" for="formImageUrl">קישור לתמונה (URL)</label>
+            <label class="form-label" for="formImageUrl">קישור לתמונה</label>
             <input type="url" id="formImageUrl" class="form-control" placeholder="https://images.unsplash.com/...">
           </div>
           <div>
@@ -2227,9 +2227,9 @@
         <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-sm); border: 1px solid var(--border);">
           <div>
             <label class="form-label" for="formIsBasePrep" style="margin-bottom: var(--space-2xs); font-weight: 700; cursor: pointer; color: var(--text);">
-              <svg class=icon aria-hidden=true><use href=#i-cooking-pot></use></svg> הגדר כהכנת בסיס (רטבים/ממרחים/לחמים)
+              <svg class=icon aria-hidden=true><use href=#i-cooking-pot></use></svg> זו הכנת בסיס (רוטב, ממרח או לחם)
             </label>
-            <span style="font-size: var(--text-sm); color: var(--text-muted); display: block;">מתכון זה יוצג באזור 'הכנות לסופ"ש' וניתן יהיה לסמנו כהושלם ולהוסיפו ישירות למזווה</span>
+            <span style="font-size: var(--text-sm); color: var(--text-muted); display: block;">המתכון יופיע ב"הכנות לסופ״ש", ואחרי שתכיני אותו אפשר להוסיף אותו למזווה</span>
           </div>
           <input type="checkbox" id="formIsBasePrep" style="width: 22px; height: 22px; cursor: pointer; accent-color: var(--primary-text);">
         </div>
@@ -2240,13 +2240,13 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">תגיות לסינון מהיר (Multi-select)</label>
+          <label class="form-label">תגיות (אפשר לבחור כמה)</label>
           <div id="formTagChips" class="tag-cloud"></div>
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-xl); border-top: 1px solid var(--border); padding-top: var(--space-lg);">
           <button type="button" class="btn btn-outline" onclick="closeAddRecipeModal()">ביטול</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitRecipe">שמור מתכון</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitRecipe">שמירת המתכון</button>
         </div>
       </form>
     </div>
@@ -2258,13 +2258,13 @@
       <div class="modal-header">
         <div>
           <h2 id="chooseModalTitle" class="modal-title">שיבוץ מתכון</h2>
-          <p id="chooseModalSubtitle" style="color: var(--text-muted); font-size: var(--text-sm);">בחר מתכון מהמאגר לשיבוץ במשבצת</p>
+          <p id="chooseModalSubtitle" style="color: var(--text-muted); font-size: var(--text-sm);">בחרי מתכון מהמאגר, או כתבי מה אכלת</p>
         </div>
         <button class="close-btn" onclick="closeChooseRecipeModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
 
       <div style="margin-bottom: var(--space-lg);">
-        <input type="text" id="chooseSearchInput" class="form-control" placeholder="חיפוש מתכון מהיר לפי שם..." autocomplete="off" enterkeyhint="go"
+        <input type="text" id="chooseSearchInput" class="form-control" placeholder="חיפוש לפי שם המתכון" autocomplete="off" enterkeyhint="go"
                oninput="filterChooseRecipes()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askChefFromChooser(); }">
       </div>
 
@@ -2330,12 +2330,12 @@
 
       <div style="display: flex; justify-content: space-between; gap: var(--space-sm); border-top: 1px solid var(--border); padding-top: var(--space-lg); flex-wrap: wrap;">
         <div style="display: flex; gap: var(--space-sm);">
-          <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger-border);" onclick="deleteCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-trash-2></use></svg> מחק</button>
-          <button class="btn btn-outline" onclick="editCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-pencil></use></svg> ערוך</button>
+          <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger-border);" onclick="deleteCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-trash-2></use></svg> מחיקה</button>
+          <button class="btn btn-outline" onclick="editCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-pencil></use></svg> עריכה</button>
         </div>
         <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
-          <button class="btn btn-outline" onclick="quickAddCurrentRecipeToListi()"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוסף מצרכים ל-Listi</button>
-          <button class="btn btn-primary" onclick="quickAssignCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שיבוץ לתפריט שבועי</button>
+          <button class="btn btn-outline" onclick="quickAddCurrentRecipeToListi()"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוספה לרשימת הקניות</button>
+          <button class="btn btn-primary" onclick="quickAssignCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שיבוץ בתפריט</button>
         </div>
       </div>
     </div>
@@ -2376,7 +2376,7 @@
 
       <div style="display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-lg);">
         <button class="btn btn-outline" onclick="document.getElementById('quickAssignSlotModal').classList.remove('open')">ביטול</button>
-        <button class="btn btn-primary" onclick="confirmQuickAssign()">שבץ ללוח</button>
+        <button class="btn btn-primary" onclick="confirmQuickAssign()">שיבוץ</button>
       </div>
     </div>
   </div>
@@ -2385,19 +2385,19 @@
   <div id="apiKeyModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 500px;">
       <div class="modal-header">
-        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> הגדרת מפתח Google Gemini API</h2>
+        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> חיבור השף למפתח Gemini</h2>
         <button class="close-btn" onclick="toggleApiKeyModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
       <p style="font-size: var(--text-sm); color: var(--text); margin-bottom: var(--space-sm);">
-        השף צריך מפתח Gemini API כדי לעבוד. המפתח חינמי:
+        כדי שהשף יעבוד צריך מפתח Gemini. הוא חינמי ולוקח דקה:
       </p>
       <ol style="font-size: var(--text-sm); color: var(--text-muted); margin: 0 var(--space-lg) var(--space-md) 0; display: grid; gap: var(--space-xs);">
         <li>היכנסי ל-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--primary-text);">aistudio.google.com/apikey</a> עם חשבון Google.</li>
         <li>לחצי <b>Create API key</b> והעתיקי את המפתח (מתחיל ב-AIza).</li>
-        <li>הדביקי אותו כאן ולחצי "שמור ובדוק".</li>
+        <li>הדביקי אותו כאן ולחצי "שמירה ובדיקה".</li>
       </ol>
       <div class="form-group">
-        <label class="form-label" for="geminiApiKeyInput">Gemini API Key:</label>
+        <label class="form-label" for="geminiApiKeyInput">המפתח</label>
         <input type="password" id="geminiApiKeyInput" class="form-control" placeholder="AIzaSy..." autocomplete="off">
       </div>
       <div id="apiKeyStatus" style="font-size: var(--text-sm); min-height: 1.2em; margin-bottom: var(--space-sm);" aria-live="polite"></div>
@@ -2405,8 +2405,8 @@
         המפתח נשמר רק בדפדפן הזה (בכל מכשיר צריך להזין אותו פעם אחת).
       </p>
       <div style="display: flex; justify-content: flex-end; gap: var(--space-sm);">
-        <button class="btn btn-outline" onclick="toggleApiKeyModal()">סגור</button>
-        <button class="btn btn-primary" id="btnSaveApiKey" onclick="saveGeminiApiKey()">שמור ובדוק</button>
+        <button class="btn btn-outline" onclick="toggleApiKeyModal()">סגירה</button>
+        <button class="btn btn-primary" id="btnSaveApiKey" onclick="saveGeminiApiKey()">שמירה ובדיקה</button>
       </div>
     </div>
   </div>
@@ -2423,12 +2423,12 @@
       </p>
       <form onsubmit="addCategoryFromInput(event)" style="display: flex; gap: var(--space-sm);">
         <input type="text" id="newCategoryInput" class="form-control" placeholder="שם קטגוריה חדשה" maxlength="30" autocomplete="off">
-        <button type="submit" class="btn btn-primary">הוסף</button>
+        <button type="submit" class="btn btn-primary">הוספה</button>
       </form>
       <div id="categoryModalStatus" style="font-size: var(--text-sm); min-height: 1.2em; margin-top: var(--space-sm);" aria-live="polite"></div>
       <div id="categoryList" class="category-list"></div>
       <div style="display: flex; justify-content: flex-end; margin-top: var(--space-lg);">
-        <button class="btn btn-outline" onclick="closeCategoryModal()">סגור</button>
+        <button class="btn btn-outline" onclick="closeCategoryModal()">סגירה</button>
       </div>
     </div>
   </div>
@@ -2458,7 +2458,7 @@
 
       <div style="display: flex; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-md); flex-wrap: wrap;">
         <button type="button" class="btn btn-outline" onclick="resetRecipeImage()">↺ חזרה לתמונה אוטומטית</button>
-        <button type="button" class="btn btn-outline" onclick="closeImageModal()">סגור</button>
+        <button type="button" class="btn btn-outline" onclick="closeImageModal()">סגירה</button>
       </div>
     </div>
   </div>
@@ -2476,12 +2476,12 @@
       <form onsubmit="addTagFromInput(event)" style="display: flex; gap: var(--space-sm);">
         <label for="newTagInput" class="sr-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">שם תגית חדשה</label>
         <input type="text" id="newTagInput" class="form-control" placeholder="שם תגית חדשה" maxlength="30" autocomplete="off">
-        <button type="submit" class="btn btn-primary">הוסף</button>
+        <button type="submit" class="btn btn-primary">הוספה</button>
       </form>
       <div id="tagModalStatus" style="font-size: var(--text-sm); min-height: 1.2em; margin-top: var(--space-sm);" aria-live="polite"></div>
       <div id="tagList" class="category-list"></div>
       <div style="display: flex; justify-content: flex-end; margin-top: var(--space-lg);">
-        <button class="btn btn-outline" onclick="closeTagModal()">סגור</button>
+        <button class="btn btn-outline" onclick="closeTagModal()">סגירה</button>
       </div>
     </div>
   </div>
@@ -2973,15 +2973,16 @@
       const file = event.target.files && event.target.files[0];
       if (!file || !currentDetailRecipe) return;
       if (!file.type.startsWith('image/')) return setImageStatus('צריך לבחור קובץ תמונה.', true);
-      setImageStatus('מכין את התמונה…');
+      setImageStatus('מכינה את התמונה…');
       try {
         const blob = await compressPhoto(file);
         await setCustomPhoto(currentDetailRecipe.id, blob);
         refreshRecipeImages();
-        setImageStatus(`התמונה נשמרה (${Math.round(blob.size / 1024)}KB)`);
+        setImageStatus('התמונה נשמרה');
         showToast('התמונה של המתכון עודכנה', { duration: 2500 });
       } catch (err) {
-        setImageStatus('לא הצלחתי לשמור את התמונה: ' + err.message, true);
+        console.error('Saving the recipe image failed:', err);
+        setImageStatus('לא הצלחתי לשמור את התמונה. נסי תמונה אחרת, או הדביקי קישור.', true);
       }
     }
 
@@ -3665,7 +3666,7 @@
     }
 
     async function resetRecipesToDefault() {
-      if (confirm('האם לשחזר את מתכוני הבסיס המקוריים של המאגר?')) {
+      if (confirm('להחזיר את מתכוני הבסיס למאגר?')) {
         if (backendAvailable) {
           try {
             const res = await fetch('/api/recipes/reset-defaults', { method: 'POST' });
@@ -3676,7 +3677,7 @@
               applyGalleryFilters();
               renderNinjaAirFryerCarousel();
               loadWhatToCook();
-              alert('מאגר המתכונים שוחזר מהשרת בהצלחה!');
+              showToast('מתכוני הבסיס חזרו למאגר');
               return;
             }
           } catch {}
@@ -3686,7 +3687,7 @@
         applyGalleryFilters();
         renderNinjaAirFryerCarousel();
         loadWhatToCook();
-        alert('מאגר המתכונים שוחזר בהצלחה!');
+        showToast('מתכוני הבסיס חזרו למאגר');
       }
     }
 
@@ -3803,7 +3804,7 @@
               <span><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams}g</span>
             </div>
             <button class="btn btn-primary btn-sm" style="margin-top: auto; justify-content: center; width: 100%;" onclick="openChooseSlotForRecipe('${r.id}')">
-              + שבץ בתפריט
+              + שיבוץ בתפריט
             </button>
           </div>
         </div>
@@ -4338,7 +4339,7 @@
       const items = plannerMissingItems.slice();
       if (items.length === 0) return;
       btn.disabled = true;
-      btn.textContent = 'שולח…';
+      btn.textContent = 'שולחת…';
       try {
         await pushMissingItemsToListiBackendOrCloud(items);
         btn.innerHTML = 'נשלח';
@@ -4349,7 +4350,8 @@
       } catch (err) {
         btn.disabled = false;
         btn.textContent = 'ל-Listi';
-        showToast('שגיאה בשליחה ל-Listi: ' + err.message, { type: 'error' });
+        console.error('Sending to Listi failed:', err);
+        showToast('Listi לא ענה, אז המצרכים לא נוספו. נסי שוב בעוד רגע.', { type: 'error' });
       }
     }
 
@@ -4499,18 +4501,19 @@
       saveStoredWeekendPreps(weekendPreps);
       renderWeekendPreps();
 
-      const addToPantry = confirm(`המתכון "${prep.title}" סומן כהוכן בהצלחה!\n\nלהוסיף למזווה?`);
+      const addToPantry = confirm(`"${prep.title}" סומן כמוכן. להוסיף אותו למזווה ב-Listi?`);
       if (addToPantry) {
         try {
           await listiService.addToPantry(prep.title);
           prep.added_to_pantry = true;
           saveStoredWeekendPreps(weekendPreps);
           renderWeekendPreps();
-          alert(`"${prep.title}" נוסף בהצלחה למלאי המזווה ב-Listi!`);
+          showToast(`"${prep.title}" נוסף למזווה ב-Listi`);
           loadPantry();
           loadWhatToCook();
         } catch (err) {
-          alert(`המתכון סומן כהושלם. שגיאה בסנכרון למזווה: ${err.message}`);
+          console.error('Adding the prep to the Listi pantry failed:', err);
+            showToast(`"${prep.title}" סומן כמוכן, אבל Listi לא ענה ולכן הוא לא נוסף למזווה.`, { type: 'error', duration: 7000 });
         }
       }
     }
@@ -4584,7 +4587,7 @@
             <div style="font-weight: 700; font-size: var(--text-base); color: var(--text);">${escapeHtml(r.title)}</div>
             <div style="font-size: var(--text-sm); color: var(--text-muted);"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes} דק' | <svg class=icon aria-hidden=true><use href=#i-flame></use></svg> ${r.calories} קל' | <svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams}g חלבון</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="selectRecipeForActiveSlot('${r.id}')">בחר מתכון</button>
+          <button class="btn btn-primary btn-sm" onclick="selectRecipeForActiveSlot('${r.id}')">בחירה</button>
         </div>
       `;
       }).join('');
@@ -4972,7 +4975,7 @@
         st.fix = '';
       } catch (err) {
         if (ffState[host] !== st || st.token !== token) return;
-        st.error = (err.message || 'משהו השתבש');
+        st.error = (err.message || 'השף לא ענה. נסי שוב בעוד רגע.');
         st.needsKey = err.status === 400 || err.status === 403;
       } finally {
         if (ffState[host] === st && st.token === token) {
@@ -5384,7 +5387,7 @@ ${FREEFORM_RULES}
         input.value = '';
       } catch (err) {
         if (ffState.bar !== st) return;
-        st.error = (err.message || 'משהו השתבש');
+        st.error = (err.message || 'השף לא ענה. נסי שוב בעוד רגע.');
         st.needsKey = err.status === 400 || err.status === 403;
       } finally {
         btn.disabled = false;
@@ -5567,7 +5570,7 @@ ${FREEFORM_RULES}
                   <svg class=icon aria-hidden=true><use href=#i-eye></use></svg> מתכון מלא
                 </button>
                 <button class="btn btn-outline btn-sm" style="color: var(--danger); border-color: var(--danger-border);" onclick="event.stopPropagation(); deleteRecipe('${safeId}')">
-                  מחק
+                  מחיקה
                 </button>
               </div>
             </div>
@@ -5617,7 +5620,7 @@ ${FREEFORM_RULES}
         ingListEl.innerHTML = '<li style="color: var(--text-muted); font-size: var(--text-sm);">אין פירוט מצרכים למתכון זה.</li>';
       }
 
-      document.getElementById('detailInstructions').textContent = recipe.instructions || 'אין הוראות הכנה מפורטות.';
+      document.getElementById('detailInstructions').textContent = recipe.instructions || 'עוד אין הוראות הכנה. אפשר להוסיף אותן בעריכה.';
       const detailTipEl = document.getElementById('detailTip');
       if (detailTipEl) detailTipEl.innerHTML = tipBubbleHtml(recipeTip(recipe), { label: 'טיפ למתכון הזה' });
 
@@ -5665,7 +5668,7 @@ ${FREEFORM_RULES}
       const ings = getRecipeIngredients(currentDetailRecipe);
       const itemNames = (ings || []).map(i => (typeof i === 'string' ? i : i.name).trim()).filter(Boolean);
       if (itemNames.length === 0) {
-        alert('לא נמצאו מצרכים להוספה.');
+        showToast('למתכון הזה אין מצרכים להוסיף', { type: 'warn' });
         return;
       }
 
@@ -5692,14 +5695,14 @@ ${FREEFORM_RULES}
         }
 
         if (addedOk) {
-          alert(`${itemNames.length} מצרכים נוספו בהצלחה לעגלת הקניות ב-Listi!`);
+          showToast(`${itemNames.length} מצרכים נוספו לרשימת הקניות ב-Listi`);
           loadPantry();
         } else {
-          alert('השליחה לענן Listi נכשלה; המצרכים הועתקו ללוח.');
+          showToast('Listi לא ענה, אז העתקתי את המצרכים ללוח', { type: 'warn', duration: 6000 });
           navigator.clipboard?.writeText(itemNames.join(', ')).catch(() => {});
         }
       } catch {
-        alert(`${itemNames.length} מצרכים הועתקו ללוח (מצב אופליין):\n${itemNames.join(', ')}`);
+        showToast(`אין חיבור ל-Listi, אז העתקתי ${itemNames.length} מצרכים ללוח`, { type: 'warn', duration: 6000 });
         navigator.clipboard?.writeText(itemNames.join(', ')).catch(() => {});
       }
     }
@@ -5707,12 +5710,12 @@ ${FREEFORM_RULES}
     async function deleteRecipe(id) {
       const r = allRecipes.find(item => String(item.id) === String(id));
       const title = r ? r.title : 'מתכון זה';
-      if (confirm(`האם את בטוחה שברצונך להסיר את "${title}" ממאגר המתכונים?`)) {
+      if (confirm(`למחוק את "${title}" מהמאגר? אי אפשר לבטל את זה.`)) {
         if (backendAvailable && /^\d+$/.test(String(id))) {
           try {
             const res = await fetch(`/api/recipes/${encodeURIComponent(id)}`, { method: 'DELETE' });
             if (!res.ok && res.status !== 404) {
-              alert('שגיאה במחיקת המתכון מהשרת.');
+              showToast('לא הצלחתי למחוק את המתכון. נסי שוב בעוד רגע.', { type: 'error' });
               return;
             }
           } catch {}
@@ -5767,7 +5770,7 @@ ${FREEFORM_RULES}
       if (recipeToEdit) {
         editingRecipeId = recipeToEdit.id;
         document.getElementById('addRecipeModalTitle').textContent = 'עריכת מתכון';
-        document.getElementById('btnSubmitRecipe').textContent = 'עדכן מתכון';
+        document.getElementById('btnSubmitRecipe').textContent = 'שמירת השינויים';
         populateRecipeForm({
           ...recipeToEdit,
           ingredients: getRecipeIngredients(recipeToEdit),
@@ -5776,7 +5779,7 @@ ${FREEFORM_RULES}
       } else {
         editingRecipeId = null;
         document.getElementById('addRecipeModalTitle').textContent = 'הוספת מתכון חדש';
-        document.getElementById('btnSubmitRecipe').textContent = 'שמור מתכון';
+        document.getElementById('btnSubmitRecipe').textContent = 'שמירת המתכון';
         renderFormTags();
         if (document.getElementById('formIsBasePrep')) document.getElementById('formIsBasePrep').checked = false;
         addIngredientRow();
@@ -5789,7 +5792,7 @@ ${FREEFORM_RULES}
       editingRecipeId = null;
       document.getElementById('addRecipeModal').classList.remove('open');
       document.getElementById('addRecipeModalTitle').textContent = 'הוספת מתכון חדש';
-      document.getElementById('btnSubmitRecipe').textContent = 'שמור מתכון';
+      document.getElementById('btnSubmitRecipe').textContent = 'שמירת המתכון';
       document.getElementById('addRecipeForm').reset();
       document.getElementById('ingredientsContainer').innerHTML = '';
       document.getElementById('importStatus').textContent = '';
@@ -5857,7 +5860,7 @@ ${FREEFORM_RULES}
       const section = document.getElementById('smartPasteSection');
       const openSite = document.getElementById('smartPasteOpenSite');
       if (siteBlocks) {
-        status.textContent = 'האתר הזה חוסם קריאה אוטומטית של מתכונים. פתחי את המתכון באתר, העתיקי את המצרכים ואופן ההכנה, ולחצי "הדבק מהלוח ונתח".';
+        status.textContent = 'האתר הזה חוסם קריאה אוטומטית של מתכונים. פתחי את המתכון באתר, העתיקי את המצרכים ואופן ההכנה, ולחצי "הדבקה מהלוח ומילוי".';
         if (reason) console.info('[import] blocked:', reason);
       } else {
         status.textContent = `לא הצלחתי לייבא מהכתובת${reason ? ` (${reason})` : ''}. אפשר להדביק את טקסט המתכון ב"הדבקה חכמה" למטה.`;
@@ -5953,11 +5956,11 @@ ${FREEFORM_RULES}
       const text = document.getElementById('smartPasteInput').value.trim();
       const status = document.getElementById('smartPasteStatus');
       if (!text) {
-        alert('אנא הדבק טקסט לניתוח');
+        showToast('קודם הדביקי את טקסט המתכון', { type: 'warn' });
         return;
       }
 
-      status.textContent = 'מנתח מתכון בעזרת AI...';
+      status.textContent = 'קוראת את המתכון…';
       status.style.color = 'var(--text-muted)';
 
       let data = null;
@@ -5986,7 +5989,8 @@ ${FREEFORM_RULES}
           });
           data = window.GeminiClient.parseJson(gText);
         } catch (e) {
-          status.textContent = `Gemini: ${e.message} — ממלאת לפי הטקסט בלבד.`;
+          console.warn('Gemini parse failed:', e);
+          status.textContent = 'השף לא זמין כרגע, אז מילאתי לפי הטקסט בלבד. כדאי לעבור על הערכים.';
         }
       }
 
@@ -5996,7 +6000,7 @@ ${FREEFORM_RULES}
       }
 
       if (data && populateRecipeForm(data)) {
-        status.textContent = `המתכון נותח ומולא בהצלחה!`;
+        status.textContent = 'מילאתי את הטופס. כדאי לעבור על המצרכים והערכים לפני השמירה.';
         status.style.color = 'var(--primary)';
       } else {
         status.textContent = 'לא הצלחנו לפענח את הטקסט, נסי לחדד את המצרכים וההוראות.';
@@ -6102,14 +6106,14 @@ ${FREEFORM_RULES}
       const rawUrl = (urlInput.value || '').trim().replace(/#.*$/, '');
 
       if (!rawUrl) {
-        status.textContent = 'נא להזין כתובת URL תקינה';
+        status.textContent = 'זה לא נראה כמו קישור. צריך כתובת שמתחילה ב-https://';
         return;
       }
 
       try {
         btn.disabled = true;
-        btn.textContent = 'שואב...';
-        status.textContent = 'מתחבר ושואב את פרטי המתכון המלאים בעזרת AI...';
+        btn.textContent = 'מייבאת…';
+        status.textContent = 'קוראת את המתכון מהאתר…';
         status.style.color = 'var(--text-muted)';
 
         let data = null;
@@ -6158,7 +6162,7 @@ ${FREEFORM_RULES}
         showPasteFallback(rawUrl, 'שגיאה בשאיבה: ' + err.message, false);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'ייבא';
+        btn.textContent = 'ייבוא';
       }
     }
 
@@ -6278,7 +6282,7 @@ ${FREEFORM_RULES}
 
       try {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'שומר...';
+        submitBtn.textContent = 'שומרת…';
 
         if (isEditing) {
           let updatedRecipe = {
@@ -6351,10 +6355,11 @@ ${FREEFORM_RULES}
           toastRecipeSaved(newRecipe, { savedOnServer });
         }
       } catch (err) {
-        showToast('שגיאה בשמירה: ' + err.message, { type: 'error' });
+        console.error('Saving the recipe failed:', err);
+        showToast('לא הצלחתי לשמור את המתכון. נסי שוב בעוד רגע.', { type: 'error' });
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = editingRecipeId ? 'עדכן מתכון' : 'שמור מתכון';
+        submitBtn.textContent = editingRecipeId ? 'שמירת השינויים' : 'שמירת המתכון';
       }
     }
 
@@ -6393,7 +6398,7 @@ ${FREEFORM_RULES}
         badge.style.display = 'inline-flex';
         badge.style.gap = 'var(--space-xs)';
       } else {
-        badge.innerHTML = `${icon('package-open')} לא נמצאו פריטים במזווה`;
+        badge.innerHTML = `${icon('package-open')} המזווה ריק, או שעוד לא עודכן מ-Listi`;
       }
     }
 
@@ -6646,7 +6651,7 @@ ${FREEFORM_RULES}
 
         if (isFullMatch) {
           missingHtml = `
-            <div class="match-badge match-badge-100"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> 100% התאמה — כל המצרכים במזווה!</div>
+            <div class="match-badge match-badge-100"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> יש את כל המצרכים בבית</div>
             <div style="font-size: var(--text-sm); color: var(--olive-text); margin-bottom: var(--space-sm);">
               ${(r.matched_ingredients || []).map(m => `<span class="matched-item-chip"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> ${escapeHtml(m.name || m)}</span>`).join('')}
             </div>
@@ -6666,7 +6671,7 @@ ${FREEFORM_RULES}
           const missingEncoded = encodeURIComponent(JSON.stringify(r.missing_ingredients || []));
           actionBtnHtml = `
             <button class="btn btn-primary btn-sm" style="margin-top: var(--space-md); width: 100%; justify-content: center;" onclick="event.stopPropagation(); quickAddToListi('${escapeHtml(r.id)}', '${missingEncoded}', this)">
-              <svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוסף חסרים לעגלה ב-Listi
+              <svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוספת החסרים לרשימת הקניות
             </button>
           `;
         }
@@ -6728,7 +6733,7 @@ ${FREEFORM_RULES}
         if (items.length === 0) return;
 
         btn.disabled = true;
-        btn.textContent = 'מוסיף לעגלת Listi...';
+        btn.textContent = 'מוסיפה לרשימת הקניות…';
 
         await pushMissingItemsToListiBackendOrCloud(items);
 
@@ -6736,16 +6741,17 @@ ${FREEFORM_RULES}
         btn.innerHTML = `${items.length} מצרכים נוספו לרשימת הקניות!`;
         loadPantry();
       } catch (err) {
-        alert('שגיאה בשליחה ל-Listi: ' + err.message);
+        console.error('Sending to Listi failed:', err);
+        showToast('Listi לא ענה, אז המצרכים לא נוספו. נסי שוב בעוד רגע.', { type: 'error' });
         btn.disabled = false;
-        btn.innerHTML = '<svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוסף חסרים לעגלה ב-Listi';
+        btn.innerHTML = '<svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוספת החסרים לרשימת הקניות';
       }
     }
 
     async function syncFromListiCloud(btn) {
       const button = btn instanceof HTMLElement ? btn : null;
-      const label = button ? button.textContent : '';
-      if (button) { button.disabled = true; button.textContent = '⏳ מסנכרן...'; }
+      const label = button ? button.innerHTML : ''; // innerHTML keeps the icon
+      if (button) { button.disabled = true; button.textContent = 'מעדכנת מ-Listi…'; }
       try {
         // When running with the local Node server, keep its DB in step too.
         if (backendAvailable) {
@@ -6753,14 +6759,16 @@ ${FREEFORM_RULES}
         }
         const { result, liveError } = await loadWhatToCook();
         if (!liveError && result) {
-          showToast(`סונכרן מ-Listi: ${result.stock.length} במזווה, ${result.shopping.length} ברשימת הקניות`);
+          showToast(`המזווה עודכן: ${result.stock.length} פריטים בבית, ${result.shopping.length} ברשימת הקניות`);
         } else if (result && !result.fromCache) {
-          showToast(`Listi לא זמין כרגע (${liveError.message}). מוצג ${result.source}.`, { type: 'error', duration: 7000 });
+          console.warn('Listi sync failed:', liveError);
+          showToast('Listi לא זמין כרגע, אז מוצג המזווה מהעדכון האחרון.', { type: 'error', duration: 7000 });
         } else {
-          showToast(`לא הצלחתי להתחבר ל-Listi (${liveError ? liveError.message : 'אין נתונים'}). מוצגת השמירה האחרונה.`, { type: 'error', duration: 7000 });
+          if (liveError) console.warn('Listi sync failed:', liveError);
+          showToast('לא הצלחתי להתחבר ל-Listi, אז מוצג המזווה מהעדכון האחרון.', { type: 'error', duration: 7000 });
         }
       } finally {
-        if (button) { button.disabled = false; button.textContent = label; }
+        if (button) { button.disabled = false; button.innerHTML = label; }
       }
     }
 
@@ -6770,7 +6778,7 @@ ${FREEFORM_RULES}
       if (!items || items.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="4" style="text-align:center; color: var(--muted); padding: var(--space-xl);">אין פריטים במזווה עדיין — לחצי על "סנכרן מ-Listi עכשיו" כדי למשוך נתונים.</td>
+            <td colspan="4" style="text-align:center; color: var(--muted); padding: var(--space-xl);">עוד אין כאן פריטים. לחצי "עדכון מ-Listi" כדי להביא את המזווה.</td>
           </tr>
         `;
         return;
@@ -6778,7 +6786,7 @@ ${FREEFORM_RULES}
       const statusLabels = {
         in_pantry: { text: 'במזווה', cls: 'status-in_pantry' },
         missing: { text: 'חסר', cls: 'status-missing' },
-        in_grocery_list: { text: 'בעגלת קניות', cls: 'status-grocery' }
+        in_grocery_list: { text: 'ברשימת הקניות', cls: 'status-grocery' }
       };
       tbody.innerHTML = items.map(i => {
         const key = i.status || 'in_pantry';
@@ -6850,7 +6858,7 @@ ${FREEFORM_RULES}
     }
 
     function clearAiChat() {
-      if (confirm('האם לאפס את השיחה עם השף?')) {
+      if (confirm('להתחיל שיחה חדשה? השיחה הנוכחית תימחק.')) {
         aiChatMessages = [];
         renderAiChat();
       }
@@ -7054,8 +7062,8 @@ ${library}
             </div>
             ${renderPantryLine(r)}
             <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="openRecipeDetails('${safeId}')"><svg class=icon aria-hidden=true><use href=#i-book-open></use></svg> פתחי מתכון</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openChooseSlotForRecipe('${safeId}')"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שבצי לתפריט</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openRecipeDetails('${safeId}')"><svg class=icon aria-hidden=true><use href=#i-book-open></use></svg> פתיחת המתכון</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openChooseSlotForRecipe('${safeId}')"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שיבוץ בתפריט</button>
             </div>
           </div>`;
       }
@@ -7090,9 +7098,9 @@ ${library}
           <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: var(--space-md);">
             ${r._savedRecipeId
               ? `<button type="button" class="btn btn-outline btn-sm" onclick="openRecipeDetails('${escapeHtml(r._savedRecipeId)}')"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> נשמר · פתחי</button>`
-              : `<button type="button" class="btn btn-primary btn-sm" onclick="saveAiRecipe('${rId}')"><svg class=icon aria-hidden=true><use href=#i-save></use></svg> שמור למאגר</button>`}
-            <button type="button" class="btn btn-outline btn-sm" onclick="quickAssignAiRecipe('${rId}')"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שבץ לתפריט</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addAiRecipeIngredientsToListi('${rId}')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוסף מצרכים ל-Listi</button>
+              : `<button type="button" class="btn btn-primary btn-sm" onclick="saveAiRecipe('${rId}')"><svg class=icon aria-hidden=true><use href=#i-save></use></svg> שמירה במאגר</button>`}
+            <button type="button" class="btn btn-outline btn-sm" onclick="quickAssignAiRecipe('${rId}')"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שיבוץ בתפריט</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addAiRecipeIngredientsToListi('${rId}')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוספה לרשימת הקניות</button>
           </div>
         </div>`;
     }
@@ -7180,10 +7188,10 @@ ${library}
         reply = { role: 'model', text: String(data.reply || '').trim() || 'הנה מה שמצאתי:', recipes };
       } catch (err) {
         const keyProblem = err.status === 400 || err.status === 403;
-        reply = { role: 'model', text: (err.message || 'משהו השתבש'), isError: true, needsKey: keyProblem };
+        reply = { role: 'model', text: (err.message || 'השף לא ענה. נסי שוב בעוד רגע.'), isError: true, needsKey: keyProblem };
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>שלח</span>';
+        btn.innerHTML = '<span>שליחה</span>';
       }
 
       aiChatMessages.splice(aiChatMessages.indexOf(pending), 1, reply);
@@ -7271,16 +7279,16 @@ ${library}
 
       const itemNames = r.ingredients.map(i => (typeof i === 'string' ? i : i.name || '').trim()).filter(Boolean);
       if (itemNames.length === 0) {
-        alert('לא נמצאו מצרכים.');
+        showToast('למתכון הזה אין מצרכים להוסיף', { type: 'warn' });
         return;
       }
 
       try {
         await pushMissingItemsToListiBackendOrCloud(itemNames);
-        alert(`${itemNames.length} מצרכים נוספו ישירות לעגלת הקניות ב-Listi!`);
+        showToast(`${itemNames.length} מצרכים נוספו לרשימת הקניות ב-Listi`);
       } catch {
         navigator.clipboard?.writeText(itemNames.join(', ')).catch(() => {});
-        alert(`לא הצלחתי להתחבר ל-Listi. המצרכים הועתקו ללוח:\n${itemNames.join(', ')}`);
+        showToast(`לא הצלחתי להתחבר ל-Listi, אז העתקתי ${itemNames.length} מצרכים ללוח`, { type: 'warn', duration: 6000 });
       }
     }
 
@@ -7374,7 +7382,7 @@ ${library}
           deferredInstallPrompt = null;
         });
       } else {
-        alert('כדי להתקין: לחצי על 3 הנקודות בדפדפן (כרום) ובחרי "התקן אפליקציה" או "הוסף למסך הבית".');
+        showToast('כדי להתקין: בתפריט 3 הנקודות של כרום בחרי "התקנת אפליקציה" או "הוספה למסך הבית".', { duration: 9000 });
       }
     }
 
