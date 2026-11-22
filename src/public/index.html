@@ -1081,15 +1081,56 @@
     }
     .tip-close:hover { background: var(--tip-border); }
     .tip-close svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    /* Empty states: what shows before there's any data. Icon, what's missing, what to do. */
     .empty-state {
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
       gap: var(--space-md);
-      align-items: stretch;
-      text-align: center;
+      padding: var(--space-xl);
+      border: 1px dashed var(--slot-empty-border);
+      border-radius: var(--radius-lg);
       color: var(--text-muted);
-      font-weight: 600;
     }
+    .empty-state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 24px;
+      background: var(--card-bg);
+      color: var(--primary-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state-icon svg.icon { width: var(--icon-size-lg); height: var(--icon-size-lg); }
+    .empty-state-title { font-size: var(--text-md); font-weight: 700; color: var(--text); line-height: 1.35; }
+    .empty-state-text { font-size: var(--text-sm); line-height: 1.6; max-width: 48ch; }
+    .empty-state-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
+    .empty-state.compact { flex-direction: row; align-items: center; padding: var(--space-md) var(--space-lg); gap: var(--space-md); }
+    .empty-state.compact .empty-state-icon { width: 40px; height: 40px; flex-shrink: 0; }
+    .empty-state.compact .empty-state-icon svg.icon { width: var(--icon-size); height: var(--icon-size); }
+    .grid > .empty-state { grid-column: 1 / -1; }
+
+    /* Loading: quiet blocks in the shape of what's coming, until the data arrives */
+    .skeleton { background: var(--card-bg); border-radius: var(--radius-sm); animation: skeleton-pulse 1.4s ease-in-out infinite; }
+    @keyframes skeleton-pulse { 50% { opacity: 0.5; } }
+    @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+    .skeleton-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding: var(--space-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .skeleton-img { height: 160px; border-radius: var(--radius-md); }
+    .skeleton-line { height: 14px; width: 100%; }
+    .skeleton-line.short { width: 40%; }
+    .skeleton-line.mid { width: 70%; }
+    .skeleton-line.title { height: 20px; width: 80%; }
+    .skeleton-row { height: 56px; border-radius: var(--radius-md); }
+    .carousel-scroll .skeleton-card { flex: 0 0 220px; }
 
     /* Weekly shopping card (brown-gray block) */
     .shop-card {
@@ -1764,6 +1805,7 @@
     <symbol id="i-package-open" viewBox="0 0 24 24"><path d="M12 22v-9" /><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z" /><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13" /><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z" /></symbol>
     <symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M5.8 11.3 2 22l10.7-3.79" /><path d="M4 3h.01" /><path d="M22 8h.01" /><path d="M15 2h.01" /><path d="M22 20h.01" /><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" /><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" /><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" /><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" /></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
     <symbol id="i-pizza" viewBox="0 0 24 24"><path d="m12 14-1 1" /><path d="m13.75 18.25-1.25 1.42" /><path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /><path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /><path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" /></symbol>
     <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5" /><path d="M15 8V2" /><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z" /><path d="M9 8V2" /></symbol>
     <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
@@ -1919,10 +1961,7 @@
       </div>
 
       <div id="whatToCookGrid" class="grid"></div>
-      <div id="noMatchMsg" class="empty-state" style="display: none; padding: var(--space-2xl) 0; max-width: 560px; margin: 0 auto;">
-        <p>אין מתכון שמתאים למזווה ולתגיות שבחרת. אפשר להוריד תגית או לבחור "הכל".</p>
-        <div id="noMatchTip"></div>
-      </div>
+      <div id="noMatchMsg" style="display: none;"></div>
     </section>
 
     <!-- 3. RECIPES TAB -->
@@ -1975,10 +2014,7 @@
       </div>
 
       <div id="recipeGallery" class="grid"></div>
-      <div id="noRecipesMsg" class="empty-state" style="display: none; padding: var(--space-2xl) 0; max-width: 560px; margin: 0 auto;">
-        <p>אין מתכון שמתאים לחיפוש ולתגיות שבחרת. נסי מילה אחרת או הורידי תגית.</p>
-        <div id="noRecipesTip"></div>
-      </div>
+      <div id="noRecipesMsg" style="display: none;"></div>
     </section>
 
     <!-- 4. AI CHEF AGENT TAB (GEMINI) -->
@@ -2731,7 +2767,7 @@
       const list = document.getElementById('categoryList');
       const categories = getCategories();
       if (categories.length === 0) {
-        list.innerHTML = '<div style="color: var(--text-muted); font-size: var(--text-sm); text-align: center; padding: var(--space-md);">אין קטגוריות עדיין. הוסיפי את הראשונה למעלה.</div>';
+        list.innerHTML = '<div style="color: var(--text-muted); font-size: var(--text-sm); padding: var(--space-md) 0;">אין קטגוריות עדיין. הוסיפי את הראשונה למעלה.</div>';
         return;
       }
       list.innerHTML = categories.map((c, i) => {
@@ -3057,7 +3093,7 @@
       const list = document.getElementById('tagList');
       if (!list) return;
       if (PREDEFINED_TAGS.length === 0) {
-        list.innerHTML = '<div style="color: var(--text-muted); font-size: var(--text-sm); text-align: center; padding: var(--space-md);">אין תגיות עדיין. הוסיפי את הראשונה למעלה.</div>';
+        list.innerHTML = '<div style="color: var(--text-muted); font-size: var(--text-sm); padding: var(--space-md) 0;">אין תגיות עדיין. הוסיפי את הראשונה למעלה.</div>';
         return;
       }
       list.innerHTML = PREDEFINED_TAGS.map((t, i) => `
@@ -3786,8 +3822,14 @@
         return tags.some(t => t.includes('אייר פרייר'));
       });
 
+      doneLoading(carousel);
       if (airFryerRecipes.length === 0) {
-        carousel.innerHTML = '<div style="color: var(--text-muted); font-size: var(--text-sm); padding: var(--space-md);">לא נמצאו מתכוני נינג\'ה אייר פרייר כרגע.</div>';
+        carousel.innerHTML = emptyStateHtml({
+          iconName: 'flame',
+          title: 'עוד אין מתכונים לאייר פרייר',
+          text: 'מתכון עם התגית "אייר פרייר" יופיע כאן.',
+          compact: true
+        });
         return;
       }
 
@@ -3832,6 +3874,66 @@
     /** Markup for a Lucide icon from the sprite at the top of <body>. */
     function icon(name) {
       return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+    }
+
+    /**
+     * An empty state: icon, what's missing, what to do about it.
+     * actions: [{ label, onclick, primary }]; title/text are plain text (escaped here).
+     */
+    function emptyStateHtml({ iconName, title, text = '', actions = [], compact = false }) {
+      const buttons = actions.map(a =>
+        `<button type="button" class="btn ${a.primary ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="${a.onclick}">${a.icon ? icon(a.icon) + ' ' : ''}${escapeHtml(a.label)}</button>`
+      ).join('');
+      return `
+        <div class="empty-state${compact ? ' compact' : ''}">
+          <span class="empty-state-icon">${icon(iconName)}</span>
+          <div>
+            <p class="empty-state-title">${escapeHtml(title)}</p>
+            ${text ? `<p class="empty-state-text">${escapeHtml(text)}</p>` : ''}
+          </div>
+          ${buttons ? `<div class="empty-state-actions">${buttons}</div>` : ''}
+        </div>`;
+    }
+
+    /** Placeholder blocks shown while a list is loading. */
+    function skeletonCardsHtml(count, { image = true } = {}) {
+      const card = `
+        <div class="skeleton-card" aria-hidden="true">
+          ${image ? '<div class="skeleton skeleton-img"></div>' : ''}
+          <div class="skeleton skeleton-line title"></div>
+          <div class="skeleton skeleton-line mid"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>`;
+      return card.repeat(count);
+    }
+
+    /** Called first thing on startup: every list that waits for the server or Listi shows its shape. */
+    function showLoadingStates() {
+      const busy = (id, html, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = html;
+        el.setAttribute('aria-busy', 'true');
+        el.setAttribute('aria-label', label);
+      };
+      busy('plannerDayView', `
+        <div class="skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-img"></div>
+          <div class="skeleton skeleton-line title"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>`, 'טוענת את התפריט');
+      busy('ninjaAirFryerCarousel', skeletonCardsHtml(2), 'טוענת רעיונות');
+      busy('recipeGallery', skeletonCardsHtml(4), 'טוענת מתכונים');
+      busy('whatToCookGrid', skeletonCardsHtml(4), 'בודקת מה יש במזווה');
+      busy('pantryTableBody', [1, 2, 3, 4, 5].map(() =>
+        '<tr aria-hidden="true"><td colspan="4"><div class="skeleton skeleton-line"></div></td></tr>').join(''), 'טוענת את המזווה');
+    }
+
+    /** Clears the loading flag once real content (or an empty state) is in place. */
+    function doneLoading(el) {
+      if (el && el.getAttribute('aria-busy')) { el.removeAttribute('aria-busy'); el.removeAttribute('aria-label'); }
     }
 
     const TIP_BULB_ICON = '<svg class="icon" aria-hidden="true"><use href="#i-lightbulb"></use></svg>';
@@ -4168,12 +4270,12 @@
       let html = '';
       if (filledOnly.length === 0) {
         // Empty day: a friendly note + a general tip instead of just empty slots
-        html += `
-          <div class="empty-state" style="text-align: right;">
-            <p>${plannerSelectedDay === todayIdx ? 'עוד לא שובצו ארוחות להיום.' : `עוד לא שובצו ארוחות ליום ${escapeHtml(day)}.`} אפשר לשבץ מנה בכל אחת מהארוחות למטה, או לספר לשף מה אכלת.</p>
-            ${tipBubbleHtml(generalTipText(plannerSelectedDay))}
-          </div>
-        `;
+        html += emptyStateHtml({
+          iconName: 'calendar',
+          title: plannerSelectedDay === todayIdx ? 'עוד אין ארוחות להיום' : `עוד אין ארוחות ליום ${day}`,
+          text: 'אפשר לשבץ מנה בכל אחת מהארוחות למטה, או לספר לשף מה אכלת.',
+          compact: true
+        }) + tipBubbleHtml(generalTipText(plannerSelectedDay));
       }
       if (hero) {
         const r = hero.recipe;
@@ -4242,6 +4344,7 @@
       }).join('');
 
       dayView.innerHTML = html;
+      doneLoading(dayView);
     }
 
     // =========================================================
@@ -4574,7 +4677,7 @@
       const container = document.getElementById('chooseModalRecipeList');
       if (recipes.length === 0) {
         const freeText = ffState.modal && (document.getElementById('chooseSearchInput').value || '').trim().length >= 2;
-        container.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: var(--space-xl);">${freeText ? 'אין מתכון כזה במאגר. השף יכול לחשב את זה (הכפתור למעלה, או Enter).' : 'לא נמצאו מתכונים מתאימים.'}</div>`;
+        container.innerHTML = `<div style="color: var(--text-muted); padding: var(--space-lg) 0;">${freeText ? 'אין מתכון כזה במאגר. השף יכול לחשב את זה (הכפתור למעלה, או Enter).' : 'לא נמצאו מתכונים מתאימים.'}</div>`;
         return;
       }
 
@@ -5525,12 +5628,29 @@ ${FREEFORM_RULES}
     function renderRecipeCards(recipes) {
       const gallery = document.getElementById('recipeGallery');
       const noMsg = document.getElementById('noRecipesMsg');
+      doneLoading(gallery);
 
       if (!recipes || recipes.length === 0) {
         gallery.innerHTML = '';
-        noMsg.style.display = 'flex';
-        const tipEl = document.getElementById('noRecipesTip');
-        if (tipEl) tipEl.innerHTML = tipBubbleHtml(generalTipText(1));
+        noMsg.style.display = 'block';
+        noMsg.innerHTML = allRecipes.length === 0
+          // A new library: say what recipes are for, and offer the ways in
+          ? emptyStateHtml({
+              iconName: 'book-open',
+              title: 'עוד אין כאן מתכונים',
+              text: 'מתכון ששומרים כאן אפשר לשבץ בתפריט, לבדוק מול המזווה ולשאול עליו את השף. אפשר לייבא מקישור, להדביק טקסט מווטסאפ או לכתוב מאפס.',
+              actions: [
+                { label: 'הוספת מתכון', icon: 'plus', onclick: 'openAddRecipeModal()', primary: true },
+                { label: 'שחזור מתכוני הבסיס', onclick: 'resetRecipesToDefault()' }
+              ]
+            })
+          // Recipes exist, the search or filters hide them all
+          : emptyStateHtml({
+              iconName: 'search',
+              title: 'אין מתכון שמתאים',
+              text: 'אין מתכון שמתאים לחיפוש ולסינון שבחרת. נסי מילה אחרת או הורידי תגית.',
+              actions: [{ label: 'ניקוי החיפוש והסינון', icon: 'x', onclick: 'clearFilters()' }]
+            });
         return;
       }
       noMsg.style.display = 'none';
@@ -6381,6 +6501,12 @@ ${FREEFORM_RULES}
       applyWhatToCookFilters();
     }
 
+    function clearWhatToCookTags() {
+      selectedWhatToCookTags.clear();
+      renderWhatToCookTags();
+      applyWhatToCookFilters();
+    }
+
     function setMatchTier(tier) {
       whatToCookTier = tier;
       document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
@@ -6630,12 +6756,43 @@ ${FREEFORM_RULES}
     function renderWhatToCookCards(recipes) {
       const grid = document.getElementById('whatToCookGrid');
       const noMsg = document.getElementById('noMatchMsg');
+      doneLoading(grid);
 
-      if (recipes.length === 0) {
+      // Nothing to match against yet: say why, instead of showing every recipe as "missing everything"
+      let empty = null;
+      if (allRecipes.length === 0) {
+        empty = {
+          iconName: 'book-open',
+          title: 'עוד אין מתכונים לבדוק',
+          text: 'אחרי שתוסיפי מתכונים, כאן יופיע מה אפשר להכין ממה שיש בבית.',
+          actions: [{ label: 'הוספת מתכון', icon: 'plus', onclick: 'openAddRecipeModal()', primary: true }]
+        };
+      } else if (currentPantryStock.length === 0) {
+        empty = {
+          iconName: 'package-open',
+          title: 'המזווה עוד ריק',
+          text: 'כדי לדעת מה אפשר להכין, צריך לדעת מה יש בבית. עדכני את המזווה מ-Listi ואבדוק שוב.',
+          actions: [{ label: 'עדכון מ-Listi', icon: 'refresh-cw', onclick: 'syncFromListiCloud(this)', primary: true }]
+        };
+      } else if (recipes.length === 0) {
+        const hasTags = selectedWhatToCookTags.size > 0;
+        const actions = [];
+        if (whatToCookTier === '100') actions.push({ label: 'מתכונים שחסרים בהם 1–2 מצרכים', onclick: "setMatchTier('missing_1_2')", primary: true });
+        else if (whatToCookTier === 'missing_1_2') actions.push({ label: 'הצגת כל המתכונים', onclick: "setMatchTier('all')", primary: true });
+        if (hasTags) actions.push({ label: 'הסרת התגיות', icon: 'x', onclick: 'clearWhatToCookTags()' });
+        empty = {
+          iconName: 'search',
+          title: whatToCookTier === '100' ? 'אין מתכון שכל המצרכים שלו בבית'
+            : whatToCookTier === 'missing_1_2' ? 'אין מתכון שחסרים בו רק 1–2 מצרכים'
+            : 'אין מתכון שמתאים לתגיות שבחרת',
+          text: hasTags ? 'אפשר להוריד תגית כדי לראות יותר מתכונים.' : '',
+          actions
+        };
+      }
+      if (empty) {
         grid.innerHTML = '';
-        noMsg.style.display = 'flex';
-        const tipEl = document.getElementById('noMatchTip');
-        if (tipEl) tipEl.innerHTML = tipBubbleHtml(generalTipText(2));
+        noMsg.style.display = 'block';
+        noMsg.innerHTML = emptyStateHtml(empty);
         return;
       }
       noMsg.style.display = 'none';
@@ -6775,10 +6932,16 @@ ${FREEFORM_RULES}
     function renderPantryTable(items) {
       const tbody = document.getElementById('pantryTableBody');
       if (!tbody) return;
+      doneLoading(tbody);
       if (!items || items.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="4" style="text-align:center; color: var(--muted); padding: var(--space-xl);">עוד אין כאן פריטים. לחצי "עדכון מ-Listi" כדי להביא את המזווה.</td>
+            <td colspan="4" style="border-bottom: 0; padding: var(--space-md) 0 0;">${emptyStateHtml({
+              iconName: 'package-open',
+              title: 'המזווה עוד ריק',
+              text: 'לחצי "עדכון מ-Listi" למעלה כדי להביא את מה שיש בבית ואת רשימת הקניות.',
+              compact: true
+            })}</td>
           </tr>
         `;
         return;
@@ -7403,6 +7566,7 @@ ${library}
     }
 
     async function initApp() {
+      showLoadingStates(); // until the server and Listi answer
       allRecipes = getStoredRecipes();
       await loadCustomPhotos(); // the user's own photos, before anything renders a recipe image
       applyRecipeView();
