@@ -166,7 +166,13 @@ console.log('Test I5: Gemini client picks a live model and reports errors clearl
     assert.strictEqual(fourth.schema, false, 'INTERNAL error with schema retries without schema');
     schemaBreaks = false;
 
+    // Flash and flash-lite all busy → the preview flash model still answers (it has its own quota)
     overloaded = new Set(['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash-lite']);
+    const fifth = parseJson(await ask());
+    assert.strictEqual(fifth.model, 'gemini-3.9-flash-preview-01', 'Preview flash is the last fallback');
+
+    // Every model it tries is busy → a clear error with Google's reason
+    overloaded = new Set(['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.8-flash-lite', 'gemini-3.9-flash-preview-01']);
     await assert.rejects(ask(), err => err.status === 503 && /overloaded/.test(err.message), 'Final error shows Google\'s reason');
     overloaded = new Set();
 
