@@ -190,7 +190,7 @@ export function createServer(customDb) {
           title, description = '', instructions = '', source_url = '',
           image_url = '', prep_time_minutes = 0, calories = 0,
           protein_grams = 0, difficulty = 'בינוני', ingredients = [], tags = [],
-          is_base_prep = false
+          is_base_prep = false, servings = null
         } = body;
 
         if (!title) {
@@ -201,15 +201,17 @@ export function createServer(customDb) {
         const stmt = db.prepare(`
           INSERT INTO recipes (
             title, description, instructions, source_url, image_url,
-            prep_time_minutes, calories, protein_grams, difficulty, ingredients, tags, is_base_prep
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            prep_time_minutes, calories, protein_grams, difficulty, ingredients, tags, is_base_prep, servings
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         stmt.run(
           title, description, instructions, source_url, image_url,
           prep_time_minutes, calories, protein_grams, difficulty,
-          JSON.stringify(ingredients), JSON.stringify(tags),
-          is_base_prep ? 1 : 0
+          typeof ingredients === 'string' ? ingredients : JSON.stringify(ingredients),
+          typeof tags === 'string' ? tags : JSON.stringify(tags),
+          is_base_prep ? 1 : 0,
+          Number(servings) > 0 ? Math.round(Number(servings)) : null
         );
 
         const newId = db.prepare('SELECT last_insert_rowid() as id').get().id;
@@ -262,17 +264,20 @@ export function createServer(customDb) {
           const is_base_prep = body.is_base_prep !== undefined
             ? (body.is_base_prep ? 1 : 0)
             : existing.is_base_prep;
+          const servings = body.servings !== undefined
+            ? (Number(body.servings) > 0 ? Math.round(Number(body.servings)) : null)
+            : existing.servings;
 
           db.prepare(`
             UPDATE recipes SET
               title = ?, description = ?, instructions = ?, source_url = ?, image_url = ?,
               prep_time_minutes = ?, calories = ?, protein_grams = ?, difficulty = ?,
-              ingredients = ?, tags = ?, is_base_prep = ?
+              ingredients = ?, tags = ?, is_base_prep = ?, servings = ?
             WHERE id = ?
           `).run(
             title, description, instructions, source_url, image_url,
             prep_time_minutes, calories, protein_grams, difficulty,
-            ingredients, tags, is_base_prep, recipeId
+            ingredients, tags, is_base_prep, servings ?? null, recipeId
           );
 
           const updated = db.prepare('SELECT * FROM recipes WHERE id = ?').get(recipeId);
@@ -455,9 +460,14 @@ export function createServer(customDb) {
         return;
       }
 
-      // 8.1 DELETE /api/weekly-plan - Remove slot
+      // 8.1 DELETE /api/weekly-plan - Remove one slot, or the whole week with { all: true }
       if (req.method === 'DELETE' && pathname === '/api/weekly-plan') {
         const body = await readJsonBody();
+        if (body.all === true) {
+          const result = db.prepare('DELETE FROM weekly_plan').run();
+          sendJson(200, { success: true, message: 'Week cleared', removed: result.changes });
+          return;
+        }
         const { day_of_week, meal_type } = body;
         db.prepare('DELETE FROM weekly_plan WHERE day_of_week = ? AND meal_type = ?').run(day_of_week, meal_type);
         sendJson(200, { success: true, message: 'Slot removed' });

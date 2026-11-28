@@ -736,8 +736,8 @@
       font-size: var(--text-sm);
       color: var(--text-muted);
     }
-    a.recipe-card { color: inherit; text-decoration: none; cursor: pointer; }
-    a.recipe-card:hover { border-color: var(--primary-text); }
+    a.recipe-card, .recipe-card[role="link"] { color: inherit; text-decoration: none; cursor: pointer; }
+    a.recipe-card:hover, .recipe-card[role="link"]:hover { border-color: var(--primary-text); }
     .recipe-meta span {
       display: inline-flex;
       align-items: center;
@@ -827,6 +827,24 @@
       font-weight: 600;
       color: var(--text);
     }
+    /* AI settings modal */
+    .ai-settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card-bg);
+    }
+    .ai-settings-section .form-group { margin-bottom: 0; }
+    .ai-settings-title { font-size: var(--text-base); font-weight: 700; color: var(--text); }
+    .ai-settings-note { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.5; margin-bottom: var(--space-sm); }
+    .ai-settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-sm); }
+    .ai-settings-usage { font-size: var(--text-sm); font-weight: 600; color: var(--text); }
+    .ai-settings-status { font-size: var(--text-sm); min-height: 1.2em; }
+    .ai-settings-actions { display: flex; justify-content: flex-end; }
     .grid-section-title {
       grid-column: 1 / -1;
       font-size: var(--text-base);
@@ -1891,6 +1909,315 @@
       .toast { animation: none; }
       .toast.toast-leaving { transition: none; }
     }
+
+    /* =========================================================
+       FIND A RECIPE: search + smart search, categories, filters
+       ========================================================= */
+    .page-sub { font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-xs); }
+    .modal-sub { font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-xs); line-height: 1.5; }
+    .search-row { display: flex; gap: var(--space-sm); align-items: center; }
+    .search-row .search-box { flex: 1; min-width: 0; }
+    .search-row .search-input { min-width: 0; }
+    .smart-search-btn {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+      min-height: 52px; min-width: 52px; padding: 0 var(--space-lg); border: 0; border-radius: 999px; cursor: pointer;
+      background: var(--tag-active-bg); color: var(--tag-active-text); font-size: var(--text-sm); font-weight: 700;
+    }
+    .smart-search-btn:disabled { opacity: 0.6; cursor: default; }
+    @media (max-width: 420px) {
+      .smart-search-btn { padding: 0; width: 52px; }
+      .smart-search-btn span { display: none; }
+    }
+    .smart-note {
+      display: flex; align-items: flex-start; gap: var(--space-sm); margin-top: var(--space-md);
+      padding: var(--space-md) var(--space-lg); border-radius: var(--radius-sm);
+      background: var(--tip-bg); border: 1px solid var(--tip-border); color: var(--tip-text); font-size: var(--text-sm); line-height: 1.5;
+    }
+    .smart-note svg.icon { color: var(--tip-icon); margin-top: 2px; }
+    .smart-note-text { flex: 1; min-width: 0; }
+    .smart-note .link-btn { padding: 0 var(--space-2xs); font-size: var(--text-sm); }
+    .tag-chip.removable { padding-inline-end: var(--space-md); }
+    .tag-chip.removable svg.icon { width: 14px; height: 14px; opacity: 0.75; }
+
+    .finder-home { display: flex; flex-direction: column; gap: var(--space-xl); margin-top: var(--space-md); }
+    .finder-section { display: flex; flex-direction: column; gap: var(--space-md); }
+    .finder-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
+    .finder-section-title { font-size: var(--text-md); font-weight: 700; color: var(--text); }
+    .finder-section-head .link-btn { padding: var(--space-xs) var(--space-2xs); font-size: var(--text-sm); }
+
+    .recent-row { display: flex; gap: var(--space-md); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-2xs); margin: 0 calc(-1 * var(--space-2xs)); padding-inline: var(--space-2xs); }
+    .recent-row::-webkit-scrollbar { display: none; }
+    .recent-card {
+      flex: 0 0 148px; display: flex; flex-direction: column; gap: var(--space-xs); text-align: right;
+      background: none; border: 0; padding: 0; cursor: pointer; color: var(--text);
+    }
+    .recent-card img { width: 148px; height: 104px; object-fit: cover; border-radius: var(--radius-sm); background: var(--card-bg); border: 1px solid var(--border); }
+    .recent-card-title { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .recent-card-when { font-size: var(--text-xs); color: var(--text-muted); }
+
+    .category-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+    @media (min-width: 640px) { .category-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .category-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .category-tile {
+      display: flex; flex-direction: column; gap: var(--space-sm); padding: 0; border: 0; background: none;
+      cursor: pointer; text-align: right; color: var(--text);
+    }
+    .tile-collage {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr; gap: 3px;
+      aspect-ratio: 1 / 1; width: 100%; border-radius: var(--radius-md); overflow: hidden; background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+    .tile-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile-collage img:first-child { grid-column: 1 / -1; }
+    .tile-collage.one img:first-child { grid-row: 1 / -1; }
+    .tile-collage.two img:nth-child(2) { grid-column: 1 / -1; }
+    .tile-collage.empty { display: flex; align-items: center; justify-content: center; color: var(--primary-text); }
+    .tile-collage.empty svg.icon { width: 36px; height: 36px; stroke-width: 1.6; }
+    .category-tile:hover .tile-collage { border-color: var(--primary-text); }
+    .tile-name { font-size: var(--text-base); font-weight: 700; line-height: 1.3; padding: 0 var(--space-2xs); }
+    .tile-count { font-size: var(--text-sm); color: var(--text-muted); padding: 0 var(--space-2xs); margin-top: calc(-1 * var(--space-sm)); }
+    .category-tile.is-empty .tile-name { color: var(--text-muted); }
+
+    .finder-banner {
+      display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;
+      padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
+      background: var(--tip-bg); border: 1px solid var(--tip-border); color: var(--tip-text);
+    }
+    .finder-banner-text { flex: 1 1 220px; font-size: var(--text-sm); line-height: 1.5; }
+    .finder-banner-text b { display: block; font-size: var(--text-base); }
+
+    .results-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-md) 0 var(--space-sm); }
+    .results-head .link-btn { padding: var(--space-xs) var(--space-2xs); font-size: var(--text-sm); display: inline-flex; align-items: center; gap: var(--space-2xs); }
+    .results-title { font-size: var(--text-md); font-weight: 700; }
+
+    .pantry-line { font-size: var(--text-sm); line-height: 1.45; margin-top: var(--space-xs); color: var(--text-muted); }
+    .pantry-line.all { color: var(--olive-text); font-weight: 600; }
+    .pantry-line b { font-weight: 600; color: var(--text); }
+    .pantry-add {
+      margin-top: var(--space-sm); align-self: flex-start; min-height: 36px; padding: var(--space-xs) var(--space-md);
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: var(--text-sm); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-xs);
+    }
+    .pantry-add:disabled { opacity: 0.7; cursor: default; }
+
+    /* Filter sheet */
+    .segmented { display: inline-flex; flex-wrap: wrap; gap: var(--space-2xs); padding: var(--space-xs); border-radius: var(--radius-md); background: var(--card-bg); border: 1px solid var(--border); width: fit-content; max-width: 100%; }
+    .segmented button {
+      min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: 999px; background: transparent; color: var(--text);
+      font-weight: 600; font-size: var(--text-sm); cursor: pointer;
+    }
+    .segmented button[aria-pressed="true"] { background: var(--tag-active-bg); color: var(--tag-active-text); }
+    .sheet-note { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.5; }
+    .sheet-note:empty { display: none; }
+    .ing-input-row { display: flex; gap: var(--space-sm); }
+    .ing-input-row .form-control { flex: 1; min-width: 0; min-height: 44px; }
+    .sheet-more { border-top: 1px solid var(--border); padding-top: var(--space-md); margin-bottom: var(--space-md); }
+    .sheet-more summary { cursor: pointer; font-size: var(--text-sm); font-weight: 700; color: var(--primary-text); min-height: 44px; display: flex; align-items: center; }
+    .sheet-more[open] summary { margin-bottom: var(--space-md); }
+    .sheet-actions {
+      display: flex; gap: var(--space-sm); position: sticky; bottom: calc(-1 * var(--space-xl)); background: var(--surface);
+      padding: var(--space-md) 0 var(--space-xs); margin-top: var(--space-md); border-top: 1px solid var(--border);
+    }
+    .sheet-actions .btn { min-height: 50px; }
+    .sheet-actions .btn-primary { flex: 1; }
+
+    /* Categorize review */
+    .categorize-tools { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm); }
+    .categorize-list { display: flex; flex-direction: column; gap: var(--space-sm); max-height: 52vh; overflow-y: auto; }
+    .categorize-row { padding: var(--space-md); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card-bg); display: flex; flex-direction: column; gap: var(--space-sm); }
+    .categorize-row.changed { border-color: var(--primary-text); }
+    .categorize-title { font-weight: 700; font-size: var(--text-base); display: flex; justify-content: space-between; gap: var(--space-sm); }
+    .categorize-title small { font-weight: 500; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; }
+    .categorize-row .sheet-chips .tag-chip { min-height: 36px; padding: var(--space-xs) var(--space-md); }
+    .builder-status { font-size: var(--text-sm); color: var(--text-muted); min-height: 1.2em; line-height: 1.5; }
+    .builder-status.error { color: var(--danger); }
+
+    /* Settings */
+    .settings-links { display: grid; gap: var(--space-sm); margin-top: var(--space-lg); }
+    .settings-link {
+      display: flex; align-items: center; gap: var(--space-md); min-height: 52px; padding: 0 var(--space-lg);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card-bg); color: var(--text);
+      font-size: var(--text-base); font-weight: 600; cursor: pointer; text-align: right;
+    }
+    .settings-link:hover { border-color: var(--primary-text); }
+
+    /* =========================================================
+       RECIPE VIEW: servings, "start cooking", numbered steps
+       ========================================================= */
+    .detail-cook-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-lg); }
+    .detail-cook-btn { min-height: 50px; padding-inline: var(--space-xl); font-size: var(--text-base); flex: 1 1 200px; }
+    .servings-stepper { display: inline-flex; align-items: center; gap: var(--space-sm); }
+    .servings-stepper span { min-width: 72px; text-align: center; font-weight: 700; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+    .round-btn {
+      width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    }
+    .round-btn:hover { background: var(--card-bg); }
+    .round-btn:disabled { opacity: 0.4; cursor: default; }
+    .detail-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-md); max-width: 68ch; counter-reset: step; }
+    .detail-steps li { display: flex; gap: var(--space-md); align-items: flex-start; line-height: 1.7; font-size: var(--text-base); }
+    .detail-steps li::before {
+      counter-increment: step; content: counter(step); flex-shrink: 0; width: 30px; height: 30px; border-radius: 15px; margin-top: 1px;
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-sm); font-weight: 700;
+    }
+    .detail-steps b { font-weight: 700; }
+    .detail-steps .empty-steps::before { display: none; }
+    .step-timer-chip {
+      display: inline-flex; align-items: center; gap: var(--space-2xs); vertical-align: baseline;
+      padding: 0 var(--space-sm); margin: 0 var(--space-2xs); border-radius: 999px; min-height: 28px;
+      border: 1px solid var(--border); background: var(--card-bg); color: var(--primary-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+    }
+    .step-timer-chip svg.icon { width: 14px; height: 14px; }
+    .tidy-steps { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-md); font-size: var(--text-sm); color: var(--text-muted); }
+    .tidy-steps .link-btn { padding: var(--space-xs) 0; font-size: var(--text-sm); display: inline-flex; gap: var(--space-xs); align-items: center; }
+
+    /* =========================================================
+       COOKING MODE (full screen, one step at a time)
+       ========================================================= */
+    html.cook-open, html.cook-open body { overflow: hidden; }
+    .cook-mode {
+      position: fixed; inset: 0; z-index: 2600; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column;
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+    }
+    .cook-mode[hidden] { display: none; }
+    .cook-top { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); }
+    .cook-top-title { flex: 1; min-width: 0; text-align: center; font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cook-top-spacer { width: 48px; flex-shrink: 0; }
+    .cook-icon-btn {
+      width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    }
+    .cook-icon-btn:hover { background: var(--card-bg); }
+    .cook-progress { height: 4px; margin: 0 var(--space-lg); border-radius: 2px; background: var(--card-bg); overflow: hidden; }
+    .cook-progress span { display: block; height: 100%; width: 0; background: var(--primary-text); transition: width 0.25s ease; }
+    .cook-timers { display: flex; gap: var(--space-sm); overflow-x: auto; scrollbar-width: none; padding: var(--space-md) var(--space-lg) 0; }
+    .cook-timers[hidden] { display: none; }
+    .cook-timer-chip {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 40px; padding: 0 var(--space-md);
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: var(--text-sm);
+    }
+    .cook-timer-chip b { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .cook-timer-chip.running { border-color: var(--olive-border); background: var(--olive-bg); color: var(--olive-text); }
+    .cook-timer-chip.done { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+    .cook-timer-chip-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cook-stage { flex: 1; overflow-y: auto; padding: var(--space-2xl) var(--space-xl); outline: none; -webkit-overflow-scrolling: touch; }
+    .cook-stage > div { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-lg); }
+    .cook-kicker { font-size: var(--text-sm); font-weight: 700; color: var(--primary-text); }
+    .cook-title { font-family: var(--font-display); font-size: clamp(1.6rem, 6.5vw, 2.25rem); line-height: 1.25; color: var(--text); }
+    .cook-meta { font-size: var(--text-sm); color: var(--text-muted); }
+    .cook-text { font-size: clamp(1.15rem, 4.6vw, 1.4rem); line-height: 1.7; max-width: 36ch; }
+    .cook-text.big { font-size: clamp(1.3rem, 5.4vw, 1.65rem); }
+    .cook-inline-timer {
+      display: inline-flex; align-items: center; gap: var(--space-2xs); padding: 0 var(--space-sm); border-radius: 999px; vertical-align: baseline;
+      border: 1px solid var(--border); background: var(--card-bg); color: var(--primary-text); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .cook-uses { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); align-items: center; }
+    .cook-use { font-size: var(--text-sm); font-weight: 600; padding: var(--space-xs) var(--space-md); border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+    .cook-section-label { font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); width: 100%; }
+    .cook-uses .cook-section-label { width: auto; }
+    .cook-timer { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: var(--space-lg) var(--space-xl); border-radius: var(--radius-lg); }
+    .cook-timer-clock { font-size: clamp(3.25rem, 17vw, 5rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--primary-text); letter-spacing: 0.02em; direction: ltr; }
+    .cook-timer.secondary .cook-timer-clock { font-size: clamp(2rem, 10vw, 2.75rem); }
+    .cook-timer.running .cook-timer-clock { color: var(--olive-text); }
+    .cook-timer.done { background: var(--danger-bg); }
+    .cook-timer.done .cook-timer-clock { color: var(--danger); }
+    .cook-timer-label { font-size: var(--text-sm); color: var(--text-muted); }
+    .cook-timer-actions { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+    .cook-timer-btn {
+      display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 52px; padding: 0 var(--space-xl);
+      border-radius: 999px; border: 0; background: var(--tag-active-bg); color: var(--tag-active-text); font-size: var(--text-base); font-weight: 700; cursor: pointer;
+    }
+    .cook-timer-btn.running { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .cook-servings { display: inline-flex; align-items: center; gap: var(--space-md); }
+    .cook-servings span { min-width: 90px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cook-ingredients { list-style: none; padding: 0; width: 100%; display: flex; flex-direction: column; gap: var(--space-sm); text-align: right; }
+    .cook-ingredients label {
+      display: flex; align-items: center; gap: var(--space-md); min-height: 52px; padding: var(--space-sm) var(--space-lg);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: var(--text-base);
+    }
+    .cook-ingredients input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--olive); }
+    .cook-ingredients input:checked + span { text-decoration: line-through; color: var(--text-muted); }
+    .cook-done-icon { width: 72px; height: 72px; border-radius: 36px; background: var(--olive-bg); color: var(--olive-text); display: inline-flex; align-items: center; justify-content: center; }
+    .cook-done-icon svg.icon { width: 32px; height: 32px; }
+    .cook-done-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
+    .cook-link { background: none; border: 0; color: var(--primary-text); font-weight: 600; font-size: var(--text-sm); cursor: pointer; min-height: 44px; }
+    .cook-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg) var(--space-lg); border-top: 1px solid var(--border); background: var(--bg);
+    }
+    .cook-nav-label { font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cook-nav-btn {
+      min-width: 56px; height: 56px; border-radius: 28px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); cursor: pointer; padding: 0;
+      font-size: var(--text-base); font-weight: 700;
+    }
+    .cook-nav-btn svg.icon { width: var(--icon-size-lg); height: var(--icon-size-lg); }
+    .cook-nav-btn.primary { background: var(--tag-active-bg); color: var(--tag-active-text); border-color: var(--tag-active-bg); }
+    .cook-nav-btn.wide { padding: 0 var(--space-xl); }
+    .cook-nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .cook-nav-btn[hidden] { display: none; }
+    .cook-alarm {
+      position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); z-index: 3100;
+      width: min(480px, calc(100vw - 24px)); display: flex; align-items: center; gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
+      background: var(--danger); color: #fff; font-size: var(--text-base); font-weight: 700;
+    }
+    .cook-alarm[hidden] { display: none; }
+    .cook-alarm-text { flex: 1; min-width: 0; }
+    .cook-alarm-stop { min-height: 44px; padding: 0 var(--space-lg); border-radius: 22px; border: 0; background: #fff; color: var(--danger); font-weight: 700; font-size: var(--text-sm); cursor: pointer; }
+    .cook-timer-pill {
+      position: fixed; z-index: 1600; left: 50%; transform: translateX(-50%);
+      bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 10px);
+      display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 48px; padding: 0 var(--space-lg);
+      border-radius: 24px; border: 1px solid var(--olive-border); background: var(--olive-bg); color: var(--olive-text);
+      font-size: var(--text-sm); font-weight: 600; cursor: pointer; max-width: calc(100vw - 32px);
+    }
+    .cook-timer-pill[hidden] { display: none; }
+    .cook-timer-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cook-timer-pill b { font-variant-numeric: tabular-nums; }
+
+    /* =========================================================
+       CHEF TAB: guided new recipe + free chat
+       ========================================================= */
+    .chef-wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-xl); }
+    .chef-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); }
+    .builder-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-xs); }
+    .builder-card .sheet-section { margin-bottom: var(--space-lg); }
+    .builder-card .sub-title { margin-bottom: var(--space-md); }
+    .builder-go { width: 100%; min-height: 52px; font-size: var(--text-base); }
+    .builder-results { display: flex; flex-direction: column; gap: var(--space-md); }
+    .builder-results:empty { display: none; }
+    .check-row { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); cursor: pointer; min-height: 40px; }
+    .check-row input { width: 20px; height: 20px; accent-color: var(--primary-text); }
+    .chef-chat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-md) var(--space-lg); }
+    .chef-chat summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: var(--space-sm); }
+    .chef-chat-body { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md) 0 var(--space-xs); }
+    .chef-context { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--text-muted); }
+    .chef-context span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+    .chef-chat-box {
+      min-height: 280px; max-height: 460px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-lg);
+    }
+    .chef-chat-input { display: flex; gap: var(--space-sm); align-items: stretch; }
+    .chef-chat-input .btn { padding-inline: var(--space-xl); }
+    .chef-chat-body > .link-btn { align-self: flex-start; padding: var(--space-xs) 0; font-size: var(--text-sm); }
+
+    /* Planner: reset the week, assign to several days */
+    .planner-head-actions { display: flex; gap: var(--space-md); align-items: baseline; }
+    .planner-head-actions .link-btn { font-size: var(--text-sm); padding: var(--space-sm) var(--space-2xs); }
+    #plannerResetWeek[data-armed] { color: var(--danger); }
+    .assign-days-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm); }
+    .assign-days-head .link-btn { padding: var(--space-xs) 0; font-size: var(--text-sm); }
+    .day-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); }
+    .day-chip {
+      min-height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--tag-border); background: var(--tag-bg); color: var(--tag-text);
+      font-size: var(--text-sm); font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: var(--space-xs);
+    }
+    .day-chip small { font-size: var(--text-xs); font-weight: 500; color: var(--text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .day-chip[aria-pressed="true"] { background: var(--tag-active-bg); color: var(--tag-active-text); border-color: var(--tag-active-bg); }
+    .day-chip[aria-pressed="true"] small { color: inherit; opacity: 0.75; }
   </style>
 </head>
 <body>
@@ -1960,6 +2287,13 @@
     <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
     <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
   </svg>
   <svg class="knit-band" aria-hidden="true" focusable="false">
@@ -1984,6 +2318,9 @@
           <svg class=icon aria-hidden=true><use href=#i-download></use></svg> התקנה למסך הבית
         </button>
         <span class="badge badge-mint"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> ענן מסונכרן</span>
+        <button type="button" class="theme-toggle" onclick="showTab('integrations')" aria-label="הגדרות וחיבורים" title="הגדרות וחיבורים">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+        </button>
         <button type="button" id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="מעבר למצב כהה" title="מעבר למצב כהה">
           <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
           <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
@@ -1994,11 +2331,9 @@
     <!-- Top Tabs (Visible on desktop/tablets, synced with Bottom Nav) -->
     <nav class="tabs-desktop" aria-label="Desktop Navigation">
       <button class="tab-btn active" data-tab="planner" onclick="showTab('planner')"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> תכנון שבועי</button>
-      <button class="tab-btn" data-tab="whatToCook" onclick="showTab('whatToCook')"><svg class=icon aria-hidden=true><use href=#i-cooking-pot></use></svg> מה להכין</button>
       <button class="tab-btn" data-tab="recipes" onclick="showTab('recipes')"><svg class=icon aria-hidden=true><use href=#i-book-open></use></svg> מתכונים</button>
       <button class="tab-btn" data-tab="aiChef" onclick="showTab('aiChef')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> שף AI</button>
       <button class="tab-btn" data-tab="pantry" onclick="showTab('pantry')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> מזווה וקניות</button>
-      <button class="tab-btn" data-tab="integrations" onclick="showTab('integrations')"><svg class=icon aria-hidden=true><use href=#i-plug></use></svg> חיבורים</button>
     </nav>
 
     <!-- 1. WEEKLY MEAL PREP TAB -->
@@ -2022,7 +2357,10 @@
         <section class="planner-section">
           <div class="planner-section-head">
             <h2 id="plannerDayHeading" class="planner-section-title">היום</h2>
-            <button type="button" id="plannerViewToggle" class="link-btn" onclick="togglePlannerView()">לכל השבוע</button>
+            <div class="planner-head-actions">
+              <button type="button" id="plannerResetWeek" class="link-btn" onclick="resetWeekPlan(this)">איפוס השבוע</button>
+              <button type="button" id="plannerViewToggle" class="link-btn" onclick="togglePlannerView()">לכל השבוע</button>
+            </div>
           </div>
           <!-- Chef bar: log what you ate in free text, or ask what to eat -->
           <form id="plannerChefBar" class="chef-bar" onsubmit="event.preventDefault(); sendPlannerChef();">
@@ -2063,59 +2401,8 @@
       </div>
     </section>
 
-    <!-- 2. WHAT TO COOK TAB -->
-    <section id="tab-whatToCook" class="tab-content" style="display: none;">
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); flex-wrap: wrap; gap: var(--space-sm);">
-          <div>
-            <h2 class="page-title">מה אפשר להכין עכשיו?</h2>
-            <p style="color: var(--text-muted); font-size: var(--text-sm);">מתכונים שאפשר להכין עם מה שיש עכשיו במזווה</p>
-          </div>
-          <button class="btn btn-outline btn-sm" onclick="loadWhatToCook()"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> בדיקה מחדש מול המזווה</button>
-        </div>
-
-        <div class="ing-search">
-          <label class="ing-search-label" for="ingSearchInput">חיפוש לפי מצרכים</label>
-          <p class="ing-search-hint">בחרי מצרכים שאת רוצה להשתמש בהם, ואראה מתכונים שיש בהם את כולם</p>
-          <div class="filter-row">
-            <input type="text" id="ingSearchInput" class="search-input" list="ingSuggestions" autocomplete="off" enterkeyhint="done"
-              placeholder="למשל: טופו, רסק עגבניות, אפונה"
-              onfocus="fillIngredientSuggestions()"
-              onkeydown="if (event.key === 'Enter') { event.preventDefault(); addChosenIngredientsFromInput(); }">
-            <button type="button" class="btn btn-primary btn-sm" onclick="addChosenIngredientsFromInput()"><svg class=icon aria-hidden=true><use href=#i-plus></use></svg> הוספה</button>
-          </div>
-          <datalist id="ingSuggestions"></datalist>
-          <div id="chosenIngredientsCloud" class="tag-cloud" aria-live="polite"></div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-row" id="whatToCookTierRow">
-            <span style="font-weight: 700; font-size: var(--text-sm);">מה להציג:</span>
-            <button class="btn btn-sm btn-outline tier-btn active" id="tierAll" onclick="setMatchTier('all')">הכל</button>
-            <button class="btn btn-sm btn-outline tier-btn" id="tier100" onclick="setMatchTier('100')"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> יש הכל בבית</button>
-            <button class="btn btn-sm btn-outline tier-btn" id="tierMissing" onclick="setMatchTier('missing_1_2')">חסרים 1-2 מצרכים</button>
-          </div>
-
-          <div class="filter-row">
-            <span style="font-weight: 700; font-size: var(--text-sm);">תצוגה:</span>
-            <div class="view-switch" data-view-switch role="group" aria-label="תצוגת המתכונים"></div>
-          </div>
-
-          <div>
-            <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); margin-bottom: var(--space-sm);">תגיות (רק מתכונים שמתאימים לכולן):</div>
-            <div id="whatToCookTagCloud" class="tag-cloud"></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="ingSearchSummary" style="display: none;"></div>
-      <div id="whatToCookGrid" class="grid"></div>
-      <div id="noMatchMsg" style="display: none;"></div>
-    </section>
-
-    <!-- 3. RECIPES TAB -->
+    <!-- 2. RECIPES TAB: find a recipe (search, categories, filters), not a long list -->
     <section id="tab-recipes" class="tab-content" style="display: none;">
-      <!-- One search, one row of categories, everything else behind "סינון" -->
       <div class="recipes-head">
         <div class="recipes-title-row">
           <div>
@@ -2131,88 +2418,131 @@
 
       <!-- Sticky: a direct child of the tab, so it stays on screen down the whole list -->
       <div class="recipes-find">
+        <form class="search-row" onsubmit="event.preventDefault(); document.getElementById('recipeSearchInput').blur();">
           <div class="search-box">
             <svg class=icon aria-hidden=true><use href=#i-search></use></svg>
             <label for="recipeSearchInput" class="sr-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">חיפוש מתכון</label>
-            <input type="search" id="recipeSearchInput" class="search-input" placeholder="חיפוש לפי שם או תיאור" oninput="handleSearchInput()" enterkeyhint="search" autocomplete="off">
+            <input type="search" id="recipeSearchInput" class="search-input" placeholder="מה בא לך לבשל?" oninput="handleSearchInput()" enterkeyhint="search" autocomplete="off">
             <button type="button" id="recipeSearchClear" class="search-clear" onclick="clearRecipeSearch()" aria-label="ניקוי החיפוש" hidden><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
           </div>
-          <div class="chip-row">
-            <button type="button" id="recipeFilterBtn" class="filter-btn" onclick="openRecipeFilters()">
-              <svg class=icon aria-hidden=true><use href=#i-sliders-horizontal></use></svg> סינון
-              <span id="recipeFilterCount" class="filter-count" hidden></span>
-            </button>
-            <div id="galleryCategoryCloud" class="chip-scroll" role="group" aria-label="קטגוריות"></div>
-          </div>
+          <button type="button" id="smartSearchBtn" class="smart-search-btn" onclick="runSmartSearch()" aria-label="חיפוש חכם עם השף">
+            <svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg><span>חיפוש חכם</span>
+          </button>
+        </form>
+        <div class="chip-row">
+          <button type="button" id="recipeFilterBtn" class="filter-btn" onclick="openRecipeFilters()">
+            <svg class=icon aria-hidden=true><use href=#i-sliders-horizontal></use></svg> סינון
+            <span id="recipeFilterCount" class="filter-count" hidden></span>
+          </button>
+          <div id="activeFilterChips" class="chip-scroll" role="group" aria-label="סינונים פעילים"></div>
+        </div>
       </div>
 
-      <div id="recipeGallery" class="grid"></div>
-      <div id="noRecipesMsg" style="display: none;"></div>
+      <div id="smartSearchNote" class="smart-note" aria-live="polite" hidden></div>
+
+      <!-- Before searching: what was cooked lately, and the categories -->
+      <div id="finderHome" class="finder-home">
+        <div id="categorizeBanner"></div>
+        <section id="recentCookedSection" class="finder-section" hidden>
+          <h3 class="finder-section-title">בישלת לאחרונה</h3>
+          <div id="recentCooked" class="recent-row"></div>
+        </section>
+        <section class="finder-section">
+          <div class="finder-section-head">
+            <h3 class="finder-section-title">קטגוריות</h3>
+            <button type="button" class="link-btn" onclick="showAllRecipes()">כל המתכונים</button>
+          </div>
+          <div id="categoryTiles" class="category-tiles"></div>
+        </section>
+      </div>
+
+      <!-- After searching / filtering / picking a category -->
+      <div id="finderResults" hidden>
+        <div id="finderResultsHead" class="results-head"></div>
+        <div id="recipeGallery" class="grid"></div>
+        <div id="noRecipesMsg" style="display: none;"></div>
+      </div>
     </section>
 
-    <!-- 4. AI CHEF AGENT TAB (GEMINI) -->
+    <!-- 3. AI CHEF TAB (GEMINI): build a new recipe step by step, or talk freely -->
     <section id="tab-aiChef" class="tab-content" style="display: none;">
-      <div class="card card-solid-khaki">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-lg);">
+      <div class="chef-wrap">
+        <div class="chef-head">
           <div>
-            <div style="display: flex; align-items: center; gap: var(--space-sm);">
-              <span style="font-size: 1.35rem;"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg></span>
-              <h2 class="page-title">השף שלך</h2>
-            </div>
-            <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-2xs);">
-              ספרי לי מה בא לך, ואציע מתכון שמתאים למה שיש במזווה, למכשירי הנינג'ה וליעד החלבון שלך.
-            </p>
+            <h2 class="page-title">השף</h2>
+            <p class="page-sub">בוחרים מה חשוב לך, והשף מציע מתכונים חדשים שמתאימים לפרופיל שלך.</p>
           </div>
-          <div style="display: flex; gap: var(--space-sm); align-items: center;">
-            <button class="btn btn-outline btn-sm" onclick="toggleApiKeyModal()">
-              <svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> מפתח Gemini
-            </button>
-            <button class="btn btn-outline btn-sm" onclick="clearAiChat()">
-              <svg class=icon aria-hidden=true><use href=#i-message-square-plus></use></svg> שיחה חדשה
-            </button>
-          </div>
-        </div>
-
-        <!-- Context Ribbon: Solid Warm Cocoa -->
-        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-lg); font-size: var(--text-sm); color: var(--text); background: var(--card-bg); border: 1px solid var(--border); padding: var(--space-md) var(--space-md); border-radius: var(--radius-sm);">
-          <span><svg class=icon aria-hidden=true><use href=#i-target></use></svg> <b>פרופיל תזונה:</b> צמחונית-פסקיטריאנית בלבד (דגים, ביצים, מוצרי חלב, טופו) | ללא עוף וללא בשר | דל סוכר (PCOS) | ללא כוסברה</span>
-          <span>•</span>
-          <span><svg class=icon aria-hidden=true><use href=#i-zap></use></svg> <b>מכשירים מועדפים:</b> נינג'ה אייר פרייר, נינג'ה קרימי, נינג'ה סלאשי</span>
-          <span>•</span>
-          <span id="aiPantryStatusBadge"><svg class=icon aria-hidden=true><use href=#i-package-open></use></svg> טוען מזווה...</span>
-        </div>
-
-        <button type="button" class="btn btn-primary" style="width: 100%; justify-content: center; font-weight: 700; margin-bottom: var(--space-md);"
-          onclick="quickSendAiPrompt('מה אפשר להכין ממה שיש לי עכשיו במזווה?')">
-          <svg class=icon aria-hidden=true><use href=#i-shopping-basket></use></svg> מה אפשר להכין ממה שיש לי?
-        </button>
-
-        <!-- Quick Prompt Chips: Solid Pills -->
-        <div style="margin-bottom: var(--space-lg);">
-          <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); margin-bottom: var(--space-sm);"><svg class=icon aria-hidden=true><use href=#i-lightbulb></use></svg> עוד רעיונות:</div>
-          <div class="tag-cloud">
-            <span class="tag-chip" onclick="quickSendAiPrompt('תמציא לי מתכונים חדשים שמתאימים לי, גם עם מצרכים שאין לי ושאצטרך לקנות')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> מתכונים חדשים (גם עם קנייה)</span>
-            <span class="tag-chip" onclick="quickSendAiPrompt('מה אפשר להכין אחרי הקנייה, כשיהיו לי גם הדברים שברשימת הקניות?')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> אחרי הקנייה</span>
-            <span class="tag-chip" onclick="quickSendAiPrompt('תבנה לי ארוחת צהריים פסקיטריאנית עתירת חלבון (מעל 40 גרם) עם סלמון בנינג\'ה אייר פרייר')"><svg class=icon aria-hidden=true><use href=#i-fish></use></svg> סלמון באייר פרייר (40g חלבון)</span>
-            <span class="tag-chip" onclick="quickSendAiPrompt('תמציא לי גלידת חלבון מפנקת ודלת סוכר שמתאימה לנינג\'ה קרימי עם יוגורט')"><svg class=icon aria-hidden=true><use href=#i-ice-cream-bowl></use></svg> גלידת חלבון לנינג'ה קרימי</span>
-            <span class="tag-chip" onclick="quickSendAiPrompt('תכין לי משקה ברד אנרגיה מרענן לנינג\'ה סלאשי שמתאים ל-PCOS ולא מקפיץ סוכר')"><svg class=icon aria-hidden=true><use href=#i-cup-soda></use></svg> ברד אנרגיה לנינג'ה סלאשי</span>
-            <span class="tag-chip" onclick="quickSendAiPrompt('תכין לי מתכון לטוקבוקי לא חריף עם נקניקיות טבעול צמחוניות')"><svg class=icon aria-hidden=true><use href=#i-soup></use></svg> טוקבוקי לא חריף עם נקניקיות טבעול</span>
-            <span class="tag-chip" onclick="quickSendAiPrompt('אני רעבה עכשיו! תמליץ לי על ארוחת ערב מהירה ב-10 דקות עם ביצים וטוסט ממה שיש במזווה')"><svg class=icon aria-hidden=true><use href=#i-egg-fried></use></svg> ארוחת ערב מהירה ב-10 דקות</span>
-          </div>
-        </div>
-
-        <!-- Chat Container -->
-        <div id="aiChatBox" style="min-height: 360px; max-height: 500px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-lg); margin-bottom: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-lg);">
-          <!-- Chat messages rendered dynamically -->
-        </div>
-
-        <!-- Chat Input Bar -->
-        <div style="display: flex; gap: var(--space-sm); align-items: flex-end;">
-          <textarea id="aiUserInput" class="form-control" rows="2" placeholder="מה בא לך לאכול? אפשר גם לבקש לשלב מצרך או לשנות מתכון" style="resize: none;"></textarea>
-          <button class="btn btn-primary" id="btnSendAi" onclick="sendAiMessage()" style="padding: var(--space-lg) var(--space-xl); height: 100%; font-weight: 700;">
-            <span>שליחה</span>
+          <button type="button" class="icon-btn" onclick="toggleApiKeyModal()" aria-label="מפתח Gemini" title="מפתח Gemini">
+            <svg class=icon aria-hidden=true><use href=#i-key-round></use></svg>
           </button>
         </div>
+
+        <section class="builder-card" aria-labelledby="builderTitle">
+          <h3 id="builderTitle" class="sub-title">מתכון חדש</h3>
+
+          <div class="sheet-section">
+            <label class="sheet-label" for="builderIngInput">מצרכים שאני רוצה לנצל</label>
+            <form class="ing-input-row" onsubmit="event.preventDefault(); addBuilderIngredient();">
+              <input type="text" id="builderIngInput" class="form-control" list="ingSuggestions" autocomplete="off" enterkeyhint="done"
+                     placeholder="למשל: טופו, קישוא" onfocus="fillIngredientSuggestions()">
+              <button type="submit" class="btn btn-outline btn-sm"><svg class=icon aria-hidden=true><use href=#i-plus></use></svg> הוספה</button>
+            </form>
+            <div id="builderIngChips" class="sheet-chips"></div>
+            <label class="check-row">
+              <input type="checkbox" id="builderUsePantry" checked>
+              <span>להשתמש בעיקר במה שיש במזווה</span>
+            </label>
+          </div>
+
+          <div class="sheet-section">
+            <span class="sheet-label">קטגוריה</span>
+            <div id="builderCategoryChips" class="sheet-chips"></div>
+          </div>
+
+          <div class="sheet-section">
+            <span class="sheet-label">זמן הכנה</span>
+            <div id="builderTimeChips" class="sheet-chips"></div>
+          </div>
+
+          <div class="sheet-section">
+            <span class="sheet-label">רמת קושי</span>
+            <div id="builderDifficultyChips" class="sheet-chips"></div>
+          </div>
+
+          <div class="sheet-section">
+            <label class="sheet-label" for="builderNotes">עוד משהו? (לא חובה)</label>
+            <input type="text" id="builderNotes" class="form-control" autocomplete="off"
+                   placeholder="למשל: באייר פרייר, לקופסת אוכל לעבודה, משהו חמים">
+          </div>
+
+          <button type="button" id="builderGo" class="btn btn-primary builder-go" onclick="runRecipeBuilder()">
+            <svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף, תציע לי מתכונים
+          </button>
+          <div id="builderStatus" class="builder-status" aria-live="polite"></div>
+        </section>
+
+        <div id="builderResults" class="builder-results"></div>
+
+        <details id="chefChatDetails" class="chef-chat">
+          <summary><svg class=icon aria-hidden=true><use href=#i-message-square-plus></use></svg> שיחה חופשית עם השף</summary>
+          <div class="chef-chat-body">
+            <div class="chef-context">
+              <span><svg class=icon aria-hidden=true><use href=#i-target></use></svg> פסקיטריאנית, דל סוכר, בלי כוסברה</span>
+              <span id="aiPantryStatusBadge"><svg class=icon aria-hidden=true><use href=#i-package-open></use></svg> טוען מזווה...</span>
+            </div>
+            <div class="tag-cloud">
+              <span class="tag-chip" onclick="quickSendAiPrompt('מה אפשר להכין ממה שיש לי עכשיו במזווה?')"><svg class=icon aria-hidden=true><use href=#i-shopping-basket></use></svg> מה אפשר להכין ממה שיש?</span>
+              <span class="tag-chip" onclick="quickSendAiPrompt('מה אפשר להכין אחרי הקנייה, כשיהיו לי גם הדברים שברשימת הקניות?')"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> אחרי הקנייה</span>
+              <span class="tag-chip" onclick="quickSendAiPrompt('אני רעבה עכשיו! תמליץ לי על ארוחה מהירה ב-10 דקות ממה שיש במזווה')"><svg class=icon aria-hidden=true><use href=#i-zap></use></svg> ארוחה ב-10 דקות</span>
+            </div>
+            <div id="aiChatBox" class="chef-chat-box"></div>
+            <div class="chef-chat-input">
+              <textarea id="aiUserInput" class="form-control" rows="2" placeholder="מה בא לך לאכול? אפשר גם לבקש לשלב מצרך או לשנות מתכון" style="resize: none;"></textarea>
+              <button class="btn btn-primary" id="btnSendAi" onclick="sendAiMessage()"><span>שליחה</span></button>
+            </div>
+            <button type="button" class="link-btn" onclick="clearAiChat()">שיחה חדשה</button>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -2248,6 +2578,17 @@
     <!-- 6. INTEGRATIONS TAB -->
     <section id="tab-integrations" class="tab-content" style="display: none;">
       <div class="card">
+        <h2 class="page-title">הגדרות</h2>
+        <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-xs);">המתכונים, הקטגוריות והשף</p>
+        <div class="settings-links">
+          <button type="button" class="settings-link" onclick="openCategorizeModal()"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> מיון המתכונים לקטגוריות</button>
+          <button type="button" class="settings-link" onclick="openCategoryModal()"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> ניהול קטגוריות</button>
+          <button type="button" class="settings-link" onclick="openTagModal()"><svg class=icon aria-hidden=true><use href=#i-tag></use></svg> ניהול תגיות</button>
+          <button type="button" class="settings-link" onclick="toggleApiKeyModal()"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> מפתח Gemini לשף</button>
+          <button type="button" class="settings-link" onclick="resetRecipesToDefault()"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> שחזור מתכוני הבסיס</button>
+        </div>
+      </div>
+      <div class="card">
         <h2 class="page-title">חיבורים לאפליקציות אחרות</h2>
         <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-xs);">מה האפליקציה מקבלת ושולחת, ולאן</p>
         <div style="margin-top: var(--space-lg); display: grid; gap: var(--space-md);">
@@ -2273,12 +2614,6 @@
         <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
       </span>
       <span class="bottom-nav-label">תכנון</span>
-    </button>
-    <button class="bottom-nav-item" data-tab="whatToCook" onclick="showTab('whatToCook')">
-      <span class="bottom-nav-icon">
-        <svg class="icon" aria-hidden="true"><use href="#i-cooking-pot"></use></svg>
-      </span>
-      <span class="bottom-nav-label">מה להכין</span>
     </button>
     <button class="bottom-nav-item" data-tab="recipes" onclick="showTab('recipes')">
       <span class="bottom-nav-icon">
@@ -2377,8 +2712,12 @@
             <select id="formDifficulty" class="form-control">
               <option value="קל">קל</option>
               <option value="בינוני" selected>בינוני</option>
-              <option value="קשה">קשה</option>
+              <option value="מאתגר">מאתגר</option>
             </select>
+          </div>
+          <div>
+            <label class="form-label" for="formServings">מספר מנות</label>
+            <input type="number" id="formServings" class="form-control" min="1" step="1" placeholder="לא ידוע">
           </div>
         </div>
 
@@ -2473,6 +2812,13 @@
           <span id="detailDifficulty"></span>
         </div>
 
+        <div class="detail-cook-bar">
+          <div id="detailServings" class="servings-stepper" role="group" aria-label="כמות"></div>
+          <button type="button" class="btn btn-primary detail-cook-btn" onclick="startCookingCurrent()">
+            <svg class=icon aria-hidden=true><use href=#i-chef-hat></use></svg> מתחילים לבשל
+          </button>
+        </div>
+
         <div style="margin-bottom: var(--space-lg);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
             <h3 class="sub-title"><svg class=icon aria-hidden=true><use href=#i-clipboard-list></use></svg> מצרכים נדרשים</h3>
@@ -2484,7 +2830,8 @@
         <div style="margin-bottom: var(--space-lg);">
           <div id="detailTip" style="margin-bottom: var(--space-lg); max-width: 68ch;"></div>
           <h3 class="sub-title" style="margin-bottom: var(--space-sm);"><svg class=icon aria-hidden=true><use href=#i-chef-hat></use></svg> אופן ההכנה</h3>
-          <div id="detailInstructions" style="white-space: pre-line; line-height: 1.75; color: var(--text); background: var(--card-bg); padding: var(--space-lg); border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: var(--text-base); max-width: 68ch;"></div>
+          <ol id="detailInstructions" class="detail-steps"></ol>
+          <div id="detailTidySteps"></div>
         </div>
 
         <div style="margin-bottom: var(--space-md);">
@@ -2520,21 +2867,8 @@
       <p id="quickAssignRecipeName" style="font-weight: 700; color: var(--primary-text); margin-bottom: var(--space-md);"></p>
       
       <div class="form-group">
-        <label class="form-label">יום בשבוע:</label>
-        <select id="quickAssignDay" class="form-control">
-          <option value="ראשון">ראשון</option>
-          <option value="שני">שני</option>
-          <option value="שלישי">שלישי</option>
-          <option value="רביעי">רביעי</option>
-          <option value="חמישי">חמישי</option>
-          <option value="שישי">שישי</option>
-          <option value="שבת">שבת</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">ארוחה:</label>
-        <select id="quickAssignMeal" class="form-control">
+        <label class="form-label" for="quickAssignMeal">ארוחה</label>
+        <select id="quickAssignMeal" class="form-control" onchange="renderAssignDays()">
           <option value="בוקר">בוקר</option>
           <option value="ביניים בוקר">ביניים בוקר</option>
           <option value="צהריים">צהריים</option>
@@ -2543,39 +2877,72 @@
         </select>
       </div>
 
+      <div class="form-group">
+        <div class="assign-days-head">
+          <span class="form-label" id="assignDaysLabel" style="margin: 0;">באילו ימים (אפשר כמה)</span>
+          <button type="button" class="link-btn" id="assignAllDays" onclick="toggleAllAssignDays()">כל השבוע</button>
+        </div>
+        <div id="assignDayChips" class="day-chips" role="group" aria-labelledby="assignDaysLabel"></div>
+        <p id="assignReplaceNote" class="sheet-note"></p>
+      </div>
+
       <div style="display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-lg);">
         <button class="btn btn-outline" onclick="document.getElementById('quickAssignSlotModal').classList.remove('open')">ביטול</button>
-        <button class="btn btn-primary" onclick="confirmQuickAssign()">שיבוץ</button>
+        <button class="btn btn-primary" id="quickAssignConfirm" onclick="confirmQuickAssign()">שיבוץ</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: GEMINI API KEY CONFIG -->
+  <!-- MODAL: AI SETTINGS (Claude = main, Gemini = backup) -->
   <div id="apiKeyModal" class="modal-overlay">
-    <div class="modal-content" style="max-width: 500px;">
+    <div class="modal-content" style="max-width: 520px;">
       <div class="modal-header">
-        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> חיבור השף למפתח Gemini</h2>
+        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> הגדרות AI</h2>
         <button class="close-btn" onclick="toggleApiKeyModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
-      <p style="font-size: var(--text-sm); color: var(--text); margin-bottom: var(--space-sm);">
-        כדי שהשף יעבוד צריך מפתח Gemini. הוא חינמי ולוקח דקה:
-      </p>
-      <ol style="font-size: var(--text-sm); color: var(--text-muted); margin: 0 var(--space-lg) var(--space-md) 0; display: grid; gap: var(--space-xs);">
-        <li>היכנסי ל-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--primary-text);">aistudio.google.com/apikey</a> עם חשבון Google.</li>
-        <li>לחצי <b>Create API key</b> והעתיקי את המפתח (מתחיל ב-AIza).</li>
-        <li>הדביקי אותו כאן ולחצי "שמירה ובדיקה".</li>
-      </ol>
-      <div class="form-group">
-        <label class="form-label" for="geminiApiKeyInput">המפתח</label>
-        <input type="password" id="geminiApiKeyInput" class="form-control" placeholder="AIzaSy..." autocomplete="off">
-      </div>
-      <div id="apiKeyStatus" style="font-size: var(--text-sm); min-height: 1.2em; margin-bottom: var(--space-sm);" aria-live="polite"></div>
-      <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-lg);">
-        המפתח נשמר רק בדפדפן הזה (בכל מכשיר צריך להזין אותו פעם אחת).
-      </p>
+      <p class="ai-settings-note">המפתחות נשמרים רק בדפדפן הזה (בכל מכשיר מזינים אותם פעם אחת).</p>
+
+      <section class="ai-settings-section">
+        <h3 class="ai-settings-title">Claude · ראשי</h3>
+        <p class="ai-settings-note">השף והרישום החופשי עובדים עם Claude Haiku (מהיר וזול). כפתור "מודל חכם" מחשב מחדש במודל שתבחרי כאן.</p>
+        <div class="form-group">
+          <label class="form-label" for="claudeApiKeyInput">מפתח Claude</label>
+          <input type="password" id="claudeApiKeyInput" class="form-control" placeholder="sk-ant-..." autocomplete="off">
+          <p class="ai-settings-note">יוצרים מפתח ב-<a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color: var(--primary-text);">Claude Console</a>.</p>
+        </div>
+        <div class="ai-settings-row">
+          <div class="form-group">
+            <label class="form-label" for="claudeSmartModel">המודל החכם</label>
+            <select id="claudeSmartModel" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="claudeMonthlyLimit">מגבלה חודשית ($)</label>
+            <input type="number" id="claudeMonthlyLimit" class="form-control" min="0" step="0.5" inputmode="decimal">
+          </div>
+        </div>
+        <div id="claudeUsage" class="ai-settings-usage"></div>
+        <p class="ai-settings-note">המגבלה כאן נספרת במכשיר הזה בלבד. את המגבלה האמיתית קובעים ב-Claude Console (Limits), ושם גם כדאי לכבות טעינה אוטומטית של קרדיט.</p>
+        <div id="claudeKeyStatus" class="ai-settings-status" aria-live="polite"></div>
+        <div class="ai-settings-actions">
+          <button class="btn btn-primary btn-sm" id="btnSaveClaude" onclick="saveClaudeSettings()">שמירה ובדיקה</button>
+        </div>
+      </section>
+
+      <section class="ai-settings-section">
+        <h3 class="ai-settings-title">Gemini · גיבוי חינמי</h3>
+        <p class="ai-settings-note">משמש כש-Claude לא זמין, ל"בדיקה מדויקת ברשת" ולייבוא מתכונים. מפתח חינמי מ-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--primary-text);">aistudio.google.com/apikey</a>.</p>
+        <div class="form-group">
+          <label class="form-label" for="geminiApiKeyInput">מפתח Gemini</label>
+          <input type="password" id="geminiApiKeyInput" class="form-control" placeholder="AIzaSy..." autocomplete="off">
+        </div>
+        <div id="apiKeyStatus" class="ai-settings-status" aria-live="polite"></div>
+        <div class="ai-settings-actions">
+          <button class="btn btn-outline btn-sm" id="btnSaveApiKey" onclick="saveGeminiApiKey()">שמירה ובדיקה</button>
+        </div>
+      </section>
+
       <div style="display: flex; justify-content: flex-end; gap: var(--space-sm);">
         <button class="btn btn-outline" onclick="toggleApiKeyModal()">סגירה</button>
-        <button class="btn btn-primary" id="btnSaveApiKey" onclick="saveGeminiApiKey()">שמירה ובדיקה</button>
       </div>
     </div>
   </div>
@@ -2655,48 +3022,98 @@
     </div>
   </div>
 
-  <!-- MODAL: recipe filters (sort, view, tags) — kept off the main screen -->
+  <!-- MODAL: recipe filters — ingredients, time, difficulty; tags and sort under "עוד" -->
   <div id="recipeFilterModal" class="modal-overlay" onclick="if (event.target === this) closeRecipeFilters()">
     <div class="modal-content" style="max-width: 520px;">
       <div class="modal-header">
-        <h2 class="modal-title">סינון ומיון</h2>
+        <h2 class="modal-title">סינון</h2>
         <button class="close-btn" onclick="closeRecipeFilters()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
 
       <div class="sheet-section">
-        <span class="sheet-label">סדר</span>
-        <div class="sheet-chips">
-          <button class="btn btn-sm btn-outline gallery-sort-btn active" id="sort_default" onclick="setGallerySort('default')">רגיל</button>
-          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_title_asc" onclick="setGallerySort('title_asc')">א-ת</button>
-          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_time_asc" onclick="setGallerySort('time_asc')"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> הכי מהיר</button>
-          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_protein_desc" onclick="setGallerySort('protein_desc')"><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> הכי הרבה חלבון</button>
-          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_calories_asc" onclick="setGallerySort('calories_asc')"><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> הכי פחות קלוריות</button>
+        <span class="sheet-label">מה יש לי בבית</span>
+        <div id="filterPantry" class="segmented" role="group" aria-label="התאמה למזווה"></div>
+        <p id="filterPantryNote" class="sheet-note"></p>
+      </div>
+
+      <div class="sheet-section">
+        <label class="sheet-label" for="filterIngInput">מצרכים שאני רוצה לנצל (המתכון יכלול את כולם)</label>
+        <form class="ing-input-row" onsubmit="event.preventDefault(); addFilterIngredient();">
+          <input type="text" id="filterIngInput" class="form-control" list="ingSuggestions" autocomplete="off" enterkeyhint="done"
+                 placeholder="למשל: טופו, רסק עגבניות" onfocus="fillIngredientSuggestions()">
+          <button type="submit" class="btn btn-outline btn-sm"><svg class=icon aria-hidden=true><use href=#i-plus></use></svg> הוספה</button>
+        </form>
+        <div id="filterIngChips" class="sheet-chips"></div>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">זמן הכנה</span>
+        <div id="filterTime" class="sheet-chips"></div>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">רמת קושי</span>
+        <div id="filterDifficulty" class="sheet-chips"></div>
+      </div>
+
+      <details class="sheet-more">
+        <summary>עוד: תגיות, סדר ותצוגה</summary>
+        <div class="sheet-section">
+          <span class="sheet-label">תגיות (מתכונים שיש להם את כולן)</span>
+          <div id="galleryTagCloud" class="sheet-chips"></div>
         </div>
-      </div>
+        <div class="sheet-section">
+          <span class="sheet-label">סדר</span>
+          <div id="filterSort" class="sheet-chips"></div>
+        </div>
+        <div class="sheet-section">
+          <span class="sheet-label">תצוגה</span>
+          <div class="view-switch" data-view-switch role="group" aria-label="תצוגת המתכונים"></div>
+        </div>
+      </details>
 
-      <div class="sheet-section">
-        <span class="sheet-label">תגיות (מוצגים מתכונים שיש להם את כולן)</span>
-        <div id="galleryTagCloud" class="sheet-chips"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-outline" onclick="clearSheetFilters()">ניקוי</button>
+        <button type="button" id="recipeFilterDone" class="btn btn-primary" onclick="closeRecipeFilters()">הצגת המתכונים</button>
       </div>
-
-      <div class="sheet-section">
-        <span class="sheet-label">תצוגה</span>
-        <div class="view-switch" data-view-switch role="group" aria-label="תצוגת המתכונים"></div>
-      </div>
-
-      <div class="sheet-links">
-        <button type="button" class="link-btn" onclick="closeRecipeFilters(); openCategoryModal()">ניהול קטגוריות</button>
-        <button type="button" class="link-btn" onclick="closeRecipeFilters(); openTagModal()">ניהול תגיות</button>
-        <button type="button" class="link-btn" onclick="closeRecipeFilters(); resetRecipesToDefault()">שחזור מתכוני הבסיס</button>
-      </div>
-
-      <button type="button" id="recipeFilterDone" class="btn btn-primary" style="width: 100%; margin-top: var(--space-lg); min-height: 50px;" onclick="closeRecipeFilters()">הצגת המתכונים</button>
     </div>
   </div>
+
+  <!-- MODAL: sort the recipes into the broad categories (suggested, then approved) -->
+  <div id="categorizeModal" class="modal-overlay" onclick="if (event.target === this) closeCategorizeModal()">
+    <div class="modal-content" style="max-width: 640px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">מיון המתכונים לקטגוריות</h2>
+          <p class="modal-sub">אלה ההצעות. לחיצה על קטגוריה מוסיפה או מורידה אותה. שום דבר לא נשמר עד שתאשרי.</p>
+        </div>
+        <button class="close-btn" onclick="closeCategorizeModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+      </div>
+      <div class="categorize-tools">
+        <div id="categorizeFilter" class="segmented" role="group" aria-label="אילו מתכונים להציג"></div>
+        <button type="button" id="categorizeAiBtn" class="btn btn-outline btn-sm" onclick="improveCategoriesWithChef()">
+          <svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> שיפור ההצעות עם השף
+        </button>
+      </div>
+      <div id="categorizeStatus" class="builder-status" aria-live="polite"></div>
+      <div id="categorizeList" class="categorize-list"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-outline" onclick="closeCategorizeModal()">ביטול</button>
+        <button type="button" id="categorizeSave" class="btn btn-primary" onclick="saveCategorization()">שמירת המיון</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ingredient suggestions for every ingredient field: the pantry first, then saved recipes -->
+  <datalist id="ingSuggestions"></datalist>
 
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
   <script src="recipe-tags.js?v=8"></script>
   <script src="gemini-client.js?v=9"></script>
+  <script src="claude-client.js?v=1"></script>
+  <script src="ai-router.js?v=1"></script>
+  <script src="recipe-finder.js?v=1"></script>
+  <script src="cook-mode.js?v=1"></script>
   <script src="cooking-tips.js?v=2"></script>
   <script>
     // =========================================================
@@ -2803,7 +3220,7 @@
     // change. The list of category names lives in this browser (like the recipes on the phone).
     // =========================================================
     const CATEGORY_STORAGE_KEY = 'my_recipes_categories';
-    const DEFAULT_CATEGORIES = ['קינוחים', 'עוגות', 'עוגיות', 'פחמימה'];
+    const DEFAULT_CATEGORIES = [...window.RecipeFinder.CATEGORIES]; // broad: מנות עיקריות, קינוחים, לחמים ומאפים...
     const CATEGORY_MAX_LENGTH = 30;
 
     function getCategories() {
@@ -2824,6 +3241,58 @@
 
     function countRecipesInCategory(name) {
       return allRecipes.filter(r => getRecipeCategories(r, [name]).length > 0).length;
+    }
+
+    /**
+     * Saves some fields of a recipe locally and, when it lives on the server, there too.
+     * `fields` uses the stored shape (tags/ingredients as arrays are sent as-is to the server
+     * and kept as JSON strings locally).
+     */
+    async function updateRecipeFields(recipeId, fields) {
+      const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+      if (!recipe) return null;
+      const local = { ...fields };
+      ['tags', 'ingredients'].forEach(k => { if (Array.isArray(local[k])) local[k] = JSON.stringify(local[k]); });
+      let updated = { ...recipe, ...local };
+      if (backendAvailable && /^\d+$/.test(String(recipeId))) {
+        try {
+          const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(fields)
+          });
+          if (res.ok) {
+            const serverUpdated = await res.json();
+            updated = { ...recipe, ...serverUpdated, image_url: recipe.image_url || getSmartRecipeImage(serverUpdated) };
+          }
+        } catch {}
+      }
+      allRecipes = allRecipes.map(r => String(r.id) === String(recipeId) ? updated : r);
+      if (currentDetailRecipe && String(currentDetailRecipe.id) === String(recipeId)) currentDetailRecipe = updated;
+      return updated;
+    }
+
+    // One-time move to the broad categories and the three difficulty levels. Old narrow category
+    // names fold into the broad ones (עוגות → קינוחים); other names the user made and still uses
+    // stay after them. Sorting the rest into categories is suggested later and approved by her.
+    const BROAD_MIGRATION_KEY = 'my_recipes_broad_categories_v1';
+    async function migrateToBroadCategories() {
+      try { if (localStorage.getItem(BROAD_MIGRATION_KEY)) return; } catch { return; }
+      const RFm = window.RecipeFinder;
+      const old = getCategories();
+      const keep = old.filter(c => !RFm.CATEGORIES.includes(c) && !RFm.LEGACY_CATEGORIES[c] && countRecipesInCategory(c) > 0);
+      saveCategories([...RFm.CATEGORIES, ...keep]);
+      for (const r of [...allRecipes]) {
+        const tags = getRecipeTags(r).map(t => String(t).trim());
+        const nextTags = [...new Set(tags.map(t => (old.includes(t) && RFm.LEGACY_CATEGORIES[t]) || t))];
+        const difficulty = RFm.normalizeDifficulty(r.difficulty);
+        const fields = {};
+        if (nextTags.join('|') !== tags.join('|')) fields.tags = nextTags;
+        if (difficulty !== r.difficulty) fields.difficulty = difficulty;
+        if (Object.keys(fields).length) await updateRecipeFields(r.id, fields);
+      }
+      saveStoredRecipes(allRecipes);
+      try { localStorage.setItem(BROAD_MIGRATION_KEY, '1'); } catch {}
     }
 
     /** Saves new tags for a recipe locally and, when it lives on the server, there too. */
@@ -2852,31 +3321,6 @@
 
     function categoryChipsHtml(categories, isSelected, onclickFor) {
       return categories.map((c, i) => `<span class="tag-chip form-chip ${isSelected(c) ? 'selected' : ''}" onclick="${onclickFor(i)}">${escapeHtml(c)}</span>`).join('');
-    }
-
-    function renderGalleryCategories() {
-      const cloud = document.getElementById('galleryCategoryCloud');
-      if (!cloud) return;
-      const categories = getCategories();
-      if (selectedGalleryCategory && !categories.includes(selectedGalleryCategory)) selectedGalleryCategory = '';
-      const chip = (label, active, onclick, count) =>
-        `<span class="tag-chip ${active ? 'active' : ''}" onclick="${onclick}">${escapeHtml(label)}${count !== undefined ? ` <span class="chip-count">${count}</span>` : ''}</span>`;
-      // Managing categories lives in the filter sheet; this row is only for picking one.
-      // Empty categories are left out: tapping one would only show nothing (they're still in "ניהול קטגוריות").
-      cloud.innerHTML = [
-        chip('הכל', !selectedGalleryCategory, 'selectGalleryCategory(-1)'),
-        ...categories.map((c, i) => {
-          const count = countRecipesInCategory(c);
-          return count || selectedGalleryCategory === c ? chip(c, selectedGalleryCategory === c, `selectGalleryCategory(${i})`, count) : '';
-        })
-      ].join('');
-    }
-
-    function selectGalleryCategory(index) {
-      const name = index >= 0 ? getCategories()[index] : '';
-      selectedGalleryCategory = selectedGalleryCategory === name ? '' : (name || '');
-      renderGalleryCategories();
-      applyGalleryFilters();
     }
 
     function renderFormCategories() {
@@ -2991,7 +3435,7 @@
       }
       saveCategories(getCategories().filter(c => c !== name));
       selectedFormCategories.delete(name);
-      if (selectedGalleryCategory === name) selectedGalleryCategory = '';
+      if (finder.category === name) finder.category = '';
       // The recipes themselves stay; only the category label is removed from them.
       const affected = allRecipes.filter(r => getRecipeCategories(r, [name]).length > 0);
       for (const r of affected) {
@@ -3018,7 +3462,7 @@
     } catch {}
 
     function applyRecipeView() {
-      ['recipeGallery', 'whatToCookGrid'].forEach(id => {
+      ['recipeGallery'].forEach(id => {
         const grid = document.getElementById(id);
         if (!grid) return;
         RECIPE_VIEWS.forEach(v => grid.classList.toggle('view-' + v.id, v.id === recipeViewMode));
@@ -3258,7 +3702,6 @@
     function refreshTagViews() {
       renderTagList();
       renderGalleryTags();
-      renderWhatToCookTags();
       renderFormTags();
       if (currentDetailRecipe) renderDetailTags(currentDetailRecipe);
       applyGalleryFilters();
@@ -3314,8 +3757,7 @@
       }
       PREDEFINED_TAGS.splice(PREDEFINED_TAGS.indexOf(name), 1);
       saveTagList();
-      selectedGalleryTags.delete(name);
-      selectedWhatToCookTags.delete(name);
+      finder.tags = finder.tags.filter(t => t !== name);
       selectedFormTags.delete(name);
       // The recipes stay; only this tag is removed from them.
       const affected = allRecipes.filter(r => recipeHasTag(r, name));
@@ -3700,14 +4142,9 @@
     let allRecipes = [];
     let weeklyPlan = {};
     let weekendPreps = [];
-    let selectedGalleryTags = new Set();
-    let selectedWhatToCookTags = new Set();
     let selectedFormTags = new Set();
     let selectedFormCategories = new Set();
     let preservedFormTags = []; // tags that are neither predefined nor categories: kept as-is on save
-    let selectedGalleryCategory = ''; // '' = all categories
-    let whatToCookTier = 'all';
-    let currentGallerySort = 'default';
     let activeSlotTarget = null;
     let currentDetailRecipe = null;
     let pendingAssignRecipeId = null;
@@ -3759,6 +4196,11 @@
     // TAB NAVIGATION (DESKTOP + MOBILE SYNC)
     // =========================================================
     function showTab(tabName) {
+      // "מה להכין" is now the recipes screen with the pantry filter on
+      if (tabName === 'whatToCook') {
+        tabName = 'recipes';
+        if (!finder.pantry) finder.pantry = 'missing2';
+      }
       document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.querySelectorAll('.bottom-nav-item').forEach(btn => btn.classList.remove('active'));
@@ -3775,10 +4217,9 @@
       if (bottomNavBtn) bottomNavBtn.classList.add('active');
 
       // Refresh data
-      if (tabName === 'whatToCook') loadWhatToCook();
       if (tabName === 'planner') renderWeeklyPlanner();
       if (tabName === 'recipes') applyGalleryFilters();
-      if (tabName === 'aiChef') renderAiChat();
+      if (tabName === 'aiChef') { renderBuilder(); renderAiChat(); }
 
       // Scroll to top
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4102,7 +4543,6 @@
         <div class="skeleton skeleton-row" aria-hidden="true"></div>`, 'טוענת את התפריט');
       busy('ninjaAirFryerCarousel', skeletonCardsHtml(2), 'טוענת רעיונות');
       busy('recipeGallery', skeletonCardsHtml(4), 'טוענת מתכונים');
-      busy('whatToCookGrid', skeletonCardsHtml(4), 'בודקת מה יש במזווה');
       busy('pantryTableBody', [1, 2, 3, 4, 5].map(() =>
         '<tr aria-hidden="true"><td colspan="4"><div class="skeleton skeleton-line"></div></td></tr>').join(''), 'טוענת את המזווה');
     }
@@ -4914,9 +5354,7 @@
       const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
       if (!recipe) return;
 
-      pendingAssignRecipeId = recipe.id;
-      document.getElementById('quickAssignRecipeName').textContent = recipe.title;
-      document.getElementById('quickAssignSlotModal').classList.add('open');
+      openAssignModal(recipe.id);
     }
 
     // =========================================================
@@ -5191,7 +5629,8 @@
       };
     }
 
-    async function estimateFreeformMeal(apiKey, text, { web = false, previous = null, correction = '' } = {}) {
+    /** Web checks go through Gemini + Google Search; everything else through aiJson (Claude first). */
+    async function estimateFreeformMeal(text, { web = false, previous = null, correction = '', tier = 'fast' } = {}) {
       let prompt = `מה אכלתי: ${text}`;
       if (previous) {
         prompt += `\n\nההערכה הקודמת שלך:\n${JSON.stringify({
@@ -5203,6 +5642,23 @@
       if (correction) prompt += `\n\nתיקון שלי: ${correction}\nעדכן את ההערכה בהתאם.`;
       else if (web) prompt += '\n\nבדוק ברשת את הערכים המדויקים ועדכן את ההערכה.';
 
+      if (!web) {
+        const { data, provider } = await aiJson({
+          tier,
+          system: freeformSystemInstruction(false),
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          schema: FREEFORM_ENTRY_SCHEMA,
+          maxTokens: tier === 'smart' ? 8000 : 4000,
+          gemini: { temperature: 0.2, rounds: 2, timeoutMs: 30000, deadlineMs: 60000 }
+        });
+        const entry = normalizeFreeformEntry(data, text, 'ai');
+        entry.provider = provider;
+        entry.tier = provider === 'claude' ? tier : 'fast';
+        return entry;
+      }
+
+      const apiKey = getChefApiKey();
+      if (!apiKey) throw Object.assign(new Error('בדיקה ברשת עובדת דרך Gemini. צריך לחבר מפתח Gemini בהגדרות ה-AI.'), { needsKey: true });
       const opts = {
         systemInstruction: freeformSystemInstruction(web),
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -5231,31 +5687,34 @@
       else renderPlannerChefResult();
     }
 
-    async function runFreeformEstimate(host, text, { web = false, correction = '' } = {}) {
+    async function runFreeformEstimate(host, text, { web = false, correction = '', tier = 'fast' } = {}) {
       const st = ffState[host];
       if (!st || !text) return;
       st.text = text;
-      const apiKey = getChefApiKey();
-      if (!apiKey) {
-        st.error = 'כדי שהשף יחשב, צריך לחבר מפתח Gemini (חינמי, לוקח דקה). אפשר גם לרשום ידנית.';
+      if (!hasAiKey()) {
+        st.error = 'כדי שהשף יחשב, צריך לחבר מפתח AI (Claude או Gemini). אפשר גם לרשום ידנית.';
         st.needsKey = true;
         rerenderFreeform(host);
         return;
       }
+      // A smart recompute starts over from the text; corrections and web checks build on the last answer.
       const previous = (web || correction) ? st.entry : null;
+      const keepEntry = previous || tier === 'smart';
       const token = st.token = (st.token || 0) + 1;
-      Object.assign(st, { busy: web ? 'web' : 'estimate', error: '', needsKey: false });
-      if (!previous) st.entry = null;
+      Object.assign(st, { busy: web ? 'web' : tier === 'smart' ? 'smart' : 'estimate', error: '', needsKey: false });
+      if (!keepEntry) st.entry = null;
       rerenderFreeform(host);
       try {
-        const entry = await estimateFreeformMeal(apiKey, text, { web, previous, correction });
+        // Corrections keep the model the entry was made with.
+        const useTier = tier === 'smart' || (correction && st.entry && st.entry.tier === 'smart') ? 'smart' : 'fast';
+        const entry = await estimateFreeformMeal(text, { web, previous, correction, tier: useTier });
         if (ffState[host] !== st || st.token !== token) return; // closed or superseded
         st.entry = entry;
         st.fix = '';
       } catch (err) {
         if (ffState[host] !== st || st.token !== token) return;
         st.error = (err.message || 'השף לא ענה. נסי שוב בעוד רגע.');
-        st.needsKey = err.status === 400 || err.status === 403;
+        st.needsKey = isAiKeyProblem(err);
       } finally {
         if (ffState[host] === st && st.token === token) {
           st.busy = '';
@@ -5368,7 +5827,7 @@
     function renderFreeformCard(host) {
       const st = ffState[host];
       if (!st) return '';
-      const keyBtn = st.needsKey ? '<button type="button" class="btn btn-primary btn-sm" onclick="toggleApiKeyModal()"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> חיבור מפתח Gemini</button>' : '';
+      const keyBtn = st.needsKey ? '<button type="button" class="btn btn-primary btn-sm" onclick="toggleApiKeyModal()"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> הגדרות AI</button>' : '';
       const err = st.error ? `<div class="ff-error">${escapeHtml(st.error)}</div>` : '';
       const cancelBtn = `<button type="button" class="btn btn-outline btn-sm" onclick="ffCancel('${host}')">ביטול</button>`;
 
@@ -5391,11 +5850,13 @@
       const dis = st.busy ? 'disabled' : '';
       const t = freeformTotals(e.items);
       const isManual = e.source === 'manual';
-      const label = isManual ? 'רישום ידני' : e.source === 'ai-web' ? 'השף בדק ברשת' : 'השף חישב';
+      const label = isManual ? 'רישום ידני' : e.source === 'ai-web' ? 'השף בדק ברשת' : e.tier === 'smart' ? 'השף חישב במודל החכם' : 'השף חישב';
       const conf = !isManual && e.confidence
         ? `<span class="ff-conf ${escapeHtml(e.confidence)}">${escapeHtml(CONFIDENCE_LABEL[e.confidence] || 'הערכה')}</span>` : '';
       const busyLine = st.busy
-        ? `<div class="ff-busy">${st.busy === 'web' ? '<svg class=icon aria-hidden=true><use href=#i-search></use></svg> בודקת ערכים רשמיים ברשת...' : '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף מחשב מחדש...'}</div>` : '';
+        ? `<div class="ff-busy">${st.busy === 'web' ? '<svg class=icon aria-hidden=true><use href=#i-search></use></svg> בודקת ערכים רשמיים ברשת...'
+          : st.busy === 'smart' ? '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> מחשבת מחדש במודל החכם...'
+          : '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף מחשב מחדש...'}</div>` : '';
 
       const items = e.items.map((it, i) => `
         <div class="ff-item">
@@ -5430,6 +5891,8 @@
 
       const canWeb = !!getChefApiKey() && e.source !== 'ai-web' && (st.text || e.title);
       const webBtn = canWeb ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffWebCheck('${host}')"><svg class=icon aria-hidden=true><use href=#i-search></use></svg> בדיקה מדויקת ברשת</button>` : '';
+      const canSmart = !isManual && e.source !== 'ai-web' && e.tier !== 'smart' && hasClaudeKey() && (st.text || e.title);
+      const smartBtn = canSmart ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffSmartRecompute('${host}')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> חישוב מחדש במודל חכם</button>` : '';
 
       return `
         <div class="ff-card">
@@ -5449,6 +5912,7 @@
           ${host === 'bar' ? ffMealPicker(host) : ''}
           <div class="ff-actions">
             ${ffSaveButtons(host)}
+            ${smartBtn}
             ${webBtn}
             ${keyBtn}
             ${cancelBtn}
@@ -5499,6 +5963,12 @@
       const fix = String(st?.fix || '').trim();
       if (!st || !st.entry || !fix || st.busy) return;
       runFreeformEstimate(host, st.text || st.entry.title, { correction: fix });
+    }
+
+    function ffSmartRecompute(host) {
+      const st = ffState[host];
+      if (!st || !st.entry || st.busy) return;
+      runFreeformEstimate(host, st.text || st.entry.title, { tier: 'smart' });
     }
 
     function ffWebCheck(host) {
@@ -5628,9 +6098,8 @@ ${FREEFORM_RULES}
       const day = DAYS[plannerSelectedDay];
       const st = ffState.bar = { day, text, busy: 'chef', token: 1 };
 
-      const apiKey = getChefApiKey();
-      if (!apiKey) {
-        Object.assign(st, { busy: '', error: 'כדי לדבר עם השף צריך לחבר מפתח Gemini (חינמי, לוקח דקה).', needsKey: true });
+      if (!hasAiKey()) {
+        Object.assign(st, { busy: '', error: 'כדי לדבר עם השף צריך לחבר מפתח AI (Claude או Gemini).', needsKey: true });
         renderPlannerChefResult();
         return;
       }
@@ -5639,21 +6108,20 @@ ${FREEFORM_RULES}
       btn.disabled = true;
       renderPlannerChefResult();
       try {
-        const out = await window.GeminiClient.generate(apiKey, {
-          systemInstruction: buildPlannerChefSystem(day),
+        const { data, provider } = await aiJson({
+          system: buildPlannerChefSystem(day),
           contents: [{ role: 'user', parts: [{ text }] }],
-          responseSchema: PLANNER_CHEF_SCHEMA,
-          temperature: 0.3,
-          rounds: 2,
-          timeoutMs: 25000,
-          deadlineMs: 45000
+          schema: PLANNER_CHEF_SCHEMA,
+          maxTokens: 4000,
+          gemini: { temperature: 0.3, rounds: 2, timeoutMs: 25000, deadlineMs: 45000 }
         });
         if (ffState.bar !== st) return;
-        const data = window.GeminiClient.parseJson(out);
         st.reply = String(data.reply || '').trim();
         const meal = MEALS.includes(data.meal) ? data.meal : null;
         if (data.action === 'log' && data.entry) {
           st.entry = normalizeFreeformEntry(data.entry, text, 'ai');
+          st.entry.provider = provider;
+          st.entry.tier = 'fast';
           st.meal = meal || (st.day === DAYS[new Date().getDay()] ? MEALS[currentMealIndex()] : nextEmptyMeal(st.day));
         } else if (data.action === 'suggest') {
           st.meal = meal || nextEmptyMeal(st.day);
@@ -5667,7 +6135,7 @@ ${FREEFORM_RULES}
       } catch (err) {
         if (ffState.bar !== st) return;
         st.error = (err.message || 'השף לא ענה. נסי שוב בעוד רגע.');
-        st.needsKey = err.status === 400 || err.status === 403;
+        st.needsKey = isAiKeyProblem(err);
       } finally {
         btn.disabled = false;
         if (ffState.bar === st) {
@@ -5728,19 +6196,105 @@ ${FREEFORM_RULES}
     }
 
     // =========================================================
-    // 3. RECIPES GALLERY & MANAGEMENT
+    // 3. FIND A RECIPE: search, smart search, categories, filters
+    //    (the matching itself lives in recipe-finder.js)
     // =========================================================
+    const RF = window.RecipeFinder;
+    const UNCATEGORIZED = '__none__';
+    let finder = RF.emptyState();
+    let smartSearch = null; // { text, summary } of the last smart search, while its filters are on
+
+    function finderCtx() {
+      return {
+        stock: currentPantryStock,
+        hasTag: (r, t) => recipeMatchesTag(getRecipeTags(r), t),
+        inCategory: (r, c) => (c === UNCATEGORIZED
+          ? getRecipeCategories(r).length === 0
+          : getRecipeTags(r).some(t => String(t).trim() === c))
+      };
+    }
+
+    function normalizeSearchText(text) { return RF.normalizeSearchText(text); }
+
+    function categoryLabel(c) { return c === UNCATEGORIZED ? 'בלי קטגוריה' : c; }
+
+    /** Is any AI key saved (Claude or Gemini)? */
+    function aiKeyReady() {
+      return typeof hasAiKey === 'function' ? hasAiKey() : !!getChefApiKey();
+    }
+
+    /**
+     * One JSON answer for the finder, the builder and the helpers: through the shared AI router
+     * (Claude first, Gemini as backup) when it's loaded, else straight to Gemini.
+     */
+    async function finderAiJson({ system, text, schema, tier = 'fast', timeoutMs = 40000, deadlineMs = 70000, onRetry }) {
+      const contents = [{ role: 'user', parts: [{ text }] }];
+      if (typeof aiJson === 'function') {
+        const { data } = await aiJson({ tier, system, contents, schema, gemini: { rounds: 2, timeoutMs, deadlineMs, onRetry } });
+        return data || {};
+      }
+      const raw = await window.GeminiClient.generate(getChefApiKey(), {
+        systemInstruction: system, contents, responseSchema: schema, rounds: 2, timeoutMs, deadlineMs, onRetry
+      });
+      return window.GeminiClient.parseJson(raw);
+    }
+
+    // ---------- the filter sheet ----------
     function renderGalleryTags() {
       const cloud = document.getElementById('galleryTagCloud');
+      if (!cloud) return;
       // Pass the tag by index: tags like "נינג'ה" contain a quote that breaks inline onclick strings.
       cloud.innerHTML = PREDEFINED_TAGS.map((t, i) => {
-        const isSelected = selectedGalleryTags.has(t);
-        return `<span class="tag-chip ${isSelected ? 'active' : ''}" onclick="toggleGalleryTag(PREDEFINED_TAGS[${i}])">${escapeHtml(t)}</span>`;
-      }).join('');
+        const on = finder.tags.includes(t);
+        return `<button type="button" class="tag-chip ${on ? 'active' : ''}" aria-pressed="${on}" onclick="toggleGalleryTag(PREDEFINED_TAGS[${i}])">${escapeHtml(t)}</button>`;
+      }).join('') + '<button type="button" class="tag-chip add-chip" onclick="closeRecipeFilters(); openTagModal()">+ חדשה / מחיקה</button>';
+    }
+
+    const SORTS = [
+      { id: 'default', label: 'רגיל' },
+      { id: 'time_asc', label: 'הכי מהיר' },
+      { id: 'protein_desc', label: 'הכי הרבה חלבון' },
+      { id: 'calories_asc', label: 'הכי פחות קלוריות' },
+      { id: 'title_asc', label: 'א-ת' }
+    ];
+    const PANTRY_MODES = [
+      { id: '', label: 'לא משנה' },
+      { id: 'missing2', label: 'חסרים עד 2' },
+      { id: 'all', label: 'יש הכל בבית' }
+    ];
+
+    function pressedBtn(label, on, onclick, cls = 'tag-chip') {
+      return `<button type="button" class="${cls} ${on ? 'active' : ''}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
+    }
+
+    function renderFilterSheet() {
+      const pantryEl = document.getElementById('filterPantry');
+      if (!pantryEl) return;
+      pantryEl.innerHTML = PANTRY_MODES.map(m => `<button type="button" aria-pressed="${finder.pantry === m.id}" onclick="setFilterPantry('${m.id}')">${m.label}</button>`).join('');
+      const note = document.getElementById('filterPantryNote');
+      note.innerHTML = !finder.pantry ? ''
+        : currentPantryStock.length === 0
+          ? 'המזווה עוד לא עודכן מ-Listi, אז אין עם מה להשוות. <button type="button" class="link-btn" style="padding: 0; font-size: inherit;" onclick="syncFromListiCloud()">עדכון מ-Listi</button>'
+          : escapeHtml(`לפי ${currentPantryStock.length} פריטים במזווה (${currentPantrySource}). מלח, פלפל, שמן ומים נחשבים קיימים תמיד.`);
+
+      document.getElementById('filterIngChips').innerHTML = finder.ingredients.map((c, i) =>
+        `<button type="button" class="tag-chip active removable" aria-label="הסרת ${escapeHtml(c)}" onclick="removeFilterIngredient(${i})">${escapeHtml(c)} ${icon('x')}</button>`).join('');
+
+      document.getElementById('filterTime').innerHTML = RF.TIME_RANGES.map(t =>
+        pressedBtn(escapeHtml(t.label), finder.time === t.id, `setFilterTime('${t.id}')`)).join('');
+
+      document.getElementById('filterDifficulty').innerHTML = RF.DIFFICULTIES.map(d =>
+        pressedBtn(escapeHtml(d), finder.difficulty.includes(d), `toggleFilterDifficulty('${d}')`)).join('');
+
+      document.getElementById('filterSort').innerHTML = SORTS.map(s =>
+        pressedBtn(escapeHtml(s.label), finder.sort === s.id, `setGallerySort('${s.id}')`)).join('');
+
+      renderGalleryTags();
+      applyRecipeView();
     }
 
     function openRecipeFilters() {
-      renderGalleryTags();
+      renderFilterSheet();
       document.getElementById('recipeFilterModal').classList.add('open');
     }
 
@@ -5748,168 +6302,948 @@ ${FREEFORM_RULES}
       document.getElementById('recipeFilterModal').classList.remove('open');
     }
 
+    function onFinderChange() {
+      if (document.getElementById('recipeFilterModal').classList.contains('open')) renderFilterSheet();
+      applyGalleryFilters();
+    }
+
+    function setFilterPantry(mode) {
+      finder.pantry = mode;
+      if (mode && currentPantryStock.length === 0) loadWhatToCook(); // re-renders when the pantry arrives
+      onFinderChange();
+    }
+
+    function addFilterIngredient(inputId = 'filterIngInput') {
+      const input = document.getElementById(inputId);
+      const parts = String(input.value || '').split(/[,،\n]+/).map(s => s.trim()).filter(s => s.length >= 2);
+      for (const p of parts) {
+        if (!finder.ingredients.some(c => RF.normalizeIngredientText(c) === RF.normalizeIngredientText(p))) finder.ingredients.push(p);
+      }
+      input.value = '';
+      onFinderChange();
+    }
+
+    function removeFilterIngredient(index) {
+      finder.ingredients.splice(index, 1);
+      onFinderChange();
+    }
+
+    function setFilterTime(id) {
+      finder.time = finder.time === id ? '' : id;
+      onFinderChange();
+    }
+
+    function toggleFilterDifficulty(d) {
+      finder.difficulty = finder.difficulty.includes(d) ? finder.difficulty.filter(x => x !== d) : [...finder.difficulty, d];
+      onFinderChange();
+    }
+
+    function toggleGalleryTag(tag) {
+      finder.tags = finder.tags.includes(tag) ? finder.tags.filter(t => t !== tag) : [...finder.tags, tag];
+      onFinderChange();
+    }
+
+    function setGallerySort(sortKey) {
+      finder.sort = sortKey;
+      onFinderChange();
+    }
+
+    /** "ניקוי" in the sheet: only what the sheet sets (the search and category stay). */
+    function clearSheetFilters() {
+      Object.assign(finder, { ingredients: [], exclude: [], pantry: '', time: '', difficulty: [], tags: [], sort: 'default' });
+      onFinderChange();
+    }
+
+    // ---------- search ----------
+    function handleSearchInput() {
+      finder.query = document.getElementById('recipeSearchInput').value;
+      if (smartSearch) { smartSearch = null; renderSmartNote(); }
+      applyGalleryFilters();
+    }
+
     function clearRecipeSearch() {
       const input = document.getElementById('recipeSearchInput');
       input.value = '';
+      finder.query = '';
       applyGalleryFilters();
       input.focus();
     }
 
-    /** Lowercase, no niqqud, final letters as regular ones: "תפוח אדמה" finds "תפוחי אדמה" and "ם" finds "מ". */
-    function normalizeSearchText(text) {
-      return String(text || '')
-        .toLowerCase()
-        .replace(/[֑-ׇ]/g, '')
-        .replace(/[ךםןףץ]/g, ch => ({ 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' })[ch])
-        .replace(/\s+/g, ' ')
-        .trim();
+    /** Back to the start screen: no search, no filters (the chosen order stays). */
+    function clearFilters() {
+      finder = { ...RF.emptyState(), sort: finder.sort };
+      smartSearch = null;
+      document.getElementById('recipeSearchInput').value = '';
+      renderSmartNote();
+      onFinderChange();
+    }
+
+    function showAllRecipes() {
+      finder.showAll = true;
+      applyGalleryFilters();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectGalleryCategory(index) {
+      const name = index === -2 ? UNCATEGORIZED : (getCategories()[index] || '');
+      finder.category = finder.category === name ? '' : name;
+      applyGalleryFilters();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /** One removable chip per active filter, under the search box. */
+    function renderActiveChips() {
+      const row = document.getElementById('activeFilterChips');
+      if (!row) return;
+      const chip = (label, onclick, iconName) =>
+        `<button type="button" class="tag-chip active removable" onclick="${onclick}" aria-label="הסרת ${escapeHtml(label)}">${iconName ? icon(iconName) : ''}${escapeHtml(label)} ${icon('x')}</button>`;
+      const chips = [];
+      if (finder.category) chips.push(chip(categoryLabel(finder.category), "removeFinderPart('category')", 'folder'));
+      if (finder.pantry) chips.push(chip(finder.pantry === 'all' ? 'יש הכל בבית' : 'חסרים עד 2 מצרכים', "removeFinderPart('pantry')", 'package-open'));
+      finder.ingredients.forEach((x, i) => chips.push(chip(`עם ${x}`, `removeFinderPart('ingredients', ${i})`)));
+      finder.exclude.forEach((x, i) => chips.push(chip(`בלי ${x}`, `removeFinderPart('exclude', ${i})`)));
+      if (finder.time) chips.push(chip(RF.TIME_RANGES.find(t => t.id === finder.time)?.label || '', "removeFinderPart('time')", 'timer'));
+      finder.difficulty.forEach((x, i) => chips.push(chip(x, `removeFinderPart('difficulty', ${i})`, 'gauge')));
+      finder.tags.forEach((x, i) => chips.push(chip(x, `removeFinderPart('tags', ${i})`)));
+      if (finder.showAll && chips.length === 0 && !finder.query) chips.push(chip('כל המתכונים', "removeFinderPart('showAll')"));
+      row.innerHTML = chips.join('');
+    }
+
+    function removeFinderPart(kind, index) {
+      if (Array.isArray(finder[kind])) finder[kind].splice(index, 1);
+      else finder[kind] = kind === 'showAll' ? false : '';
+      onFinderChange();
     }
 
     /** The count line, the clear link and the badge on "סינון": what's filtered, at a glance. */
     function renderRecipeFilterSummary(shown) {
-      const searchTerm = (document.getElementById('recipeSearchInput').value || '').trim();
-      const sheetCount = selectedGalleryTags.size + (currentGallerySort !== 'default' ? 1 : 0);
-      const narrowed = !!searchTerm || !!selectedGalleryCategory || selectedGalleryTags.size > 0;
+      const active = RF.isActive(finder);
       const total = allRecipes.length;
-
       const countEl = document.getElementById('recipesCount');
-      if (countEl) countEl.textContent = narrowed ? `${shown} מתוך ${total} מתכונים` : (total === 1 ? 'מתכון אחד' : `${total} מתכונים`);
+      if (countEl) {
+        countEl.textContent = active && !(finder.showAll && shown === total)
+          ? `${shown} מתוך ${total} מתכונים`
+          : (total === 1 ? 'מתכון אחד' : `${total} מתכונים`);
+      }
       const clearEl = document.getElementById('recipesClearAll');
-      if (clearEl) clearEl.hidden = !narrowed;
+      if (clearEl) clearEl.hidden = !active;
       const searchClear = document.getElementById('recipeSearchClear');
-      if (searchClear) searchClear.hidden = !searchTerm;
+      if (searchClear) searchClear.hidden = !document.getElementById('recipeSearchInput').value;
 
+      const count = RF.sheetCount(finder);
       const badge = document.getElementById('recipeFilterCount');
-      if (badge) { badge.hidden = sheetCount === 0; badge.textContent = sheetCount; }
+      if (badge) { badge.hidden = count === 0; badge.textContent = count; }
       const btn = document.getElementById('recipeFilterBtn');
       if (btn) {
-        btn.classList.toggle('active', sheetCount > 0);
-        btn.setAttribute('aria-label', sheetCount ? `סינון ומיון (${sheetCount} פעילים)` : 'סינון ומיון');
+        btn.classList.toggle('active', count > 0);
+        btn.setAttribute('aria-label', count ? `סינון (${count} פעילים)` : 'סינון');
       }
       const done = document.getElementById('recipeFilterDone');
-      if (done) done.textContent = shown === 0 ? 'אין מתכונים שמתאימים' : (shown === 1 ? 'הצגת מתכון אחד' : `הצגת ${shown} מתכונים`);
-    }
-
-    function toggleGalleryTag(tag) {
-      if (selectedGalleryTags.has(tag)) selectedGalleryTags.delete(tag);
-      else selectedGalleryTags.add(tag);
-      renderGalleryTags();
-      applyGalleryFilters();
-    }
-
-    function clearFilters() {
-      selectedGalleryTags.clear();
-      selectedGalleryCategory = '';
-      document.getElementById('recipeSearchInput').value = '';
-      renderGalleryTags();
-      renderGalleryCategories();
-      applyGalleryFilters();
-    }
-
-    function handleSearchInput() {
-      applyGalleryFilters();
-    }
-
-    function setGallerySort(sortKey) {
-      currentGallerySort = sortKey;
-      document.querySelectorAll('.gallery-sort-btn').forEach(btn => btn.classList.remove('active'));
-      const activeBtn = document.getElementById('sort_' + sortKey);
-      if (activeBtn) activeBtn.classList.add('active');
-      applyGalleryFilters();
+      if (done) {
+        const n = shown ?? RF.filterRecipes(allRecipes, { ...finder, showAll: true }, finderCtx()).length;
+        done.textContent = n === 0 ? 'אין מתכונים שמתאימים' : (n === 1 ? 'הצגת מתכון אחד' : `הצגת ${n} מתכונים`);
+      }
     }
 
     function applyGalleryFilters() {
-      // Every word must appear (in any order), so "סלמון אייר" finds "סלמון צלוי באייר פרייר".
-      const words = normalizeSearchText(document.getElementById('recipeSearchInput').value).split(' ').filter(Boolean);
-      renderGalleryCategories(); // keeps the per-category counts current after saves/deletes
-      const titleHits = new Set();
-      let filtered = allRecipes.filter(r => {
-        const tags = getRecipeTags(r);
-        if (selectedGalleryCategory && !tags.some(t => String(t).trim() === selectedGalleryCategory)) return false;
-        for (const reqTag of selectedGalleryTags) {
-          if (!recipeMatchesTag(tags, reqTag)) return false;
-        }
-
-        // Searching by ingredients lives in the what-to-cook tab; here it's name and description only.
-        if (words.length) {
-          const title = normalizeSearchText(r.title);
-          const text = title + ' ' + normalizeSearchText(r.description);
-          if (!words.every(w => text.includes(w))) return false;
-          if (words.every(w => title.includes(w))) titleHits.add(r);
-        }
-        return true;
-      });
-      // With the default order, recipes whose name matches come before ones that only mention it
-      if (words.length && currentGallerySort === 'default') {
-        filtered.sort((a, b) => (titleHits.has(b) ? 1 : 0) - (titleHits.has(a) ? 1 : 0));
+      const home = document.getElementById('finderHome');
+      const results = document.getElementById('finderResults');
+      if (!home || !results) return;
+      const active = RF.isActive(finder);
+      home.hidden = active;
+      results.hidden = !active;
+      renderActiveChips();
+      if (!active) {
+        renderFinderHome();
+        renderRecipeFilterSummary(null);
+        return;
       }
-
-      if (currentGallerySort === 'protein_desc') {
-        filtered.sort((a, b) => (Number(b.protein_grams) || 0) - (Number(a.protein_grams) || 0));
-      } else if (currentGallerySort === 'calories_asc') {
-        filtered.sort((a, b) => (Number(a.calories) || 0) - (Number(b.calories) || 0));
-      } else if (currentGallerySort === 'time_asc') {
-        filtered.sort((a, b) => (Number(a.prep_time_minutes) || 0) - (Number(b.prep_time_minutes) || 0));
-      } else if (currentGallerySort === 'title_asc') {
-        filtered.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'he'));
-      }
-
-      renderRecipeFilterSummary(filtered.length);
-      renderRecipeCards(filtered);
+      const list = RF.filterRecipes(allRecipes, finder, finderCtx());
+      renderResultsHead(list.length);
+      renderRecipeFilterSummary(list.length);
+      renderRecipeCards(list);
     }
 
-    function renderRecipeCards(recipes) {
+    // The what-to-cook tab is now part of this screen; callers from before keep working.
+    function applyWhatToCookFilters() { applyGalleryFilters(); }
+
+    function renderResultsHead(count) {
+      const head = document.getElementById('finderResultsHead');
+      if (!head) return;
+      const title = finder.category ? categoryLabel(finder.category)
+        : (finder.showAll && !RF.sheetCount(finder) && !finder.query) ? 'כל המתכונים'
+        : count === 1 ? 'מתכון אחד' : `${count} מתכונים`;
+      head.innerHTML = `
+        <button type="button" class="link-btn" onclick="clearFilters()">${icon('chevron-right')} כל הקטגוריות</button>
+        <span class="results-title">${escapeHtml(title)}</span>`;
+    }
+
+    // ---------- the start screen: recently cooked + category tiles ----------
+    function renderFinderHome() {
+      renderCategorizeBanner();
+      renderRecentCooked();
+      renderGalleryCategories();
+    }
+
+    /** Up to three pictures for a tile, the user's own photos and imported pictures first. */
+    function tileImages(recipes) {
+      const imgs = recipes.map(r => getSmartRecipeImage(r));
+      const real = imgs.filter(src => !src.startsWith('data:'));
+      const generated = imgs.filter(src => src.startsWith('data:'));
+      return [...real, ...generated].slice(0, 3);
+    }
+
+    function renderGalleryCategories() {
+      const box = document.getElementById('categoryTiles');
+      if (!box) return;
+      const ctx = finderCtx();
+      const tile = (name, label, onclick, recipes) => {
+        const imgs = tileImages(recipes);
+        const collage = imgs.length === 0
+          ? `<div class="tile-collage empty">${icon(RF.CATEGORY_ICONS[name] || 'folder')}</div>`
+          : `<div class="tile-collage ${imgs.length === 1 ? 'one' : imgs.length === 2 ? 'two' : ''}">${imgs.map(src => `<img src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.onerror=null; this.style.visibility='hidden'">`).join('')}</div>`;
+        const n = recipes.length;
+        return `
+          <button type="button" class="category-tile ${n ? '' : 'is-empty'}" onclick="${onclick}">
+            ${collage}
+            <span class="tile-name">${escapeHtml(label)}</span>
+            <span class="tile-count">${n === 0 ? 'עוד אין' : n === 1 ? 'מתכון אחד' : `${n} מתכונים`}</span>
+          </button>`;
+      };
+      const categories = getCategories();
+      const html = categories.map((c, i) => tile(c, c, `selectGalleryCategory(${i})`, allRecipes.filter(r => ctx.inCategory(r, c))));
+      const none = allRecipes.filter(r => ctx.inCategory(r, UNCATEGORIZED));
+      if (none.length) html.push(tile('', 'בלי קטגוריה', 'selectGalleryCategory(-2)', none));
+      box.innerHTML = html.join('');
+    }
+
+    // "בישלת לאחרונה": recipes opened in cooking mode, newest first
+    const RECENT_COOKED_KEY = 'my_recipes_recent_cooked';
+    function getRecentCooked() {
+      try {
+        const list = JSON.parse(localStorage.getItem(RECENT_COOKED_KEY) || '[]');
+        return Array.isArray(list) ? list.filter(x => x && x.id != null) : [];
+      } catch { return []; }
+    }
+    function recordCooked(recipe) {
+      if (!recipe || recipe.id == null) return;
+      const list = getRecentCooked().filter(x => String(x.id) !== String(recipe.id));
+      list.unshift({ id: recipe.id, at: Date.now() });
+      try { localStorage.setItem(RECENT_COOKED_KEY, JSON.stringify(list.slice(0, 12))); } catch {}
+      renderRecentCooked();
+    }
+    function whenLabel(at) {
+      const day = 24 * 3600 * 1000;
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      if (at >= start.getTime()) return 'היום';
+      if (at >= start.getTime() - day) return 'אתמול';
+      const days = Math.floor((start.getTime() - at) / day) + 1;
+      return days < 7 ? `לפני ${days} ימים` : new Date(at).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+    }
+    function renderRecentCooked() {
+      const section = document.getElementById('recentCookedSection');
+      const row = document.getElementById('recentCooked');
+      if (!section || !row) return;
+      const items = getRecentCooked()
+        .map(x => ({ ...x, recipe: allRecipes.find(r => String(r.id) === String(x.id)) }))
+        .filter(x => x.recipe)
+        .slice(0, 10);
+      section.hidden = items.length === 0;
+      row.innerHTML = items.map(({ recipe, at }) => `
+        <button type="button" class="recent-card" onclick="openRecipeDetails('${escapeHtml(recipe.id)}')">
+          <img src="${escapeHtml(getSmartRecipeImage(recipe))}" alt="" loading="lazy" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(recipe))}'">
+          <span class="recent-card-title">${escapeHtml(recipe.title)}</span>
+          <span class="recent-card-when">${escapeHtml(whenLabel(at))}</span>
+        </button>`).join('');
+    }
+
+    // ---------- results ----------
+    function pantryLineHtml(r, pantry) {
+      if (!pantry) return '';
+      if (pantry.missing.length === 0) return `<div class="pantry-line all">${icon('check')} יש הכל בבית</div>`;
+      const missingEncoded = encodeURIComponent(JSON.stringify(pantry.missing));
+      // "1 זוקיני בינוני, חתוך לפרוסות" → "זוקיני בינוני": the card only needs what to buy
+      const short = pantry.missing.map(m => String(m).split(/[,(]/)[0].replace(/^[\d½¼¾⅓⅔.\/\s-]+/, '').trim() || m);
+      return `
+        <div class="pantry-line">${icon('shopping-cart')} חסר: <b>${escapeHtml(joinHebrewList(short))}</b></div>
+        <button type="button" class="pantry-add" onclick="event.stopPropagation(); quickAddToListi('${escapeHtml(r.id)}', '${missingEncoded}', this)">${icon('plus')} לרשימת הקניות</button>`;
+    }
+
+    function renderRecipeCards(items) {
       const gallery = document.getElementById('recipeGallery');
       const noMsg = document.getElementById('noRecipesMsg');
       doneLoading(gallery);
 
-      if (!recipes || recipes.length === 0) {
+      if (!items || items.length === 0) {
         gallery.innerHTML = '';
         noMsg.style.display = 'block';
-        noMsg.innerHTML = allRecipes.length === 0
+        if (allRecipes.length === 0) {
           // A new library: say what recipes are for, and offer the ways in
-          ? emptyStateHtml({
-              iconName: 'book-open',
-              title: 'עוד אין כאן מתכונים',
-              text: 'מתכון ששומרים כאן אפשר לשבץ בתפריט, לבדוק מול המזווה ולשאול עליו את השף. אפשר לייבא מקישור, להדביק טקסט מווטסאפ או לכתוב מאפס.',
-              actions: [
-                { label: 'הוספת מתכון', icon: 'plus', onclick: 'openAddRecipeModal()', primary: true },
-                { label: 'שחזור מתכוני הבסיס', onclick: 'resetRecipesToDefault()' }
-              ]
-            })
-          // Recipes exist, the search or filters hide them all
-          : emptyStateHtml({
-              iconName: 'search',
-              title: 'אין מתכון שמתאים',
-              text: 'אין מתכון שמתאים לחיפוש ולסינון שבחרת. נסי מילה אחרת או הורידי תגית.',
-              actions: [{ label: 'ניקוי החיפוש והסינון', icon: 'x', onclick: 'clearFilters()' }]
-            });
+          noMsg.innerHTML = emptyStateHtml({
+            iconName: 'book-open',
+            title: 'עוד אין כאן מתכונים',
+            text: 'מתכון ששומרים כאן אפשר לשבץ בתפריט, לבדוק מול המזווה ולבשל ממנו שלב אחרי שלב. אפשר לייבא מקישור, להדביק טקסט מווטסאפ, לכתוב מאפס או לבקש מהשף.',
+            actions: [
+              { label: 'הוספת מתכון', icon: 'plus', onclick: 'openAddRecipeModal()', primary: true },
+              { label: 'השף יציע מתכון', icon: 'sparkles', onclick: 'askChefForMissingRecipe()' }
+            ]
+          });
+          return;
+        }
+        const actions = [{ label: 'השף יציע מתכון חדש', icon: 'sparkles', onclick: 'askChefForMissingRecipe()', primary: true }];
+        if (finder.pantry === 'all') actions.push({ label: 'גם כשחסרים 1–2 מצרכים', onclick: "setFilterPantry('missing2')" });
+        actions.push({ label: 'ניקוי החיפוש והסינון', icon: 'x', onclick: 'clearFilters()' });
+        noMsg.innerHTML = emptyStateHtml({
+          iconName: 'search',
+          title: 'אין מתכון שמור שמתאים',
+          text: 'אפשר להוריד סינון, או לבקש מהשף מתכון חדש שמתאים בדיוק למה שחיפשת.',
+          actions
+        });
         return;
       }
       noMsg.style.display = 'none';
 
       // A card is one tap: it opens the recipe. Edit, delete, tags and planning live in the recipe view.
-      gallery.innerHTML = recipes.map(r => {
-        const image = getSmartRecipeImage(r);
+      gallery.innerHTML = items.map(({ recipe: r, pantry }) => {
         const safeId = escapeHtml(r.id);
-        const safeTitle = escapeHtml(r.title);
         const safeDesc = escapeHtml(r.description || '');
         const time = Number(r.prep_time_minutes) || 0;
         return `
-          <a class="recipe-card" href="#" onclick="event.preventDefault(); openRecipeDetails('${safeId}')">
-            <img class="recipe-img" src="${image}" alt="" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
+          <div class="recipe-card" role="link" tabindex="0" onclick="openRecipeDetails('${safeId}')" onkeydown="if (event.key === 'Enter') openRecipeDetails('${safeId}')">
+            <img class="recipe-img" src="${escapeHtml(getSmartRecipeImage(r))}" alt="" loading="lazy" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(r))}'">
             <div class="recipe-body">
-              <div class="recipe-title">${safeTitle}</div>
+              <div class="recipe-title">${escapeHtml(r.title)}</div>
               ${safeDesc ? `<div class="recipe-desc">${safeDesc}</div>` : ''}
               <div class="recipe-meta">
-                ${time ? `<span><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${time} דק'</span>` : ''}
-                <span><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> ${r.calories || 0} קל'</span>
-                <span><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams || 0} ג' חלבון</span>
+                ${time ? `<span>${icon('timer')} ${time} דק'</span>` : ''}
+                <span>${icon('gauge')} ${escapeHtml(RF.normalizeDifficulty(r.difficulty))}</span>
+                ${Number(r.protein_grams) ? `<span>${icon('dumbbell')} ${escapeHtml(r.protein_grams)} ג' חלבון</span>` : ''}
               </div>
+              ${pantryLineHtml(r, pantry)}
             </div>
-          </a>
+          </div>
         `;
       }).join('');
+    }
+
+    // ---------- smart search (the chef turns a request into filters) ----------
+    function renderSmartNote(status) {
+      const note = document.getElementById('smartSearchNote');
+      if (!note) return;
+      if (status) {
+        note.hidden = false;
+        note.innerHTML = `${icon('sparkles')}<span class="smart-note-text">${escapeHtml(status)}</span>`;
+        return;
+      }
+      if (!smartSearch) { note.hidden = true; note.innerHTML = ''; return; }
+      note.hidden = false;
+      note.innerHTML = `${icon('sparkles')}<span class="smart-note-text"><b>חיפוש חכם:</b> ${escapeHtml(smartSearch.summary || smartSearch.text)}</span>
+        <button type="button" class="link-btn" onclick="clearFilters()">ביטול</button>`;
+    }
+
+    async function runSmartSearch() {
+      const input = document.getElementById('recipeSearchInput');
+      const text = input.value.trim();
+      if (!text) {
+        input.focus();
+        renderSmartNote('כתבי בשדה מה בא לך, למשל: "משהו מהיר עם טופו בלי תנור", ולחצי שוב על חיפוש חכם.');
+        return;
+      }
+      if (!aiKeyReady()) { toggleApiKeyModal(); return; }
+      const btn = document.getElementById('smartSearchBtn');
+      btn.disabled = true;
+      renderSmartNote('השף קורא את הבקשה…');
+      try {
+        const ai = await finderAiJson({
+          system: RF.smartSearchPrompt(getCategories(), PREDEFINED_TAGS),
+          text,
+          schema: RF.SMART_SEARCH_SCHEMA,
+          timeoutMs: 30000,
+          deadlineMs: 50000,
+          onRetry: () => renderSmartNote('השף עמוס כרגע, מנסה שוב…')
+        });
+        finder = { ...RF.smartResultToState(ai, { categories: getCategories(), tags: PREDEFINED_TAGS }), sort: finder.sort };
+        smartSearch = { text, summary: String(ai.summary || '').trim() };
+        input.value = finder.query;
+        input.blur();
+        if (finder.pantry && currentPantryStock.length === 0) loadWhatToCook();
+        renderSmartNote();
+        onFinderChange();
+      } catch (err) {
+        renderSmartNote(err.message || 'השף לא ענה. נסי שוב בעוד רגע.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /** No saved recipe fits: hand what she looked for to the chef's new-recipe builder. */
+    function askChefForMissingRecipe() {
+      builder.ingredients = [...finder.ingredients];
+      builder.category = getCategories().includes(finder.category) ? finder.category : '';
+      builder.time = finder.time;
+      builder.difficulty = finder.difficulty[0] || '';
+      builder.usePantry = !!finder.pantry || builder.usePantry;
+      const wishes = [smartSearch ? smartSearch.text : finder.query, ...finder.exclude.map(x => `בלי ${x}`), ...finder.tags].filter(Boolean);
+      showTab('aiChef');
+      renderBuilder();
+      document.getElementById('builderNotes').value = wishes.join(', ');
+      if (aiKeyReady()) runRecipeBuilder();
+      else document.getElementById('builderGo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // ---------- sorting the recipes into the broad categories ----------
+    const CATEGORIZE_DISMISS_KEY = 'my_recipes_categorize_dismissed';
+    let categorizeDraft = {};      // recipeId → categories, while the review is open
+    let categorizeSource = {};     // recipeId → 'rules' | 'chef' (where the suggestion came from)
+    let categorizeOpenIds = [];    // recipes that had no category when the review opened
+    let categorizeView = 'none';   // 'none' | 'all'
+
+    function uncategorizedRecipes() {
+      return allRecipes.filter(r => getRecipeCategories(r).length === 0);
+    }
+
+    function renderCategorizeBanner() {
+      const box = document.getElementById('categorizeBanner');
+      if (!box) return;
+      const n = uncategorizedRecipes().length;
+      let dismissedAt = 0;
+      try { dismissedAt = Number(localStorage.getItem(CATEGORIZE_DISMISS_KEY)) || 0; } catch {}
+      if (n === 0 || n <= dismissedAt) { box.innerHTML = ''; return; }
+      box.innerHTML = `
+        <div class="finder-banner">
+          <div class="finder-banner-text"><b>${n === 1 ? 'מתכון אחד עוד בלי קטגוריה' : `${n} מתכונים עוד בלי קטגוריה`}</b>אציע לכל מתכון קטגוריה, ושום דבר לא יישמר לפני שתאשרי.</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openCategorizeModal()">${icon('folder')} מיון לקטגוריות</button>
+          <button type="button" class="link-btn" style="font-size: var(--text-sm);" onclick="dismissCategorizeBanner()">אחר כך</button>
+        </div>`;
+    }
+
+    /** Hidden until more recipes without a category show up. */
+    function dismissCategorizeBanner() {
+      try { localStorage.setItem(CATEGORIZE_DISMISS_KEY, String(uncategorizedRecipes().length)); } catch {}
+      renderCategorizeBanner();
+    }
+
+    function openCategorizeModal() {
+      const categories = getCategories();
+      categorizeDraft = {};
+      categorizeSource = {};
+      categorizeOpenIds = [];
+      allRecipes.forEach(r => {
+        const id = String(r.id);
+        const current = getRecipeCategories(r, categories);
+        if (current.length) { categorizeDraft[id] = current; return; }
+        categorizeOpenIds.push(id);
+        const suggested = RF.inferCategories(r).filter(c => categories.includes(c));
+        categorizeDraft[id] = suggested;
+        if (suggested.length) categorizeSource[id] = 'rules';
+      });
+      categorizeView = categorizeOpenIds.length ? 'none' : 'all';
+      document.getElementById('categorizeStatus').textContent = '';
+      renderCategorizeList();
+      document.getElementById('categorizeModal').classList.add('open');
+    }
+
+    function closeCategorizeModal() {
+      document.getElementById('categorizeModal').classList.remove('open');
+    }
+
+    function setCategorizeView(view) {
+      categorizeView = view;
+      renderCategorizeList();
+    }
+
+    function categorizeChanges() {
+      return allRecipes.filter(r => {
+        const now = getRecipeCategories(r).slice().sort().join('|');
+        return (categorizeDraft[String(r.id)] || []).slice().sort().join('|') !== now;
+      });
+    }
+
+    function renderCategorizeList() {
+      const categories = getCategories();
+      document.getElementById('categorizeFilter').innerHTML = `
+        <button type="button" aria-pressed="${categorizeView === 'none'}" onclick="setCategorizeView('none')">בלי קטגוריה (${categorizeOpenIds.length})</button>
+        <button type="button" aria-pressed="${categorizeView === 'all'}" onclick="setCategorizeView('all')">כל המתכונים (${allRecipes.length})</button>`;
+      const list = categorizeView === 'none'
+        ? allRecipes.filter(r => categorizeOpenIds.includes(String(r.id)))
+        : allRecipes;
+      const box = document.getElementById('categorizeList');
+      if (list.length === 0) {
+        box.innerHTML = emptyStateHtml({ iconName: 'circle-check', title: 'כל המתכונים כבר בקטגוריות', text: 'אפשר לעבור ל"כל המתכונים" כדי לשנות.', compact: true });
+      } else {
+        box.innerHTML = list.map(r => {
+          const id = String(r.id);
+          const draft = categorizeDraft[id] || [];
+          const changed = draft.slice().sort().join('|') !== getRecipeCategories(r).slice().sort().join('|');
+          const source = categorizeSource[id] === 'chef' ? 'הצעת השף' : categorizeSource[id] === 'rules' ? 'הצעה לפי השם' : '';
+          return `
+            <div class="categorize-row ${changed ? 'changed' : ''}">
+              <div class="categorize-title"><span>${escapeHtml(r.title)}</span>${source ? `<small>${source}</small>` : ''}</div>
+              <div class="sheet-chips">${categories.map((c, i) =>
+                `<button type="button" class="tag-chip ${draft.includes(c) ? 'active' : ''}" aria-pressed="${draft.includes(c)}" onclick="toggleDraftCategory('${escapeHtml(id)}', ${i})">${escapeHtml(c)}</button>`).join('')}</div>
+            </div>`;
+        }).join('');
+      }
+      const n = categorizeChanges().length;
+      const save = document.getElementById('categorizeSave');
+      save.disabled = n === 0;
+      save.textContent = n === 0 ? 'אין שינויים לשמור' : n === 1 ? 'שמירת המיון (מתכון אחד)' : `שמירת המיון (${n} מתכונים)`;
+    }
+
+    function toggleDraftCategory(id, index) {
+      const name = getCategories()[index];
+      if (!name) return;
+      const draft = categorizeDraft[id] || [];
+      categorizeDraft[id] = draft.includes(name) ? draft.filter(c => c !== name) : [...draft, name];
+      renderCategorizeList();
+    }
+
+    async function saveCategorization() {
+      const categories = getCategories();
+      const changes = categorizeChanges();
+      if (!changes.length) return;
+      const btn = document.getElementById('categorizeSave');
+      btn.disabled = true;
+      btn.textContent = 'שומרת…';
+      for (const r of changes) {
+        const others = getRecipeTags(r).map(t => String(t).trim()).filter(t => !categories.includes(t));
+        await updateRecipeFields(r.id, { tags: [...others, ...(categorizeDraft[String(r.id)] || [])] });
+      }
+      saveStoredRecipes(allRecipes);
+      closeCategorizeModal();
+      applyGalleryFilters();
+      showToast(changes.length === 1 ? 'מתכון אחד מוין לקטגוריות' : `${changes.length} מתכונים מוינו לקטגוריות`);
+    }
+
+    /** Asks the chef to sort the recipes in view (in batches), as suggestions in the draft. */
+    async function improveCategoriesWithChef() {
+      if (!aiKeyReady()) { toggleApiKeyModal(); return; }
+      const categories = getCategories();
+      const status = document.getElementById('categorizeStatus');
+      const btn = document.getElementById('categorizeAiBtn');
+      const list = categorizeView === 'none' ? allRecipes.filter(r => categorizeOpenIds.includes(String(r.id))) : allRecipes;
+      if (!list.length) return;
+      btn.disabled = true;
+      status.classList.remove('error');
+      const schema = {
+        type: 'OBJECT',
+        properties: { items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'STRING' }, categories: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['id', 'categories'] } } },
+        required: ['items']
+      };
+      try {
+        for (let start = 0; start < list.length; start += 40) {
+          const batch = list.slice(start, start + 40);
+          status.textContent = list.length > 40 ? `השף ממיין… (${Math.min(start + 40, list.length)} מתוך ${list.length})` : 'השף ממיין…';
+          const lines = batch.map(r => {
+            const ings = getRecipeIngredients(r).map(i => (typeof i === 'string' ? i : i.name || '')).filter(Boolean).slice(0, 8).join(', ');
+            return `[${r.id}] ${r.title} | ${String(r.description || '').slice(0, 100)} | ${ings}`;
+          }).join('\n');
+          const data = await finderAiJson({
+            system: `ממיינים מתכונים לקטגוריות רחבות. הקטגוריות האפשריות בלבד: ${categories.join(', ')}.
+לכל מתכון בחר 1–2 קטגוריות שמתאימות לו באמת (מנה מתוקה היא קינוח גם אם קוראים לה "פשטידה"; רוטב או ממרח הם "רטבים וממרחים"; משקה או שייק הם "שייקים ומשקאות").
+החזר את המזהה בדיוק כפי שהוא בסוגריים המרובעים.`,
+            text: lines,
+            schema,
+            timeoutMs: 45000,
+            deadlineMs: 80000
+          });
+          (Array.isArray(data.items) ? data.items : []).forEach(item => {
+            const id = String(item && item.id || '').trim();
+            if (!(id in categorizeDraft)) return;
+            const cats = (Array.isArray(item.categories) ? item.categories : []).map(c => window.RecipeFinder.LEGACY_CATEGORIES[c] || c).filter(c => categories.includes(c));
+            if (!cats.length) return;
+            categorizeDraft[id] = [...new Set(cats)];
+            categorizeSource[id] = 'chef';
+          });
+          renderCategorizeList();
+        }
+        status.textContent = 'השף סיים. עברי על ההצעות ולחצי "שמירת המיון".';
+      } catch (err) {
+        status.classList.add('error');
+        status.textContent = err.message || 'השף לא ענה. ההצעות שלמעלה עדיין כאן.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- recipe view: amounts, steps with timers, cooking mode ----------
+    let detailFactor = 1;
+    let detailFactorRecipeId = null;
+    const FACTOR_STEPS = [0.5, 1, 1.5, 2, 3, 4];
+
+    function detailBaseServings(r) { return Number(r && r.servings) > 0 ? Number(r.servings) : null; }
+
+    function renderDetailServings() {
+      const box = document.getElementById('detailServings');
+      const r = currentDetailRecipe;
+      if (!box || !r) return;
+      const base = detailBaseServings(r);
+      const n = base ? Math.round(base * detailFactor) : 0;
+      const label = base ? (n === 1 ? 'מנה אחת' : `${n} מנות`) : `כמות ×${window.CookMode.formatAmount(detailFactor)}`;
+      const atMin = base ? n <= 1 : detailFactor <= FACTOR_STEPS[0];
+      const atMax = !base && detailFactor >= FACTOR_STEPS[FACTOR_STEPS.length - 1];
+      box.innerHTML = `
+        <button type="button" class="round-btn" onclick="changeDetailServings(-1)" aria-label="פחות" ${atMin ? 'disabled' : ''}>${icon('minus')}</button>
+        <span aria-live="polite">${label}</span>
+        <button type="button" class="round-btn" onclick="changeDetailServings(1)" aria-label="יותר" ${atMax ? 'disabled' : ''}>${icon('plus')}</button>`;
+    }
+
+    function changeDetailServings(dir) {
+      const base = detailBaseServings(currentDetailRecipe);
+      if (base) {
+        detailFactor = Math.max(1, Math.round(base * detailFactor) + dir) / base;
+      } else {
+        const i = FACTOR_STEPS.findIndex(f => Math.abs(f - detailFactor) < 0.01);
+        detailFactor = FACTOR_STEPS[Math.min(FACTOR_STEPS.length - 1, Math.max(0, (i < 0 ? 1 : i) + dir))];
+      }
+      renderDetailServings();
+      renderDetailIngredients();
+    }
+
+    function renderDetailIngredients() {
+      const ingListEl = document.getElementById('detailIngredientsList');
+      const ings = getRecipeIngredients(currentDetailRecipe);
+      if (!ings.length) {
+        ingListEl.innerHTML = '<li style="color: var(--text-muted); font-size: var(--text-sm);">אין פירוט מצרכים למתכון זה.</li>';
+        return;
+      }
+      ingListEl.innerHTML = ings.map((ing, idx) => `
+        <li style="display: flex; align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--text-base);">
+          <input type="checkbox" id="detail_ing_${idx}" style="width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; accent-color: var(--primary);">
+          <label for="detail_ing_${idx}" style="cursor: pointer; flex: 1; padding: var(--space-md) 0; user-select: none;">${escapeHtml(window.CookMode.scaleIngredient(ing, detailFactor))}</label>
+        </li>`).join('');
+    }
+
+    /** Numbered steps; every time in the text gets a ▶ chip that starts its timer in cooking mode. */
+    function renderDetailSteps() {
+      const r = currentDetailRecipe;
+      const ol = document.getElementById('detailInstructions');
+      const tidy = document.getElementById('detailTidySteps');
+      const CM = window.CookMode;
+      const steps = CM.parseSteps(r.instructions);
+      if (!steps.length) {
+        ol.innerHTML = '<li class="empty-steps" style="color: var(--text-muted);">עוד אין הוראות הכנה. אפשר להוסיף אותן בעריכה.</li>';
+        tidy.innerHTML = '';
+        return;
+      }
+      ol.innerHTML = steps.map((s, i) => {
+        const chip = (t, j) => `${escapeHtml(t.label)} <button type="button" class="step-timer-chip" onclick="startCookingCurrent(${i + 1}, ${j})" aria-label="טיימר ל${escapeHtml(t.label)}, פותח את מצב הבישול">${icon('play')}${CM.formatClock(t.seconds)}</button>`;
+        return `<li><div>${s.title ? `<b>${escapeHtml(s.title)}:</b> ` : ''}${CM.textWithTimerChips(s.text, CM.findTimers(s.text), chip)}</div></li>`;
+      }).join('');
+      tidy.innerHTML = CM.stepsNeedTidying(r.instructions)
+        ? `<div class="tidy-steps">ההוראות כתובות בלי חלוקה לשלבים.<button type="button" class="link-btn" onclick="tidyStepsWithChef(this)">${icon('sparkles')} לחלק לשלבים עם השף</button></div>`
+        : '';
+    }
+
+    function startCookingCurrent(step, timerIndex) {
+      if (!currentDetailRecipe) return;
+      window.CookMode.open(currentDetailRecipe, {
+        step: step || 0,
+        factor: detailFactor,
+        startTimer: step && timerIndex != null ? { step, index: timerIndex } : null,
+        onCooked: recordCooked
+      });
+    }
+
+    /** The chef splits the instructions into short titled steps (same content), saved with an undo. */
+    async function tidyStepsWithChef(btn) {
+      const r = currentDetailRecipe;
+      if (!r) return;
+      if (!aiKeyReady()) { toggleApiKeyModal(); return; }
+      const label = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'השף מחלק לשלבים…';
+      try {
+        const data = await finderAiJson({
+          system: `מחלקים הוראות הכנה של מתכון לשלבים לבישול שלב אחרי שלב.
+כל שלב: פעולה אחת או שתיים, עם title קצר (2–4 מילים, למשל "מערבבים יבשים", "מנוחה לבצק") ו-text.
+אל תשנה, אל תוסיף ואל תשמיט תוכן, כמויות, טמפרטורות או זמנים. כתוב בעברית.`,
+          text: `${r.title}\n\n${r.instructions}`,
+          schema: {
+            type: 'OBJECT',
+            properties: { steps: { type: 'ARRAY', items: { type: 'OBJECT', properties: { title: { type: 'STRING' }, text: { type: 'STRING' } }, required: ['title', 'text'] } } },
+            required: ['steps']
+          }
+        });
+        const instructions = window.CookMode.stepsToInstructions(Array.isArray(data.steps) ? data.steps : []);
+        if (!instructions) throw new Error('השף לא החזיר שלבים. נסי שוב.');
+        const before = r.instructions;
+        const id = r.id;
+        await updateRecipeFields(id, { instructions });
+        saveStoredRecipes(allRecipes);
+        if (currentDetailRecipe && String(currentDetailRecipe.id) === String(id)) renderDetailSteps();
+        showToast('ההוראות חולקו לשלבים', {
+          action: {
+            label: 'ביטול',
+            onClick: async () => {
+              await updateRecipeFields(id, { instructions: before });
+              saveStoredRecipes(allRecipes);
+              if (currentDetailRecipe && String(currentDetailRecipe.id) === String(id)) renderDetailSteps();
+            }
+          }
+        });
+      } catch (err) {
+        showToast(err.message || 'השף לא ענה. נסי שוב בעוד רגע.', { type: 'error' });
+        if (btn.isConnected) { btn.disabled = false; btn.innerHTML = label; }
+      }
+    }
+
+    // ---------- the chef's new-recipe builder ----------
+    const builder = { ingredients: [], usePantry: true, category: '', time: '', difficulty: '' };
+    let builderResults = [];   // normalized recipes from the last run
+    let builderBusy = false;
+
+    function renderBuilder() {
+      const chips = document.getElementById('builderIngChips');
+      if (!chips) return;
+      chips.innerHTML = builder.ingredients.map((c, i) =>
+        `<button type="button" class="tag-chip active removable" aria-label="הסרת ${escapeHtml(c)}" onclick="removeBuilderIngredient(${i})">${escapeHtml(c)} ${icon('x')}</button>`).join('');
+      document.getElementById('builderUsePantry').checked = builder.usePantry;
+      document.getElementById('builderCategoryChips').innerHTML = getCategories().map((c, i) =>
+        pressedBtn(escapeHtml(c), builder.category === c, `setBuilderCategory(${i})`)).join('');
+      document.getElementById('builderTimeChips').innerHTML = RF.TIME_RANGES.filter(t => t.max).map(t =>
+        pressedBtn(escapeHtml(t.label), builder.time === t.id, `setBuilderTime('${t.id}')`)).join('');
+      document.getElementById('builderDifficultyChips').innerHTML = RF.DIFFICULTIES.map(d =>
+        pressedBtn(escapeHtml(d), builder.difficulty === d, `setBuilderDifficulty('${d}')`)).join('');
+      renderBuilderResults();
+    }
+
+    function addBuilderIngredient() {
+      const input = document.getElementById('builderIngInput');
+      String(input.value || '').split(/[,،\n]+/).map(s => s.trim()).filter(s => s.length >= 2).forEach(p => {
+        if (!builder.ingredients.some(c => RF.normalizeIngredientText(c) === RF.normalizeIngredientText(p))) builder.ingredients.push(p);
+      });
+      input.value = '';
+      renderBuilder();
+    }
+    function removeBuilderIngredient(i) { builder.ingredients.splice(i, 1); renderBuilder(); }
+    function setBuilderCategory(i) { const c = getCategories()[i] || ''; builder.category = builder.category === c ? '' : c; renderBuilder(); }
+    function setBuilderTime(id) { builder.time = builder.time === id ? '' : id; renderBuilder(); }
+    function setBuilderDifficulty(d) { builder.difficulty = builder.difficulty === d ? '' : d; renderBuilder(); }
+
+    const BUILDER_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        recipes: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              description: { type: 'STRING' },
+              categories: { type: 'ARRAY', items: { type: 'STRING' } },
+              appliance: { type: 'STRING' },
+              prep_time_minutes: { type: 'INTEGER' },
+              servings: { type: 'INTEGER' },
+              calories: { type: 'INTEGER' },
+              protein_grams: { type: 'NUMBER' },
+              difficulty: { type: 'STRING' },
+              ingredients: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, amount: { type: 'STRING' }, unit: { type: 'STRING' } }, required: ['name'] } },
+              steps: { type: 'ARRAY', items: { type: 'OBJECT', properties: { title: { type: 'STRING' }, text: { type: 'STRING' } }, required: ['title', 'text'] } },
+              tags: { type: 'ARRAY', items: { type: 'STRING' } },
+              missing: { type: 'ARRAY', items: { type: 'STRING' } }
+            },
+            required: ['title', 'ingredients', 'steps', 'prep_time_minutes', 'servings', 'difficulty']
+          }
+        }
+      },
+      required: ['recipes']
+    };
+
+    function builderPrompt() {
+      const categories = getCategories();
+      const pantry = currentPantryStock.length ? currentPantryStock.slice(0, 150).join(', ') : '(לא ידוע)';
+      const saved = allRecipes.slice(0, 150).map(r => r.title).join(' | ');
+      return `אתה שף אישי. כותבים 2–3 מתכונים חדשים ומקוריים בעברית.
+${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
+מה יש במזווה: ${pantry}
+מלח, פלפל, שמן, מים ותבלינים בסיסיים זמינים תמיד.
+מתכונים שכבר שמורים אצלה (לא לחזור עליהם): ${saved || '(אין)'}
+
+לכל מתכון:
+- categories: 1–2 מתוך: ${categories.join(', ')}.
+- difficulty: "קל", "בינוני" או "מאתגר".
+- prep_time_minutes: הזמן הכולל, servings: לכמה מנות הכמויות.
+- ingredients: כל מצרך עם amount ו-unit נפרדים (למשל amount "200", unit "גרם").
+- steps: שלבים קצרים לבישול שלב אחרי שלב. לכל שלב title של 2–4 מילים ו-text עם פעולה אחת או שתיים. זמנים במספרים ("10 דקות") כדי שאפשר יהיה להפעיל טיימר.
+- calories ו-protein_grams: הערכה למנה אחת.
+- missing: מצרכים שאין במזווה וצריך לקנות (בלי הבסיסיים).
+- description: משפט אחד.`;
+    }
+
+    function builderRequestText() {
+      const notes = document.getElementById('builderNotes').value.trim();
+      const parts = [];
+      if (builder.ingredients.length) parts.push(`חייב לשלב את: ${builder.ingredients.join(', ')}.`);
+      parts.push(builder.usePantry ? 'להשתמש בעיקר במה שיש במזווה.' : 'מותר להשתמש במצרכים שצריך לקנות.');
+      if (builder.category) parts.push(`קטגוריה: ${builder.category}.`);
+      const t = RF.TIME_RANGES.find(x => x.id === builder.time);
+      if (t && t.max) parts.push(`זמן הכנה עד ${t.max} דקות.`);
+      if (builder.difficulty) parts.push(`רמת קושי: ${builder.difficulty}.`);
+      if (notes) parts.push(`עוד בקשות: ${notes}`);
+      return parts.join('\n');
+    }
+
+    function normalizeBuilderRecipe(raw) {
+      if (!raw || !raw.title) return null;
+      const categories = getCategories();
+      const ingredients = (Array.isArray(raw.ingredients) ? raw.ingredients : [])
+        .map(i => (typeof i === 'string' ? { name: i.trim(), amount: '', unit: '' } : { name: String(i.name || '').trim(), amount: String(i.amount || ''), unit: String(i.unit || '') }))
+        .filter(i => i.name);
+      const instructions = window.CookMode.stepsToInstructions(Array.isArray(raw.steps) ? raw.steps : []);
+      if (!ingredients.length || !instructions) return null;
+      const cats = (Array.isArray(raw.categories) ? raw.categories : []).map(String).filter(c => categories.includes(c));
+      const recipe = {
+        title: String(raw.title).trim(),
+        description: String(raw.description || '').trim(),
+        appliance: String(raw.appliance || '').trim(),
+        prep_time_minutes: Number(raw.prep_time_minutes) || 0,
+        servings: Number(raw.servings) > 0 ? Math.round(Number(raw.servings)) : null,
+        calories: Number(raw.calories) || 0,
+        protein_grams: Number(raw.protein_grams) || 0,
+        difficulty: RF.normalizeDifficulty(raw.difficulty),
+        ingredients,
+        instructions,
+        missing: (Array.isArray(raw.missing) ? raw.missing : []).map(String).filter(Boolean),
+        categories: cats.length ? cats : RF.inferCategories({ title: raw.title }).filter(c => categories.includes(c))
+      };
+      const tags = window.RecipeTags.inferTags(recipe, Array.isArray(raw.tags) ? raw.tags : []).map(normalizeTagName).filter(t => PREDEFINED_TAGS.includes(t));
+      recipe.tags = [...new Set([...tags, ...recipe.categories])];
+      return recipe;
+    }
+
+    async function runRecipeBuilder() {
+      if (builderBusy) return;
+      if (!aiKeyReady()) { toggleApiKeyModal(); return; }
+      const status = document.getElementById('builderStatus');
+      const btn = document.getElementById('builderGo');
+      builderBusy = true;
+      btn.disabled = true;
+      status.classList.remove('error');
+      status.textContent = 'השף חושב על מתכונים…';
+      try {
+        if (builder.usePantry && currentPantryStock.length === 0) await loadWhatToCook();
+        const data = await finderAiJson({
+          // Writing a recipe deserves the stronger model when there's a Claude key
+          tier: typeof hasClaudeKey === 'function' && hasClaudeKey() ? 'smart' : 'fast',
+          system: builderPrompt(),
+          text: builderRequestText(),
+          schema: BUILDER_SCHEMA,
+          timeoutMs: 60000,
+          deadlineMs: 100000,
+          onRetry: () => { status.textContent = 'השף עמוס כרגע, מנסה שוב…'; }
+        });
+        builderResults = (Array.isArray(data.recipes) ? data.recipes : []).map(normalizeBuilderRecipe).filter(Boolean);
+        status.textContent = builderResults.length ? '' : 'השף לא החזיר מתכון שלם. נסי שוב, אולי עם פחות דרישות.';
+        renderBuilderResults();
+        if (builderResults.length) document.getElementById('builderResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        status.classList.add('error');
+        status.textContent = err.message || 'השף לא ענה. נסי שוב בעוד רגע.';
+      } finally {
+        builderBusy = false;
+        btn.disabled = false;
+      }
+    }
+
+    function renderBuilderResults() {
+      const box = document.getElementById('builderResults');
+      if (!box) return;
+      box.innerHTML = builderResults.map((r, i) => {
+        const meta = [
+          r.prep_time_minutes ? `${icon('timer')} ${r.prep_time_minutes} דק'` : '',
+          `${icon('gauge')} ${escapeHtml(r.difficulty)}`,
+          r.servings ? `${icon('utensils')} ${r.servings} מנות` : '',
+          r.protein_grams ? `${icon('dumbbell')} ${escapeHtml(r.protein_grams)} ג' חלבון (הערכה)` : ''
+        ].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+        const steps = window.CookMode.parseSteps(r.instructions);
+        return `
+          <article class="builder-card">
+            <div style="display: flex; justify-content: space-between; gap: var(--space-sm); align-items: flex-start;">
+              <h3 class="sub-title">${escapeHtml(r.title)}</h3>
+              <span class="badge badge-mint">רעיון חדש</span>
+            </div>
+            ${r.description ? `<p class="page-sub" style="margin: 0 0 var(--space-sm);">${escapeHtml(r.description)}</p>` : ''}
+            <div class="recipe-meta" style="margin-bottom: var(--space-sm);">${meta}</div>
+            ${r.categories.length ? `<div class="sheet-chips" style="margin-bottom: var(--space-sm);">${r.categories.map(c => `<span class="tag-chip tag-static">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+            ${r.missing.length ? `<div class="pantry-line">${icon('shopping-cart')} צריך לקנות: <b>${escapeHtml(joinHebrewList(r.missing))}</b></div>` : `<div class="pantry-line all">${icon('check')} אפשר להכין ממה שיש</div>`}
+            <details style="margin: var(--space-sm) 0;">
+              <summary style="cursor: pointer; font-size: var(--text-sm); font-weight: 700; min-height: 40px; display: flex; align-items: center;">מצרכים ושלבים</summary>
+              <ul style="margin: var(--space-sm) var(--space-lg) var(--space-md) 0; display: grid; gap: var(--space-xs); font-size: var(--text-sm);">
+                ${r.ingredients.map(x => `<li>${escapeHtml(window.CookMode.scaleIngredient(x, 1))}</li>`).join('')}
+              </ul>
+              <ol class="detail-steps" style="font-size: var(--text-sm);">
+                ${steps.map(s => `<li><div>${s.title ? `<b>${escapeHtml(s.title)}:</b> ` : ''}${escapeHtml(s.text)}</div></li>`).join('')}
+              </ol>
+            </details>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              ${r._savedId
+                ? `<button type="button" class="btn btn-outline btn-sm" onclick="openRecipeDetails('${escapeHtml(r._savedId)}')">${icon('check')} נשמר · פתיחה</button>
+                   <button type="button" class="btn btn-primary btn-sm" onclick="cookSavedRecipe('${escapeHtml(r._savedId)}')">${icon('chef-hat')} מתחילים לבשל</button>`
+                : `<button type="button" class="btn btn-primary btn-sm" onclick="saveBuilderRecipe(${i})">${icon('save')} שמירה במתכונים</button>
+                   <button type="button" class="btn btn-outline btn-sm" onclick="saveBuilderRecipe(${i}, true)">${icon('chef-hat')} שמירה ובישול</button>`}
+              ${r.missing.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="addBuilderMissingToListi(${i}, this)">${icon('shopping-cart')} החסרים לרשימת הקניות</button>` : ''}
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    async function saveBuilderRecipe(index, thenCook = false) {
+      const r = builderResults[index];
+      if (!r) return;
+      if (r._savedId) { if (thenCook) cookSavedRecipe(r._savedId); return; }
+      const payload = {
+        title: r.title,
+        description: r.description || 'נוצר עם השף',
+        instructions: r.instructions,
+        source_url: '',
+        image_url: '',
+        prep_time_minutes: r.prep_time_minutes,
+        calories: r.calories,
+        protein_grams: r.protein_grams,
+        difficulty: r.difficulty,
+        servings: r.servings,
+        appliance: r.appliance,
+        ingredients: r.ingredients,
+        tags: r.tags
+      };
+      let saved = null;
+      let savedOnServer = false;
+      if (backendAvailable) {
+        try {
+          const res = await fetch('/api/recipes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (res.ok) { saved = await res.json(); savedOnServer = true; }
+        } catch {}
+      }
+      if (!saved) saved = { id: Date.now(), ...payload, ingredients: JSON.stringify(payload.ingredients), tags: JSON.stringify(payload.tags) };
+      saved = { ...saved, servings: saved.servings ?? r.servings, appliance: saved.appliance ?? r.appliance };
+      saved.image_url = getSmartRecipeImage(saved);
+      allRecipes.unshift(saved);
+      saveStoredRecipes(allRecipes);
+      r._savedId = saved.id;
+      renderBuilderResults();
+      applyGalleryFilters();
+      renderNinjaAirFryerCarousel();
+      if (thenCook) cookSavedRecipe(saved.id);
+      else toastRecipeSaved(saved, { savedOnServer });
+    }
+
+    function cookSavedRecipe(id) {
+      const recipe = allRecipes.find(r => String(r.id) === String(id));
+      if (recipe) window.CookMode.open(recipe, { onCooked: recordCooked });
+    }
+
+    async function addBuilderMissingToListi(index, btn) {
+      const r = builderResults[index];
+      if (!r || !r.missing.length) return;
+      btn.disabled = true;
+      try {
+        await pushMissingItemsToListiBackendOrCloud(r.missing);
+        btn.textContent = `${r.missing.length} נוספו לרשימת הקניות`;
+      } catch {
+        btn.disabled = false;
+        showToast('Listi לא ענה, אז המצרכים לא נוספו. נסי שוב בעוד רגע.', { type: 'error' });
+      }
     }
 
     /** Regular tags of the open recipe (categories have their own toggle row). */
@@ -5935,25 +7269,13 @@ ${FREEFORM_RULES}
       document.getElementById('detailTime').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-timer></use></svg> <b>${recipe.prep_time_minutes || 0}</b> דק'`;
       document.getElementById('detailCalories').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-flame></use></svg> <b>${recipe.calories || 0}</b> קל'`;
       document.getElementById('detailProtein').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> <b>${recipe.protein_grams || 0}g</b> חלבון`;
-      document.getElementById('detailDifficulty').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-gauge></use></svg> <b>${escapeHtml(recipe.difficulty || 'קל')}</b>`;
+      document.getElementById('detailDifficulty').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-gauge></use></svg> <b>${escapeHtml(RF.normalizeDifficulty(recipe.difficulty))}</b>`;
 
-      let ings = getRecipeIngredients(recipe);
-      const ingListEl = document.getElementById('detailIngredientsList');
-      if (Array.isArray(ings) && ings.length > 0) {
-        ingListEl.innerHTML = ings.map((ing, idx) => {
-          const name = typeof ing === 'string' ? ing : `${ing.amount || ''} ${ing.unit || ''} ${ing.name || ''}`.trim();
-          return `
-            <li style="display: flex; align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--text-base);">
-              <input type="checkbox" id="detail_ing_${idx}" style="width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; accent-color: var(--primary);">
-              <label for="detail_ing_${idx}" style="cursor: pointer; flex: 1; padding: var(--space-md) 0; user-select: none;">${escapeHtml(name)}</label>
-            </li>
-          `;
-        }).join('');
-      } else {
-        ingListEl.innerHTML = '<li style="color: var(--text-muted); font-size: var(--text-sm);">אין פירוט מצרכים למתכון זה.</li>';
-      }
-
-      document.getElementById('detailInstructions').textContent = recipe.instructions || 'עוד אין הוראות הכנה. אפשר להוסיף אותן בעריכה.';
+      // A different recipe starts at its own amounts; the same one keeps what she chose.
+      if (String(detailFactorRecipeId) !== String(recipe.id)) { detailFactor = 1; detailFactorRecipeId = recipe.id; }
+      renderDetailServings();
+      renderDetailIngredients();
+      renderDetailSteps();
       const detailTipEl = document.getElementById('detailTip');
       if (detailTipEl) detailTipEl.innerHTML = tipBubbleHtml(recipeTip(recipe), { label: 'טיפ למתכון הזה' });
 
@@ -5970,30 +7292,115 @@ ${FREEFORM_RULES}
 
     function quickAssignCurrentRecipe() {
       if (!currentDetailRecipe) return;
-      pendingAssignRecipeId = currentDetailRecipe.id;
-      document.getElementById('quickAssignRecipeName').textContent = currentDetailRecipe.title;
+      const id = currentDetailRecipe.id;
       closeRecipeDetailsModal();
+      openAssignModal(id);
+    }
+
+    // ---------- assigning one recipe to a meal on several days at once ----------
+    let assignDays = new Set();
+
+    function openAssignModal(recipeId) {
+      const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+      if (!recipe) return;
+      pendingAssignRecipeId = recipe.id;
+      document.getElementById('quickAssignRecipeName').textContent = recipe.title;
+      assignDays = new Set([DAYS[new Date().getDay()]]);
+      renderAssignDays();
       document.getElementById('quickAssignSlotModal').classList.add('open');
     }
 
-    async function confirmQuickAssign() {
-      if (!pendingAssignRecipeId) return;
-      const day = document.getElementById('quickAssignDay').value;
+    function renderAssignDays() {
       const meal = document.getElementById('quickAssignMeal').value;
-      const key = `${day}_${meal}`;
+      const box = document.getElementById('assignDayChips');
+      if (!box) return;
+      box.innerHTML = DAYS.map((d, i) => {
+        const slot = weeklyPlan[`${d}_${meal}`];
+        const taken = slot && slot.title && String(slot.recipeId ?? slot.id) !== String(pendingAssignRecipeId) ? slot.title : '';
+        const on = assignDays.has(d);
+        return `<button type="button" class="day-chip" aria-pressed="${on}" onclick="toggleAssignDay(${i})">${escapeHtml(d)}${taken ? `<small>${escapeHtml(taken)}</small>` : ''}</button>`;
+      }).join('');
+      const replacing = DAYS.filter(d => assignDays.has(d)).filter(d => {
+        const slot = weeklyPlan[`${d}_${meal}`];
+        return slot && slot.title && String(slot.recipeId ?? slot.id) !== String(pendingAssignRecipeId);
+      });
+      document.getElementById('assignReplaceNote').textContent = replacing.length
+        ? `ב${joinHebrewList(replacing.map(d => `יום ${d}`))} כבר יש ${meal}. השיבוץ יחליף אותו.`
+        : '';
+      document.getElementById('assignAllDays').textContent = assignDays.size === DAYS.length ? 'ניקוי' : 'כל השבוע';
+      const btn = document.getElementById('quickAssignConfirm');
+      btn.disabled = assignDays.size === 0;
+      btn.textContent = assignDays.size === 0 ? 'בחרי יום' : assignDays.size === 1 ? 'שיבוץ' : `שיבוץ ל-${assignDays.size} ימים`;
+    }
+
+    function toggleAssignDay(i) {
+      const d = DAYS[i];
+      if (assignDays.has(d)) assignDays.delete(d); else assignDays.add(d);
+      renderAssignDays();
+    }
+
+    function toggleAllAssignDays() {
+      assignDays = assignDays.size === DAYS.length ? new Set() : new Set(DAYS);
+      renderAssignDays();
+    }
+
+    async function confirmQuickAssign() {
+      if (!pendingAssignRecipeId || assignDays.size === 0) return;
+      const meal = document.getElementById('quickAssignMeal').value;
       const targetRecipe = allRecipes.find(r => String(r.id) === String(pendingAssignRecipeId));
       if (!targetRecipe) return;
+      const days = DAYS.filter(d => assignDays.has(d));
 
-      weeklyPlan[key] = {
-        ...targetRecipe,
-        recipeId: targetRecipe.id
-      };
+      days.forEach(day => {
+        weeklyPlan[`${day}_${meal}`] = { ...targetRecipe, recipeId: targetRecipe.id };
+      });
       saveStoredPlan(weeklyPlan);
-      await persistSlotToBackend(day, meal, targetRecipe.id);
+      await Promise.all(days.map(day => persistSlotToBackend(day, meal, targetRecipe.id)));
       renderWeeklyPlanner();
       document.getElementById('quickAssignSlotModal').classList.remove('open');
       showTab('planner');
-      showToast(`המתכון שובץ ליום ${day} (${meal})`);
+      showToast(days.length === 1
+        ? `המתכון שובץ ליום ${days[0]} (${meal})`
+        : `המתכון שובץ ל${meal} ב-${days.length} ימים`);
+    }
+
+    /** "איפוס השבוע": first tap asks on the button itself, second tap clears; the toast can undo. */
+    async function resetWeekPlan(btn) {
+      const filled = Object.keys(weeklyPlan).filter(k => weeklyPlan[k]);
+      if (filled.length === 0) { showToast('התפריט של השבוע כבר ריק', { duration: 2500 }); return; }
+      if (btn && !btn.dataset.armed) {
+        btn.dataset.armed = '1';
+        btn.textContent = `ללחוץ שוב לניקוי ${filled.length} ארוחות`;
+        setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = 'איפוס השבוע'; } }, 4000);
+        return;
+      }
+      if (btn) { delete btn.dataset.armed; btn.textContent = 'איפוס השבוע'; }
+      const snapshot = JSON.parse(JSON.stringify(weeklyPlan));
+      weeklyPlan = {};
+      saveStoredPlan(weeklyPlan);
+      if (backendAvailable) {
+        try {
+          await fetch('/api/weekly-plan', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) });
+        } catch {}
+      }
+      renderWeeklyPlanner();
+      showToast(`התפריט של השבוע נוקה (${filled.length} ארוחות)`, {
+        duration: 8000,
+        action: {
+          label: 'ביטול',
+          onClick: async () => {
+            weeklyPlan = snapshot;
+            saveStoredPlan(weeklyPlan);
+            await Promise.all(Object.keys(snapshot).map(k => {
+              const slot = snapshot[k];
+              if (!slot || isFreeformSlot(slot)) return null;
+              const [day, ...rest] = k.split('_');
+              return persistSlotToBackend(day, rest.join('_'), slot.recipeId ?? slot.id);
+            }));
+            renderWeeklyPlanner();
+          }
+        }
+      });
     }
 
     async function quickAddCurrentRecipeToListi() {
@@ -6097,7 +7504,7 @@ ${FREEFORM_RULES}
       selectedFormCategories.clear();
       preservedFormTags = [];
       // Opened while a category is selected in the library: start the new recipe in it.
-      if (!recipeToEdit && selectedGalleryCategory) selectedFormCategories.add(selectedGalleryCategory);
+      if (!recipeToEdit && finder.category && finder.category !== UNCATEGORIZED) selectedFormCategories.add(finder.category);
       renderFormCategories();
 
       if (recipeToEdit) {
@@ -6228,13 +7635,8 @@ ${FREEFORM_RULES}
       document.getElementById('formPrepTime').value = data.prep_time_minutes ?? '';
       document.getElementById('formCalories').value = data.calories ?? '';
       document.getElementById('formProtein').value = data.protein_grams ?? '';
-      const diffSelect = document.getElementById('formDifficulty');
-      const diffVal = data.difficulty || 'בינוני';
-      if ([...diffSelect.options].some(o => o.value === diffVal)) {
-        diffSelect.value = diffVal;
-      } else {
-        diffSelect.value = 'בינוני';
-      }
+      document.getElementById('formDifficulty').value = RF.normalizeDifficulty(data.difficulty);
+      document.getElementById('formServings').value = Number(data.servings) > 0 ? Number(data.servings) : '';
       document.getElementById('formImageUrl').value = data.image_url || '';
       document.getElementById('formSourceUrl').value = data.source_url || sourceUrl || '';
       if (document.getElementById('formIsBasePrep')) {
@@ -6588,6 +7990,8 @@ ${FREEFORM_RULES}
       const calories = parseInt(document.getElementById('formCalories').value, 10) || 0;
       const protein_grams = parseFloat(document.getElementById('formProtein').value) || 0;
       const difficulty = document.getElementById('formDifficulty').value;
+      const servingsRaw = parseInt(document.getElementById('formServings').value, 10);
+      const servings = servingsRaw > 0 ? servingsRaw : null;
       const image_url = document.getElementById('formImageUrl').value.trim();
       const source_url = document.getElementById('formSourceUrl').value.trim();
       const is_base_prep = document.getElementById('formIsBasePrep') ? document.getElementById('formIsBasePrep').checked : false;
@@ -6607,7 +8011,7 @@ ${FREEFORM_RULES}
       const payload = {
         title, description, instructions, source_url,
         image_url: finalImageUrl,
-        prep_time_minutes, calories, protein_grams, difficulty,
+        prep_time_minutes, calories, protein_grams, difficulty, servings,
         ingredients, tags, is_base_prep
       };
 
@@ -6699,36 +8103,6 @@ ${FREEFORM_RULES}
     // =========================================================
     // 4. WHAT TO COOK MATCHING & PANTRY
     // =========================================================
-    function renderWhatToCookTags() {
-      const cloud = document.getElementById('whatToCookTagCloud');
-      cloud.innerHTML = PREDEFINED_TAGS.map((t, i) => {
-        const isSelected = selectedWhatToCookTags.has(t);
-        return `<span class="tag-chip ${isSelected ? 'active' : ''}" onclick="toggleWhatToCookTag(PREDEFINED_TAGS[${i}])">${escapeHtml(t)}</span>`;
-      }).join('') + '<span class="tag-chip add-chip" onclick="openTagModal()">+ חדשה / מחיקה</span>';
-    }
-
-    function toggleWhatToCookTag(tag) {
-      if (selectedWhatToCookTags.has(tag)) selectedWhatToCookTags.delete(tag);
-      else selectedWhatToCookTags.add(tag);
-      renderWhatToCookTags();
-      applyWhatToCookFilters();
-    }
-
-    function clearWhatToCookTags() {
-      selectedWhatToCookTags.clear();
-      renderWhatToCookTags();
-      applyWhatToCookFilters();
-    }
-
-    function setMatchTier(tier) {
-      whatToCookTier = tier;
-      document.querySelectorAll('.tier-btn').forEach(btn => btn.classList.remove('active'));
-      const activeId = tier === 'all' ? 'tierAll' : (tier === '100' ? 'tier100' : 'tierMissing');
-      const activeBtn = document.getElementById(activeId);
-      if (activeBtn) activeBtn.classList.add('active');
-      applyWhatToCookFilters();
-    }
-
     function updateAiPantryBadge() {
       const badge = document.getElementById('aiPantryStatusBadge');
       if (!badge) return;
@@ -6907,63 +8281,7 @@ ${FREEFORM_RULES}
     });
     setInterval(autoSyncPantryIfDue, 10 * 60 * 1000);
 
-    // ---------- Search by ingredients ----------
-    let chosenIngredients = [];
-
-    function normalizeIngredientText(s) {
-      return String(s || '').toLowerCase().replace(/["'״׳.,;:()\-–/]/g, ' ').replace(/\s+/g, ' ').trim();
-    }
-
-    // Hebrew singular/plural differ at the end ("עגבניה" / "עגבניות"), so compare word stems.
-    function ingredientStem(word) {
-      return word.length > 3 ? word.replace(/(יות|ות|ים|ית|ה)$/, '') : word;
-    }
-
-    /** True when every word of `wanted` appears in one of the recipe's ingredients (or its title). */
-    function recipeHasIngredient(r, wanted) {
-      const stems = normalizeIngredientText(wanted).split(' ').filter(Boolean).map(ingredientStem);
-      if (stems.length === 0) return false;
-      const haystacks = getRecipeIngredients(r)
-        .map(i => normalizeIngredientText(typeof i === 'string' ? i : i && i.name))
-        .filter(Boolean);
-      haystacks.push(normalizeIngredientText(r.title));
-      return haystacks.some(h => stems.every(s => h.includes(s)));
-    }
-
-    function addChosenIngredientsFromInput() {
-      const input = document.getElementById('ingSearchInput');
-      const parts = String(input.value || '').split(/[,،\n]+/).map(s => s.trim()).filter(s => s.length >= 2);
-      for (const p of parts) {
-        if (!chosenIngredients.some(c => normalizeIngredientText(c) === normalizeIngredientText(p))) chosenIngredients.push(p);
-      }
-      input.value = '';
-      renderChosenIngredients();
-      applyWhatToCookFilters();
-    }
-
-    function removeChosenIngredient(index) {
-      chosenIngredients.splice(index, 1);
-      renderChosenIngredients();
-      applyWhatToCookFilters();
-    }
-
-    function clearChosenIngredients() {
-      chosenIngredients = [];
-      renderChosenIngredients();
-      applyWhatToCookFilters();
-    }
-
-    function renderChosenIngredients() {
-      const cloud = document.getElementById('chosenIngredientsCloud');
-      if (!cloud) return;
-      if (chosenIngredients.length === 0) { cloud.innerHTML = ''; return; }
-      cloud.innerHTML = chosenIngredients.map((c, i) =>
-        `<span class="tag-chip active" role="button" tabindex="0" aria-label="הסרת ${escapeHtml(c)}" onclick="removeChosenIngredient(${i})" onkeydown="if (event.key === 'Enter') removeChosenIngredient(${i})">${escapeHtml(c)} ${icon('x')}</span>`
-      ).join('') + (chosenIngredients.length > 1
-        ? `<span class="tag-chip add-chip" role="button" tabindex="0" onclick="clearChosenIngredients()" onkeydown="if (event.key === 'Enter') clearChosenIngredients()">ניקוי הכל</span>`
-        : '');
-    }
-
+    // ---------- Ingredient suggestions (filter sheet + chef builder) ----------
     /** Suggestions: what's in the pantry first, then ingredient names from saved recipes. */
     function fillIngredientSuggestions() {
       const list = document.getElementById('ingSuggestions');
@@ -6972,7 +8290,7 @@ ${FREEFORM_RULES}
       const names = [];
       const add = n => {
         const name = String(n || '').trim();
-        const key = normalizeIngredientText(name);
+        const key = RF.normalizeIngredientText(name);
         if (name.length < 2 || name.length > 30 || /\d/.test(name) || seen.has(key)) return;
         seen.add(key);
         names.push(name);
@@ -6985,254 +8303,6 @@ ${FREEFORM_RULES}
     function joinHebrewList(items) {
       if (items.length <= 1) return items.join('');
       return `${items.slice(0, -1).join(', ')} ו${items[items.length - 1]}`;
-    }
-
-    function askChefWithIngredients() {
-      if (chosenIngredients.length === 0) return;
-      const list = joinHebrewList(chosenIngredients);
-      showTab('aiChef');
-      quickSendAiPrompt(`אני רוצה להכין משהו עם ${list}. אילו מתכונים משלבים את כולם? תציע גם מתכונים חדשים.`);
-    }
-
-    function renderIngredientMatches(recipes) {
-      const grid = document.getElementById('whatToCookGrid');
-      const noMsg = document.getElementById('noMatchMsg');
-      const summary = document.getElementById('ingSearchSummary');
-      doneLoading(grid);
-      const wanted = chosenIngredients;
-      const scored = recipes.map(r => {
-        const has = wanted.filter(w => recipeHasIngredient(r, w));
-        return { r, has, lacks: wanted.filter(w => !has.includes(w)) };
-      }).filter(x => x.has.length > 0);
-      const full = scored.filter(x => x.lacks.length === 0);
-      const partial = wanted.length > 1
-        ? scored.filter(x => x.lacks.length > 0).sort((a, b) => b.has.length - a.has.length).slice(0, 12)
-        : [];
-
-      const list = joinHebrewList(wanted);
-      const chefBtn = `<button type="button" class="btn btn-primary btn-sm" onclick="askChefWithIngredients()">${icon('sparkles')} השף ימציא מתכון עם ${escapeHtml(list)}</button>`;
-
-      if (full.length === 0 && partial.length === 0) {
-        summary.style.display = 'none';
-        grid.innerHTML = '';
-        noMsg.style.display = 'block';
-        noMsg.innerHTML = emptyStateHtml({
-          iconName: 'search',
-          title: `אין מתכון שמור עם ${list}`,
-          text: 'השף יכול להמציא מתכון חדש שמשלב את כל מה שבחרת.',
-          actions: [
-            { label: 'השף ימציא מתכון', icon: 'sparkles', onclick: 'askChefWithIngredients()', primary: true },
-            { label: 'ניקוי המצרכים', icon: 'x', onclick: 'clearChosenIngredients()' }
-          ]
-        });
-        return;
-      }
-
-      noMsg.style.display = 'none';
-      summary.style.display = 'block';
-      const countText = full.length === 0
-        ? 'אין מתכון שמור עם כל המצרכים. הנה הכי קרובים:'
-        : full.length === 1 ? `מתכון אחד עם ${list}` : `${full.length} מתכונים עם ${list}`;
-      summary.innerHTML = `<div class="ing-search-summary"><span>${escapeHtml(countText)}</span>${chefBtn}</div>`;
-
-      const card = ({ r, has, lacks }) => {
-        const badge = lacks.length === 0
-          ? `<div class="match-badge match-badge-100">${icon('check')} יש בו את כל מה שבחרת</div>`
-          : `<div class="match-badge match-badge-missing">${has.length} מתוך ${wanted.length} מצרכים</div>`;
-        const chips = has.map(h => `<span class="matched-item-chip">${icon('check')} ${escapeHtml(h)}</span>`).join('')
-          + lacks.map(m => `<span class="missing-item-chip">${icon('x')} אין בו ${escapeHtml(m)}</span>`).join('');
-        return `
-          <div class="recipe-card ${lacks.length === 0 ? 'card-match-100' : 'card-match-missing'}" style="cursor: pointer;" onclick="openRecipeDetails('${escapeHtml(r.id)}')">
-            <img class="recipe-img" src="${escapeHtml(getSmartRecipeImage(r))}" alt="${escapeHtml(r.title)}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
-            <div class="recipe-body">
-              <div class="recipe-title">${escapeHtml(r.title)}</div>
-              <div class="recipe-desc">${escapeHtml(r.description || '')}</div>
-              ${badge}
-              <div style="margin-bottom: var(--space-sm);">${chips}</div>
-              <div class="recipe-meta" style="margin-top: auto;">
-                <span>${icon('timer')} ${r.prep_time_minutes || 0} דק'</span>
-                <span>${icon('flame')} ${r.calories || 0} קל'</span>
-                <span>${icon('dumbbell')} ${r.protein_grams || 0}g חלבון</span>
-              </div>
-            </div>
-          </div>`;
-      };
-
-      grid.innerHTML = full.map(card).join('')
-        + (full.length > 0 && partial.length > 0 ? '<div class="grid-section-title">עם חלק מהמצרכים</div>' : '')
-        + partial.map(card).join('');
-    }
-
-    function applyWhatToCookFilters() {
-      let recipes = allRecipes.filter(r => {
-        const tags = getRecipeTags(r);
-        for (const reqTag of selectedWhatToCookTags) {
-          if (!recipeMatchesTag(tags, reqTag)) return false;
-        }
-        return true;
-      });
-
-      // Searching by chosen ingredients replaces the pantry view (the pantry tiers don't apply to it).
-      const tierRow = document.getElementById('whatToCookTierRow');
-      const summary = document.getElementById('ingSearchSummary');
-      if (tierRow) tierRow.style.display = chosenIngredients.length > 0 ? 'none' : '';
-      if (chosenIngredients.length > 0) {
-        renderIngredientMatches(recipes);
-        return;
-      }
-      if (summary) summary.style.display = 'none';
-
-      const matchedList = recipes.map(r => {
-        const ings = getRecipeIngredients(r);
-        const ingNames = ings.map(i => typeof i === 'string' ? i : (i.name || '')).filter(Boolean);
-
-        if (ingNames.length === 0) {
-          return {
-            ...r,
-            match_percentage: 100,
-            missing_count: 0,
-            matched_ingredients: [],
-            missing_ingredients: []
-          };
-        }
-
-        const matched = [];
-        const missing = [];
-
-        ingNames.forEach(ing => {
-          const ingLower = String(ing || '').trim().toLowerCase();
-          if (!ingLower) return;
-          const inPantry = currentPantryStock.some(stockItem => {
-            const stockLower = String(stockItem || '').trim().toLowerCase();
-            if (stockLower.length < 2) return false;
-            return ingLower.includes(stockLower) || stockLower.includes(ingLower);
-          });
-          if (inPantry) matched.push({ name: ing });
-          else missing.push(ing);
-        });
-
-        const pct = Math.round((matched.length / ingNames.length) * 100);
-        return {
-          ...r,
-          match_percentage: pct,
-          missing_count: missing.length,
-          matched_ingredients: matched,
-          missing_ingredients: missing
-        };
-      });
-
-      let filtered = matchedList;
-      if (whatToCookTier === '100') {
-        filtered = matchedList.filter(r => r.match_percentage === 100 || r.missing_count === 0);
-      } else if (whatToCookTier === 'missing_1_2') {
-        filtered = matchedList.filter(r => r.missing_count >= 1 && r.missing_count <= 2);
-      }
-
-      filtered.sort((a, b) => b.match_percentage - a.match_percentage || a.missing_count - b.missing_count);
-      renderWhatToCookCards(filtered);
-    }
-
-    function renderWhatToCookCards(recipes) {
-      const grid = document.getElementById('whatToCookGrid');
-      const noMsg = document.getElementById('noMatchMsg');
-      doneLoading(grid);
-
-      // Nothing to match against yet: say why, instead of showing every recipe as "missing everything"
-      let empty = null;
-      if (allRecipes.length === 0) {
-        empty = {
-          iconName: 'book-open',
-          title: 'עוד אין מתכונים לבדוק',
-          text: 'אחרי שתוסיפי מתכונים, כאן יופיע מה אפשר להכין ממה שיש בבית.',
-          actions: [{ label: 'הוספת מתכון', icon: 'plus', onclick: 'openAddRecipeModal()', primary: true }]
-        };
-      } else if (currentPantryStock.length === 0) {
-        empty = {
-          iconName: 'package-open',
-          title: 'המזווה עוד ריק',
-          text: 'כדי לדעת מה אפשר להכין, צריך לדעת מה יש בבית. עדכני את המזווה מ-Listi ואבדוק שוב.',
-          actions: [{ label: 'עדכון מ-Listi', icon: 'refresh-cw', onclick: 'syncFromListiCloud(this)', primary: true }]
-        };
-      } else if (recipes.length === 0) {
-        const hasTags = selectedWhatToCookTags.size > 0;
-        const actions = [];
-        if (whatToCookTier === '100') actions.push({ label: 'מתכונים שחסרים בהם 1–2 מצרכים', onclick: "setMatchTier('missing_1_2')", primary: true });
-        else if (whatToCookTier === 'missing_1_2') actions.push({ label: 'הצגת כל המתכונים', onclick: "setMatchTier('all')", primary: true });
-        if (hasTags) actions.push({ label: 'הסרת התגיות', icon: 'x', onclick: 'clearWhatToCookTags()' });
-        empty = {
-          iconName: 'search',
-          title: whatToCookTier === '100' ? 'אין מתכון שכל המצרכים שלו בבית'
-            : whatToCookTier === 'missing_1_2' ? 'אין מתכון שחסרים בו רק 1–2 מצרכים'
-            : 'אין מתכון שמתאים לתגיות שבחרת',
-          text: hasTags ? 'אפשר להוריד תגית כדי לראות יותר מתכונים.' : '',
-          actions
-        };
-      }
-      if (empty) {
-        grid.innerHTML = '';
-        noMsg.style.display = 'block';
-        noMsg.innerHTML = emptyStateHtml(empty);
-        return;
-      }
-      noMsg.style.display = 'none';
-
-      grid.innerHTML = recipes.map(r => {
-        const isFullMatch = r.match_percentage === 100;
-        const cardClass = isFullMatch ? 'card-match-100' : 'card-match-missing';
-        const image = escapeHtml(getSmartRecipeImage(r));
-        const tags = getRecipeTags(r);
-
-        let missingHtml = '';
-        let actionBtnHtml = '';
-
-        if (isFullMatch) {
-          missingHtml = `
-            <div class="match-badge match-badge-100"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> יש את כל המצרכים בבית</div>
-            <div style="font-size: var(--text-sm); color: var(--olive-text); margin-bottom: var(--space-sm);">
-              ${(r.matched_ingredients || []).map(m => `<span class="matched-item-chip"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> ${escapeHtml(m.name || m)}</span>`).join('')}
-            </div>
-          `;
-        } else {
-          const missingCountLabel = r.missing_count === 1 ? 'חסר מצרך 1 בלבד' : `חסרים ${r.missing_count} מצרכים`;
-          missingHtml = `
-            <div class="match-badge match-badge-missing">${r.match_percentage}% התאמה — ${missingCountLabel}</div>
-            <div class="missing-items-box">
-              <div style="font-weight: 700; margin-bottom: var(--space-xs); color: var(--text);">מצרכים חסרים להכנה:</div>
-              <div>
-                ${(r.missing_ingredients || []).map(m => `<span class="missing-item-chip"><svg class=icon aria-hidden=true><use href=#i-x></use></svg> ${escapeHtml(m.name || m)}</span>`).join('')}
-              </div>
-            </div>
-          `;
-
-          const missingEncoded = encodeURIComponent(JSON.stringify(r.missing_ingredients || []));
-          actionBtnHtml = `
-            <button class="btn btn-primary btn-sm" style="margin-top: var(--space-md); width: 100%; justify-content: center;" onclick="event.stopPropagation(); quickAddToListi('${escapeHtml(r.id)}', '${missingEncoded}', this)">
-              <svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוספת החסרים לרשימת הקניות
-            </button>
-          `;
-        }
-
-        return `
-          <div class="recipe-card ${cardClass}" style="cursor: pointer;" onclick="openRecipeDetails('${escapeHtml(r.id)}')">
-            <img class="recipe-img" src="${image}" alt="${escapeHtml(r.title)}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
-            <div class="recipe-body">
-              <div class="recipe-title">${escapeHtml(r.title)}</div>
-              <div class="recipe-desc">${escapeHtml(r.description || '')}</div>
-              ${missingHtml}
-              <div class="recipe-meta" style="margin-top: auto;">
-                <span><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes || 0} דק'</span>
-                <span><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> ${r.calories || 0} קל'</span>
-                <span><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams || 0}g חלבון</span>
-                <span><svg class=icon aria-hidden=true><use href=#i-gauge></use></svg> ${escapeHtml(r.difficulty || 'בינוני')}</span>
-              </div>
-              <div class="tag-cloud recipe-tags" style="margin-top: var(--space-sm); padding-bottom: var(--space-2xs);">
-                ${tags.map(t => `<span class="tag-chip tag-static" style="font-size: var(--text-sm); padding: var(--space-2xs) var(--space-sm);">${escapeHtml(t)}</span>`).join('')}
-              </div>
-              ${actionBtnHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     async function pushMissingItemsToListiBackendOrCloud(itemNames) {
@@ -7359,10 +8429,73 @@ ${FREEFORM_RULES}
       if (!modal.classList.contains('open')) {
         input.value = getChefApiKey();
         document.getElementById('apiKeyStatus').textContent = '';
+        fillClaudeSettings();
         modal.classList.add('open');
       } else {
         modal.classList.remove('open');
       }
+    }
+
+    function renderClaudeUsage() {
+      const el = document.getElementById('claudeUsage');
+      const C = window.ClaudeClient;
+      if (!el || !C) return;
+      const s = C.getMonthSpend();
+      const limit = C.getMonthlyLimit();
+      el.textContent = `החודש במכשיר הזה: $${s.usd.toFixed(3)} מתוך $${limit} · ${s.calls} בקשות`;
+    }
+
+    function fillClaudeSettings() {
+      const C = window.ClaudeClient;
+      if (!C) return;
+      document.getElementById('claudeApiKeyInput').value = C.getKey();
+      const select = document.getElementById('claudeSmartModel');
+      select.innerHTML = Object.entries(C.SMART_MODELS)
+        .map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join('');
+      select.value = C.getSmartModel();
+      document.getElementById('claudeMonthlyLimit').value = C.getMonthlyLimit();
+      document.getElementById('claudeKeyStatus').textContent = '';
+      renderClaudeUsage();
+    }
+
+    async function saveClaudeSettings() {
+      const C = window.ClaudeClient;
+      const status = document.getElementById('claudeKeyStatus');
+      const btn = document.getElementById('btnSaveClaude');
+      if (!C) return;
+      C.setSmartModel(document.getElementById('claudeSmartModel').value);
+      C.setMonthlyLimit(document.getElementById('claudeMonthlyLimit').value);
+      renderClaudeUsage();
+
+      const key = document.getElementById('claudeApiKeyInput').value.trim();
+      if (!key) {
+        C.setKey('');
+        status.style.color = 'var(--text-muted)';
+        status.textContent = 'מפתח Claude הוסר. השף יעבוד עם Gemini (אם יש מפתח).';
+        return;
+      }
+      if (key === C.getKey()) {
+        status.style.color = 'var(--primary)';
+        status.textContent = 'ההגדרות נשמרו.';
+        return;
+      }
+
+      btn.disabled = true;
+      status.style.color = 'var(--text-muted)';
+      status.textContent = 'בודקת את המפתח מול Claude...';
+      const check = await C.validateKey(key);
+      btn.disabled = false;
+      renderClaudeUsage();
+      if (!check.ok && ['AUTH', 'PERMISSION', 'NO_CREDIT'].includes(check.reason)) {
+        status.style.color = 'var(--danger, #e57373)';
+        status.textContent = check.error;
+        return; // don't keep a key that Claude rejected
+      }
+      C.setKey(key);
+      status.style.color = 'var(--primary)';
+      status.textContent = check.ok
+        ? 'המפתח עובד! מעכשיו השף עובד עם Claude.'
+        : `המפתח נשמר, אבל הבדיקה לא הצליחה כרגע: ${check.error}`;
     }
 
     async function saveGeminiApiKey() {
@@ -7444,11 +8577,13 @@ ${FREEFORM_RULES}
             properties: {
               title: { type: 'STRING' },
               category: { type: 'STRING' },
+              categories: { type: 'ARRAY', items: { type: 'STRING', enum: window.RecipeFinder.CATEGORIES } },
               appliance: { type: 'STRING' },
               prep_time_minutes: { type: 'INTEGER' },
+              servings: { type: 'INTEGER' },
               calories: { type: 'INTEGER' },
               protein_grams: { type: 'NUMBER' },
-              difficulty: { type: 'STRING' },
+              difficulty: { type: 'STRING', enum: ['קל', 'בינוני', 'מאתגר'] },
               ingredients: {
                 type: 'ARRAY',
                 items: {
@@ -7503,7 +8638,7 @@ ${shopping}
 ${library}
 
 כללים:
-1. new_recipes: תמיד כתוב לפחות 2 מתכונים חדשים ומקוריים (עד 4) שאינם ברשימת המתכונים השמורים — אלא אם הבקשה אינה בקשת מתכון. לכל מתכון חדש: ingredients עם כמויות, instructions כשלבים ממוספרים מופרדים בשורה חדשה, prep_time_minutes, ו-calories ו-protein_grams כהערכה למנה אחת.
+1. new_recipes: תמיד כתוב לפחות 2 מתכונים חדשים ומקוריים (עד 4) שאינם ברשימת המתכונים השמורים — אלא אם הבקשה אינה בקשת מתכון. לכל מתכון חדש: ingredients עם כמויות, instructions כשלבים ממוספרים מופרדים בשורה חדשה ובכל שלב כותרת קצרה ונקודתיים ("1. מערבבים יבשים: ..."), זמנים במספרים ("10 דקות"), prep_time_minutes, servings (לכמה מנות הכמויות), categories (1–2 מתוך הרשימה), difficulty ("קל", "בינוני" או "מאתגר"), ו-calories ו-protein_grams כהערכה למנה אחת.
 2. כברירת מחדל המתכונים החדשים מבוססים בעיקר על מה שיש במזווה. אם היא מבקשת רעיונות חדשים בלי מגבלה, או מתכונים עם דברים שאין לה — מותר ורצוי להשתמש במצרכים שצריך לקנות; פרט אותם ב-missing.
 3. saved_matches: רק כשהיא מבקשת המלצות לפי המזווה — עד 3 מתכונים מהרשימה השמורה שאפשר להכין עכשיו או שחסר להם מעט, עם saved_recipe_id המדויק מהסוגריים. אם היא ביקשה רק מתכונים חדשים — השאר ריק.
 4. uses_from_pantry: מצרכים מתוך רשימת המזווה שהמתכון משתמש בהם. missing: מה שצריך לקנות (בלי הבסיסיים). היה כן — אל תציג מצרך כזמין אם הוא לא ברשימה. מיין כך שמה שחסר לו הכי מעט יופיע ראשון.
@@ -7512,8 +8647,8 @@ ${library}
 7. אם היא מציינת מצרכים מסוימים שהיא רוצה להשתמש בהם — כל מתכון חדש חייב לשלב את כולם כמצרכים מרכזיים (גם אם אינם במזווה; אז הם ב-missing), ו-saved_matches הם רק מתכונים שמורים שיש בהם את המצרכים האלה.`;
     }
 
-    function buildChefHistory() {
-      const turns = aiChatMessages
+    function buildChefHistory(messages = aiChatMessages) {
+      const turns = messages
         .filter(m => m && !m.pending && !m.isError && !m.isGreeting && m.text !== undefined)
         .slice(-8)
         .map(m => {
@@ -7559,15 +8694,20 @@ ${library}
         prep_time_minutes: Number(raw.prep_time_minutes) || null,
         calories: Number(raw.calories) || null,
         protein_grams: Number(raw.protein_grams) || null,
-        difficulty: ['קל', 'בינוני', 'קשה'].includes(raw.difficulty) ? raw.difficulty : 'קל',
+        difficulty: window.RecipeFinder.normalizeDifficulty(raw.difficulty || 'קל'),
+        servings: Number(raw.servings) > 0 ? Math.round(Number(raw.servings)) : null,
         ingredients,
         instructions: String(raw.instructions || '').trim(),
         uses,
         missing
       };
-      recipe.tags = window.RecipeTags.inferTags(recipe, stringList(raw.tags))
-        .map(normalizeTagName)
-        .filter(t => PREDEFINED_TAGS.includes(t));
+      const knownCategories = getCategories();
+      let categories = stringList(raw.categories).filter(c => knownCategories.includes(c));
+      if (!categories.length) categories = window.RecipeFinder.inferCategories(recipe).filter(c => knownCategories.includes(c));
+      recipe.tags = [...new Set([
+        ...window.RecipeTags.inferTags(recipe, stringList(raw.tags)).map(normalizeTagName).filter(t => PREDEFINED_TAGS.includes(t)),
+        ...categories
+      ])];
       recipe.image_url = getSmartRecipeImage(recipe);
       return recipe;
     }
@@ -7652,7 +8792,7 @@ ${library}
       const box = document.getElementById('aiChatBox');
       if (!box) return;
       if (aiChatMessages.length === 0) {
-        aiChatMessages.push({ role: 'model', text: CHEF_GREETING, isGreeting: true, needsKey: !getChefApiKey() });
+        aiChatMessages.push({ role: 'model', text: CHEF_GREETING, isGreeting: true, needsKey: !hasAiKey() });
       }
 
       box.innerHTML = aiChatMessages.map((msg, idx) => {
@@ -7661,7 +8801,10 @@ ${library}
         const border = msg.isError ? 'var(--danger, #c0392b)' : (isUser ? 'var(--card-border)' : 'var(--border)');
         const cards = (msg.recipes || []).map((r, j) => renderChefRecipeCard(r, `ai_rec_${idx}_${j}`)).join('');
         const keyButton = msg.needsKey
-          ? '<div style="margin-top: var(--space-md);"><button type="button" class="btn btn-primary btn-sm" onclick="toggleApiKeyModal()"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> חיבור מפתח Gemini</button></div>'
+          ? '<div style="margin-top: var(--space-md);"><button type="button" class="btn btn-primary btn-sm" onclick="toggleApiKeyModal()"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> הגדרות AI</button></div>'
+          : '';
+        const smartButton = msg.canUpgrade && hasClaudeKey()
+          ? `<div style="margin-top: var(--space-md);"><button type="button" class="btn btn-outline btn-sm" onclick="upgradeChefReply(${idx})"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> תשובה ממודל חכם יותר</button></div>`
           : '';
 
         return `
@@ -7674,6 +8817,7 @@ ${library}
               <div style="font-size: var(--text-base); line-height: 1.6; white-space: pre-line; color: var(--text);">${escapeHtml(msg.text)}</div>
               ${keyButton}
               ${cards}
+              ${smartButton}
             </div>
           </div>
         `;
@@ -7690,11 +8834,10 @@ ${library}
       input.value = '';
       aiChatMessages.push({ role: 'user', text: userText });
 
-      const apiKey = getChefApiKey();
-      if (!apiKey) {
+      if (!hasAiKey()) {
         aiChatMessages.push({
           role: 'model',
-          text: 'כדי שאוכל לקרוא את המזווה ולהמליץ על מתכונים, צריך לחבר מפתח Gemini (חינמי, לוקח דקה).',
+          text: 'כדי שאוכל לקרוא את המזווה ולהמליץ על מתכונים, צריך לחבר מפתח AI (Claude או Gemini).',
           needsKey: true,
           isError: true
         });
@@ -7702,11 +8845,18 @@ ${library}
         return;
       }
 
-      const btn = document.getElementById('btnSendAi');
-      btn.disabled = true;
-      btn.innerHTML = '<span>חושב...</span>';
       const pending = { role: 'model', text: 'בודקת מה יש במזווה ומחפשת מתכונים...', pending: true };
       aiChatMessages.push(pending);
+      await runChefTurn(pending, 'fast');
+    }
+
+    /** Asks the chef (history up to `pending`) and puts the answer in pending's place. */
+    async function runChefTurn(pending, tier) {
+      const btn = document.getElementById('btnSendAi');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>חושב...</span>';
+      }
       renderAiChat();
 
       let reply;
@@ -7715,36 +8865,57 @@ ${library}
           await loadWhatToCook();
           chefPantryLoaded = true;
         }
-        const text = await window.GeminiClient.generate(apiKey, {
-          systemInstruction: buildChefSystemInstruction(),
-          contents: buildChefHistory(),
-          responseSchema: CHEF_RESPONSE_SCHEMA,
-          temperature: 0.6,
-          // Overloads (503) and per-minute limits (429) usually pass within seconds: go round again
-          // instead of failing, but never leave her waiting more than a minute and a half.
-          rounds: 2,
-          timeoutMs: 50000,
-          deadlineMs: 90000,
-          onRetry: () => { pending.text = 'Gemini עמוס כרגע, מנסה שוב...'; renderAiChat(); }
+        const { data, provider } = await aiJson({
+          tier,
+          system: buildChefSystemInstruction(),
+          contents: buildChefHistory(aiChatMessages.slice(0, aiChatMessages.indexOf(pending))),
+          schema: CHEF_RESPONSE_SCHEMA,
+          maxTokens: tier === 'smart' ? 16000 : 12000,
+          cache: true, // the pantry + saved recipes prefix repeats on every turn of a conversation
+          gemini: {
+            temperature: 0.6,
+            // Overloads (503) and per-minute limits (429) usually pass within seconds: go round again
+            // instead of failing, but never leave her waiting more than a minute and a half.
+            rounds: 2,
+            timeoutMs: 50000,
+            deadlineMs: 90000,
+            onRetry: () => { pending.text = 'Gemini עמוס כרגע, מנסה שוב...'; renderAiChat(); }
+          }
         });
-        const data = window.GeminiClient.parseJson(text);
         const list = v => (Array.isArray(v) ? v : []);
         const recipes = [
           ...list(data.saved_matches).map(normalizeSavedMatch),
           ...list(data.new_recipes).map(normalizeChefRecipe),
           ...list(data.recipes).map(r => (r && r.saved_recipe_id ? normalizeSavedMatch(r) : normalizeChefRecipe(r))) // schema-less fallback
         ].filter(Boolean);
-        reply = { role: 'model', text: String(data.reply || '').trim() || 'הנה מה שמצאתי:', recipes };
+        reply = {
+          role: 'model',
+          text: String(data.reply || '').trim() || 'הנה מה שמצאתי:',
+          recipes,
+          canUpgrade: provider === 'claude' && tier === 'fast'
+        };
       } catch (err) {
-        const keyProblem = err.status === 400 || err.status === 403;
-        reply = { role: 'model', text: (err.message || 'השף לא ענה. נסי שוב בעוד רגע.'), isError: true, needsKey: keyProblem };
+        reply = { role: 'model', text: (err.message || 'השף לא ענה. נסי שוב בעוד רגע.'), isError: true, needsKey: isAiKeyProblem(err) };
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>שליחה</span>';
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>שליחה</span>';
+        }
       }
 
-      aiChatMessages.splice(aiChatMessages.indexOf(pending), 1, reply);
+      const at = aiChatMessages.indexOf(pending);
+      if (at === -1) return; // the conversation was cleared meanwhile
+      aiChatMessages.splice(at, 1, reply);
       renderAiChat();
+    }
+
+    /** Re-asks the same question on the smart model and replaces that answer. */
+    function upgradeChefReply(index) {
+      const msg = aiChatMessages[index];
+      if (!msg || msg.role === 'user' || !msg.canUpgrade) return;
+      const pending = { role: 'model', text: 'שואלת את המודל החכם...', pending: true };
+      aiChatMessages.splice(index, 1, pending);
+      runChefTurn(pending, 'smart');
     }
 
     async function saveAiRecipe(rId, options = {}) {
@@ -7772,6 +8943,7 @@ ${library}
         calories: r.calories || 0,
         protein_grams: r.protein_grams || 0,
         difficulty: r.difficulty || 'קל',
+        servings: r.servings || null,
         appliance: r.appliance || '',
         ingredients: r.ingredients || [],
         tags: r.tags || []
@@ -8017,9 +9189,8 @@ ${library}
         });
       }
 
+      await migrateToBroadCategories(); // once: broad categories + three difficulty levels
       renderGalleryTags();
-      renderGalleryCategories();
-      renderWhatToCookTags();
       renderWeeklyPlanner();
       applyGalleryFilters();
       await loadWhatToCook();

@@ -65,9 +65,12 @@ export function getDatabase(dbPath = DB_PATH) {
     );
   `);
 
-  // Safe migration for is_base_prep column
+  // Safe migrations for columns added later (ALTER fails harmlessly when the column exists)
   try {
     db.prepare('ALTER TABLE recipes ADD COLUMN is_base_prep INTEGER DEFAULT 0').run();
+  } catch {}
+  try {
+    db.prepare('ALTER TABLE recipes ADD COLUMN servings INTEGER').run(); // how many the amounts make (cooking mode scales them)
   } catch {}
 
   // Seed default tags

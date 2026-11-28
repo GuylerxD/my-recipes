@@ -1,12 +1,16 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v20`; // v20: Gemini 3 tuning (default temperature, low thinking)
+const CACHE_NAME = `${CACHE_PREFIX}v21`; // v21: Claude as the main AI, recipe finder, cooking mode
 const CORE_ASSETS = [
   './',
   './index.html',
   './recipe-tags.js?v=8',
   './gemini-client.js?v=9',
+  './claude-client.js?v=1',
+  './ai-router.js?v=1',
+  './recipe-finder.js?v=1',
+  './cook-mode.js?v=1',
   './cooking-tips.js?v=2',
   './manifest.json',
   './add-recipe',
