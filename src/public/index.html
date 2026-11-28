@@ -701,6 +701,47 @@
       margin: var(--space-2xs);
       font-weight: 600;
     }
+    /* Search by ingredients (what-to-cook tab) */
+    .ing-search {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+    }
+    .ing-search-label {
+      font-weight: 700;
+      font-size: var(--text-base);
+      color: var(--text);
+    }
+    .ing-search-hint {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+    .ing-search .search-input {
+      background: var(--surface);
+    }
+    .ing-search-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .grid-section-title {
+      grid-column: 1 / -1;
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: var(--space-md);
+    }
     .matched-item-chip {
       display: inline-block;
       background: var(--olive-bg);
@@ -1940,8 +1981,22 @@
           <button class="btn btn-outline btn-sm" onclick="loadWhatToCook()"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> בדיקה מחדש מול המזווה</button>
         </div>
 
-        <div class="filter-bar">
+        <div class="ing-search">
+          <label class="ing-search-label" for="ingSearchInput">חיפוש לפי מצרכים</label>
+          <p class="ing-search-hint">בחרי מצרכים שאת רוצה להשתמש בהם, ואראה מתכונים שיש בהם את כולם</p>
           <div class="filter-row">
+            <input type="text" id="ingSearchInput" class="search-input" list="ingSuggestions" autocomplete="off" enterkeyhint="done"
+              placeholder="למשל: טופו, רסק עגבניות, אפונה"
+              onfocus="fillIngredientSuggestions()"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); addChosenIngredientsFromInput(); }">
+            <button type="button" class="btn btn-primary btn-sm" onclick="addChosenIngredientsFromInput()"><svg class=icon aria-hidden=true><use href=#i-plus></use></svg> הוספה</button>
+          </div>
+          <datalist id="ingSuggestions"></datalist>
+          <div id="chosenIngredientsCloud" class="tag-cloud" aria-live="polite"></div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-row" id="whatToCookTierRow">
             <span style="font-weight: 700; font-size: var(--text-sm);">מה להציג:</span>
             <button class="btn btn-sm btn-outline tier-btn active" id="tierAll" onclick="setMatchTier('all')">הכל</button>
             <button class="btn btn-sm btn-outline tier-btn" id="tier100" onclick="setMatchTier('100')"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> יש הכל בבית</button>
@@ -1960,6 +2015,7 @@
         </div>
       </div>
 
+      <div id="ingSearchSummary" style="display: none;"></div>
       <div id="whatToCookGrid" class="grid"></div>
       <div id="noMatchMsg" style="display: none;"></div>
     </section>
@@ -6694,6 +6750,162 @@ ${FREEFORM_RULES}
     });
     setInterval(autoSyncPantryIfDue, 10 * 60 * 1000);
 
+    // ---------- Search by ingredients ----------
+    let chosenIngredients = [];
+
+    function normalizeIngredientText(s) {
+      return String(s || '').toLowerCase().replace(/["'״׳.,;:()\-–/]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    // Hebrew singular/plural differ at the end ("עגבניה" / "עגבניות"), so compare word stems.
+    function ingredientStem(word) {
+      return word.length > 3 ? word.replace(/(יות|ות|ים|ית|ה)$/, '') : word;
+    }
+
+    /** True when every word of `wanted` appears in one of the recipe's ingredients (or its title). */
+    function recipeHasIngredient(r, wanted) {
+      const stems = normalizeIngredientText(wanted).split(' ').filter(Boolean).map(ingredientStem);
+      if (stems.length === 0) return false;
+      const haystacks = getRecipeIngredients(r)
+        .map(i => normalizeIngredientText(typeof i === 'string' ? i : i && i.name))
+        .filter(Boolean);
+      haystacks.push(normalizeIngredientText(r.title));
+      return haystacks.some(h => stems.every(s => h.includes(s)));
+    }
+
+    function addChosenIngredientsFromInput() {
+      const input = document.getElementById('ingSearchInput');
+      const parts = String(input.value || '').split(/[,،\n]+/).map(s => s.trim()).filter(s => s.length >= 2);
+      for (const p of parts) {
+        if (!chosenIngredients.some(c => normalizeIngredientText(c) === normalizeIngredientText(p))) chosenIngredients.push(p);
+      }
+      input.value = '';
+      renderChosenIngredients();
+      applyWhatToCookFilters();
+    }
+
+    function removeChosenIngredient(index) {
+      chosenIngredients.splice(index, 1);
+      renderChosenIngredients();
+      applyWhatToCookFilters();
+    }
+
+    function clearChosenIngredients() {
+      chosenIngredients = [];
+      renderChosenIngredients();
+      applyWhatToCookFilters();
+    }
+
+    function renderChosenIngredients() {
+      const cloud = document.getElementById('chosenIngredientsCloud');
+      if (!cloud) return;
+      if (chosenIngredients.length === 0) { cloud.innerHTML = ''; return; }
+      cloud.innerHTML = chosenIngredients.map((c, i) =>
+        `<span class="tag-chip active" role="button" tabindex="0" aria-label="הסרת ${escapeHtml(c)}" onclick="removeChosenIngredient(${i})" onkeydown="if (event.key === 'Enter') removeChosenIngredient(${i})">${escapeHtml(c)} ${icon('x')}</span>`
+      ).join('') + (chosenIngredients.length > 1
+        ? `<span class="tag-chip add-chip" role="button" tabindex="0" onclick="clearChosenIngredients()" onkeydown="if (event.key === 'Enter') clearChosenIngredients()">ניקוי הכל</span>`
+        : '');
+    }
+
+    /** Suggestions: what's in the pantry first, then ingredient names from saved recipes. */
+    function fillIngredientSuggestions() {
+      const list = document.getElementById('ingSuggestions');
+      if (!list) return;
+      const seen = new Set();
+      const names = [];
+      const add = n => {
+        const name = String(n || '').trim();
+        const key = normalizeIngredientText(name);
+        if (name.length < 2 || name.length > 30 || /\d/.test(name) || seen.has(key)) return;
+        seen.add(key);
+        names.push(name);
+      };
+      currentPantryStock.forEach(add);
+      allRecipes.forEach(r => getRecipeIngredients(r).forEach(i => add(typeof i === 'string' ? i : i && i.name)));
+      list.innerHTML = names.slice(0, 400).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+    }
+
+    function joinHebrewList(items) {
+      if (items.length <= 1) return items.join('');
+      return `${items.slice(0, -1).join(', ')} ו${items[items.length - 1]}`;
+    }
+
+    function askChefWithIngredients() {
+      if (chosenIngredients.length === 0) return;
+      const list = joinHebrewList(chosenIngredients);
+      showTab('aiChef');
+      quickSendAiPrompt(`אני רוצה להכין משהו עם ${list}. אילו מתכונים משלבים את כולם? תציע גם מתכונים חדשים.`);
+    }
+
+    function renderIngredientMatches(recipes) {
+      const grid = document.getElementById('whatToCookGrid');
+      const noMsg = document.getElementById('noMatchMsg');
+      const summary = document.getElementById('ingSearchSummary');
+      doneLoading(grid);
+      const wanted = chosenIngredients;
+      const scored = recipes.map(r => {
+        const has = wanted.filter(w => recipeHasIngredient(r, w));
+        return { r, has, lacks: wanted.filter(w => !has.includes(w)) };
+      }).filter(x => x.has.length > 0);
+      const full = scored.filter(x => x.lacks.length === 0);
+      const partial = wanted.length > 1
+        ? scored.filter(x => x.lacks.length > 0).sort((a, b) => b.has.length - a.has.length).slice(0, 12)
+        : [];
+
+      const list = joinHebrewList(wanted);
+      const chefBtn = `<button type="button" class="btn btn-primary btn-sm" onclick="askChefWithIngredients()">${icon('sparkles')} השף ימציא מתכון עם ${escapeHtml(list)}</button>`;
+
+      if (full.length === 0 && partial.length === 0) {
+        summary.style.display = 'none';
+        grid.innerHTML = '';
+        noMsg.style.display = 'block';
+        noMsg.innerHTML = emptyStateHtml({
+          iconName: 'search',
+          title: `אין מתכון שמור עם ${list}`,
+          text: 'השף יכול להמציא מתכון חדש שמשלב את כל מה שבחרת.',
+          actions: [
+            { label: 'השף ימציא מתכון', icon: 'sparkles', onclick: 'askChefWithIngredients()', primary: true },
+            { label: 'ניקוי המצרכים', icon: 'x', onclick: 'clearChosenIngredients()' }
+          ]
+        });
+        return;
+      }
+
+      noMsg.style.display = 'none';
+      summary.style.display = 'block';
+      const countText = full.length === 0
+        ? 'אין מתכון שמור עם כל המצרכים. הנה הכי קרובים:'
+        : full.length === 1 ? `מתכון אחד עם ${list}` : `${full.length} מתכונים עם ${list}`;
+      summary.innerHTML = `<div class="ing-search-summary"><span>${escapeHtml(countText)}</span>${chefBtn}</div>`;
+
+      const card = ({ r, has, lacks }) => {
+        const badge = lacks.length === 0
+          ? `<div class="match-badge match-badge-100">${icon('check')} יש בו את כל מה שבחרת</div>`
+          : `<div class="match-badge match-badge-missing">${has.length} מתוך ${wanted.length} מצרכים</div>`;
+        const chips = has.map(h => `<span class="matched-item-chip">${icon('check')} ${escapeHtml(h)}</span>`).join('')
+          + lacks.map(m => `<span class="missing-item-chip">${icon('x')} אין בו ${escapeHtml(m)}</span>`).join('');
+        return `
+          <div class="recipe-card ${lacks.length === 0 ? 'card-match-100' : 'card-match-missing'}" style="cursor: pointer;" onclick="openRecipeDetails('${escapeHtml(r.id)}')">
+            <img class="recipe-img" src="${escapeHtml(getSmartRecipeImage(r))}" alt="${escapeHtml(r.title)}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
+            <div class="recipe-body">
+              <div class="recipe-title">${escapeHtml(r.title)}</div>
+              <div class="recipe-desc">${escapeHtml(r.description || '')}</div>
+              ${badge}
+              <div style="margin-bottom: var(--space-sm);">${chips}</div>
+              <div class="recipe-meta" style="margin-top: auto;">
+                <span>${icon('timer')} ${r.prep_time_minutes || 0} דק'</span>
+                <span>${icon('flame')} ${r.calories || 0} קל'</span>
+                <span>${icon('dumbbell')} ${r.protein_grams || 0}g חלבון</span>
+              </div>
+            </div>
+          </div>`;
+      };
+
+      grid.innerHTML = full.map(card).join('')
+        + (full.length > 0 && partial.length > 0 ? '<div class="grid-section-title">עם חלק מהמצרכים</div>' : '')
+        + partial.map(card).join('');
+    }
+
     function applyWhatToCookFilters() {
       let recipes = allRecipes.filter(r => {
         const tags = getRecipeTags(r);
@@ -6702,6 +6914,16 @@ ${FREEFORM_RULES}
         }
         return true;
       });
+
+      // Searching by chosen ingredients replaces the pantry view (the pantry tiers don't apply to it).
+      const tierRow = document.getElementById('whatToCookTierRow');
+      const summary = document.getElementById('ingSearchSummary');
+      if (tierRow) tierRow.style.display = chosenIngredients.length > 0 ? 'none' : '';
+      if (chosenIngredients.length > 0) {
+        renderIngredientMatches(recipes);
+        return;
+      }
+      if (summary) summary.style.display = 'none';
 
       const matchedList = recipes.map(r => {
         const ings = getRecipeIngredients(r);
@@ -7129,7 +7351,8 @@ ${library}
 3. saved_matches: רק כשהיא מבקשת המלצות לפי המזווה — עד 3 מתכונים מהרשימה השמורה שאפשר להכין עכשיו או שחסר להם מעט, עם saved_recipe_id המדויק מהסוגריים. אם היא ביקשה רק מתכונים חדשים — השאר ריק.
 4. uses_from_pantry: מצרכים מתוך רשימת המזווה שהמתכון משתמש בהם. missing: מה שצריך לקנות (בלי הבסיסיים). היה כן — אל תציג מצרך כזמין אם הוא לא ברשימה. מיין כך שמה שחסר לו הכי מעט יופיע ראשון.
 5. כל מתכון חייב להתאים לפרופיל התזונה.
-6. reply: משפט עד שלושה, ידידותי וקצר. אם הבקשה אינה בקשת מתכון — ענה ב-reply והחזר את שתי הרשימות ריקות.`;
+6. reply: משפט עד שלושה, ידידותי וקצר. אם הבקשה אינה בקשת מתכון — ענה ב-reply והחזר את שתי הרשימות ריקות.
+7. אם היא מציינת מצרכים מסוימים שהיא רוצה להשתמש בהם — כל מתכון חדש חייב לשלב את כולם כמצרכים מרכזיים (גם אם אינם במזווה; אז הם ב-missing), ו-saved_matches הם רק מתכונים שמורים שיש בהם את המצרכים האלה.`;
     }
 
     function buildChefHistory() {
