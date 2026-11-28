@@ -2033,7 +2033,7 @@
 
         <div class="filter-bar">
           <div class="filter-row">
-            <input type="text" id="recipeSearchInput" class="search-input" placeholder="חיפוש לפי שם, מצרך או תיאור" oninput="handleSearchInput()">
+            <input type="text" id="recipeSearchInput" class="search-input" placeholder="חיפוש לפי שם או תיאור" oninput="handleSearchInput()">
             <button class="btn btn-outline btn-sm" onclick="clearFilters()">ניקוי החיפוש</button>
           </div>
 
@@ -5657,13 +5657,11 @@ ${FREEFORM_RULES}
           if (!recipeMatchesTag(tags, reqTag)) return false;
         }
 
+        // Searching by ingredients lives in the what-to-cook tab; here it's name and description only.
         if (searchTerm) {
           const title = (r.title || '').toLowerCase();
           const desc = (r.description || '').toLowerCase();
-          const ings = getRecipeIngredients(r).map(i => typeof i === 'string' ? i : (i.name || '')).join(' ').toLowerCase();
-          if (!title.includes(searchTerm) && !desc.includes(searchTerm) && !ings.includes(searchTerm)) {
-            return false;
-          }
+          if (!title.includes(searchTerm) && !desc.includes(searchTerm)) return false;
         }
         return true;
       });
