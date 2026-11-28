@@ -241,6 +241,7 @@
       -webkit-font-smoothing: antialiased;
       user-select: auto;
       overflow-x: hidden;
+      overflow-x: clip; /* clip, unlike hidden, keeps position: sticky working (the recipe search bar) */
     }
 
     .container {
@@ -441,6 +442,97 @@
       opacity: 0.7;
     }
 
+    [hidden] { display: none !important; }
+
+    /* Recipes screen: title, one search, one row of categories */
+    .recipes-head { margin-bottom: var(--space-sm); }
+    .recipes-find + #recipeGallery, .recipes-find ~ #noRecipesMsg { margin-top: var(--space-md); }
+    .recipes-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-md); }
+    .count-line { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--text-muted); min-height: 24px; }
+    .count-line .link-btn { padding: 0; min-height: 24px; font-size: var(--text-sm); }
+    .recipes-find {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin: 0 calc(-1 * var(--gutter));
+      padding: var(--space-sm) var(--gutter);
+      background: var(--bg);
+    }
+    .search-box { position: relative; }
+    .search-box > svg.icon {
+      position: absolute;
+      inset-inline-start: var(--space-lg);
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-box .search-input {
+      width: 100%;
+      min-height: 52px;
+      padding-inline: calc(var(--space-lg) + var(--icon-size) + var(--space-sm)) 52px;
+      border-radius: 999px;
+      background: var(--surface);
+    }
+    .search-box .search-input::-webkit-search-cancel-button { display: none; }
+    .search-clear {
+      position: absolute;
+      inset-inline-end: var(--space-xs);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 22px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .chip-row { display: flex; align-items: center; gap: var(--space-sm); }
+    .chip-scroll { display: flex; gap: var(--space-sm); overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: var(--space-2xs) 0; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip-scroll .tag-chip { flex-shrink: 0; white-space: nowrap; }
+    .filter-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { border-color: var(--text); }
+    .filter-count {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 var(--space-xs);
+      border-radius: 999px;
+      background: var(--tag-active-bg);
+      color: var(--tag-active-text);
+      font-size: var(--text-xs);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-section { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-xl); }
+    .sheet-chips { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+    .sheet-chips .btn, .sheet-chips .tag-chip { flex-shrink: 0; white-space: nowrap; }
+    .sheet-label { font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+    .sheet-links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--border); }
+    .sheet-links .link-btn { padding: 0; font-size: var(--text-sm); }
+
     /* Recipe view switcher: large images / list / text only */
     .view-switch {
       display: inline-flex;
@@ -630,22 +722,22 @@
       color: var(--text-muted);
       font-size: var(--text-sm);
       margin-bottom: var(--space-md);
-      flex-grow: 1;
       line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .recipe-meta {
       display: flex;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: var(--space-sm);
+      gap: var(--space-xs) var(--space-lg);
+      margin-top: auto;
       font-size: var(--text-sm);
-      color: var(--text);
-      margin-bottom: var(--space-md);
-      background: var(--card-bg);
-      padding: var(--space-sm) var(--space-md);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--card-border);
+      color: var(--text-muted);
     }
+    a.recipe-card { color: inherit; text-decoration: none; cursor: pointer; }
+    a.recipe-card:hover { border-color: var(--primary-text); }
     .recipe-meta span {
       display: inline-flex;
       align-items: center;
@@ -1856,6 +1948,7 @@
     <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
     <symbol id="i-shopping-basket" viewBox="0 0 24 24"><path d="m15 11-1 9" /><path d="m19 11-4-7" /><path d="M2 11h20" /><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /><path d="M4.5 15.5h15" /><path d="m5 11 4-7" /><path d="m9 11 1 9" /></symbol>
     <symbol id="i-shopping-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></symbol>
+    <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></symbol>
     <symbol id="i-soup" viewBox="0 0 24 24"><path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62" /><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62" /><path d="M19.5 12 22 6" /><path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z" /><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62" /><path d="M7 21h10" /></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
@@ -2022,51 +2115,35 @@
 
     <!-- 3. RECIPES TAB -->
     <section id="tab-recipes" class="tab-content" style="display: none;">
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-sm);">
-          <h2 class="page-title">ספריית המתכונים</h2>
-          <div style="display: flex; gap: var(--space-sm);">
-            <button class="btn btn-outline btn-sm" onclick="resetRecipesToDefault()">שחזור מתכוני הבסיס</button>
-            <button class="btn btn-primary" onclick="openAddRecipeModal()">+ הוספת מתכון</button>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-row">
-            <input type="text" id="recipeSearchInput" class="search-input" placeholder="חיפוש לפי שם או תיאור" oninput="handleSearchInput()">
-            <button class="btn btn-outline btn-sm" onclick="clearFilters()">ניקוי החיפוש</button>
-          </div>
-
-          <div class="filter-row" style="margin-top: var(--space-xs);">
-            <span style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted);">מיון:</span>
-            <button class="btn btn-sm btn-outline gallery-sort-btn active" id="sort_default" onclick="setGallerySort('default')">רגיל</button>
-            <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_protein_desc" onclick="setGallerySort('protein_desc')"><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> הכי הרבה חלבון</button>
-            <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_calories_asc" onclick="setGallerySort('calories_asc')"><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> הכי פחות קלוריות</button>
-            <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_time_asc" onclick="setGallerySort('time_asc')"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> הכנה מהירה</button>
-            <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_title_asc" onclick="setGallerySort('title_asc')">א-ת</button>
-          </div>
-
-          <div class="filter-row">
-            <span style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted);">תצוגה:</span>
-            <div class="view-switch" data-view-switch role="group" aria-label="תצוגת המתכונים"></div>
-          </div>
-
+      <!-- One search, one row of categories, everything else behind "סינון" -->
+      <div class="recipes-head">
+        <div class="recipes-title-row">
           <div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm);">
-              <span style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted);">קטגוריות:</span>
-              <button class="btn btn-outline btn-sm" onclick="openCategoryModal()"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> ניהול קטגוריות</button>
-            </div>
-            <div id="galleryCategoryCloud" class="tag-cloud"></div>
+            <h2 class="page-title">מתכונים</h2>
+            <p class="count-line">
+              <span id="recipesCount"></span>
+              <button type="button" id="recipesClearAll" class="link-btn" onclick="clearFilters()" hidden>ניקוי הסינון</button>
+            </p>
           </div>
-
-          <div>
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm);">
-              <span style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted);">תגיות (רק מתכונים שמתאימים לכולן):</span>
-              <button class="btn btn-outline btn-sm" onclick="openTagModal()"><svg class=icon aria-hidden=true><use href=#i-tag></use></svg> ניהול תגיות</button>
-            </div>
-            <div id="galleryTagCloud" class="tag-cloud"></div>
-          </div>
+          <button class="btn btn-primary" onclick="openAddRecipeModal()"><svg class=icon aria-hidden=true><use href=#i-plus></use></svg> מתכון חדש</button>
         </div>
+      </div>
+
+      <!-- Sticky: a direct child of the tab, so it stays on screen down the whole list -->
+      <div class="recipes-find">
+          <div class="search-box">
+            <svg class=icon aria-hidden=true><use href=#i-search></use></svg>
+            <label for="recipeSearchInput" class="sr-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">חיפוש מתכון</label>
+            <input type="search" id="recipeSearchInput" class="search-input" placeholder="חיפוש לפי שם או תיאור" oninput="handleSearchInput()" enterkeyhint="search" autocomplete="off">
+            <button type="button" id="recipeSearchClear" class="search-clear" onclick="clearRecipeSearch()" aria-label="ניקוי החיפוש" hidden><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+          </div>
+          <div class="chip-row">
+            <button type="button" id="recipeFilterBtn" class="filter-btn" onclick="openRecipeFilters()">
+              <svg class=icon aria-hidden=true><use href=#i-sliders-horizontal></use></svg> סינון
+              <span id="recipeFilterCount" class="filter-count" hidden></span>
+            </button>
+            <div id="galleryCategoryCloud" class="chip-scroll" role="group" aria-label="קטגוריות"></div>
+          </div>
       </div>
 
       <div id="recipeGallery" class="grid"></div>
@@ -2578,6 +2655,45 @@
     </div>
   </div>
 
+  <!-- MODAL: recipe filters (sort, view, tags) — kept off the main screen -->
+  <div id="recipeFilterModal" class="modal-overlay" onclick="if (event.target === this) closeRecipeFilters()">
+    <div class="modal-content" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 class="modal-title">סינון ומיון</h2>
+        <button class="close-btn" onclick="closeRecipeFilters()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">סדר</span>
+        <div class="sheet-chips">
+          <button class="btn btn-sm btn-outline gallery-sort-btn active" id="sort_default" onclick="setGallerySort('default')">רגיל</button>
+          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_title_asc" onclick="setGallerySort('title_asc')">א-ת</button>
+          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_time_asc" onclick="setGallerySort('time_asc')"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> הכי מהיר</button>
+          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_protein_desc" onclick="setGallerySort('protein_desc')"><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> הכי הרבה חלבון</button>
+          <button class="btn btn-sm btn-outline gallery-sort-btn" id="sort_calories_asc" onclick="setGallerySort('calories_asc')"><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> הכי פחות קלוריות</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">תגיות (מוצגים מתכונים שיש להם את כולן)</span>
+        <div id="galleryTagCloud" class="sheet-chips"></div>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">תצוגה</span>
+        <div class="view-switch" data-view-switch role="group" aria-label="תצוגת המתכונים"></div>
+      </div>
+
+      <div class="sheet-links">
+        <button type="button" class="link-btn" onclick="closeRecipeFilters(); openCategoryModal()">ניהול קטגוריות</button>
+        <button type="button" class="link-btn" onclick="closeRecipeFilters(); openTagModal()">ניהול תגיות</button>
+        <button type="button" class="link-btn" onclick="closeRecipeFilters(); resetRecipesToDefault()">שחזור מתכוני הבסיס</button>
+      </div>
+
+      <button type="button" id="recipeFilterDone" class="btn btn-primary" style="width: 100%; margin-top: var(--space-lg); min-height: 50px;" onclick="closeRecipeFilters()">הצגת המתכונים</button>
+    </div>
+  </div>
+
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
   <script src="recipe-tags.js?v=8"></script>
   <script src="gemini-client.js?v=9"></script>
@@ -2745,10 +2861,14 @@
       if (selectedGalleryCategory && !categories.includes(selectedGalleryCategory)) selectedGalleryCategory = '';
       const chip = (label, active, onclick, count) =>
         `<span class="tag-chip ${active ? 'active' : ''}" onclick="${onclick}">${escapeHtml(label)}${count !== undefined ? ` <span class="chip-count">${count}</span>` : ''}</span>`;
+      // Managing categories lives in the filter sheet; this row is only for picking one.
+      // Empty categories are left out: tapping one would only show nothing (they're still in "ניהול קטגוריות").
       cloud.innerHTML = [
         chip('הכל', !selectedGalleryCategory, 'selectGalleryCategory(-1)'),
-        ...categories.map((c, i) => chip(c, selectedGalleryCategory === c, `selectGalleryCategory(${i})`, countRecipesInCategory(c))),
-        '<span class="tag-chip add-chip" onclick="openCategoryModal()">+ חדשה / מחיקה</span>'
+        ...categories.map((c, i) => {
+          const count = countRecipesInCategory(c);
+          return count || selectedGalleryCategory === c ? chip(c, selectedGalleryCategory === c, `selectGalleryCategory(${i})`, count) : '';
+        })
       ].join('');
     }
 
@@ -2891,7 +3011,7 @@
       { id: 'text', label: 'טקסט', icon: '<svg class="icon" aria-hidden="true"><use href="#i-text"></use></svg>' }
     ];
     const RECIPE_VIEW_KEY = 'recipeViewMode';
-    let recipeViewMode = 'large';
+    let recipeViewMode = 'list'; // compact rows are quicker to scan than big photos; the filter sheet switches
     try {
       const savedView = localStorage.getItem(RECIPE_VIEW_KEY);
       if (RECIPE_VIEWS.some(v => v.id === savedView)) recipeViewMode = savedView;
@@ -5616,7 +5736,58 @@ ${FREEFORM_RULES}
       cloud.innerHTML = PREDEFINED_TAGS.map((t, i) => {
         const isSelected = selectedGalleryTags.has(t);
         return `<span class="tag-chip ${isSelected ? 'active' : ''}" onclick="toggleGalleryTag(PREDEFINED_TAGS[${i}])">${escapeHtml(t)}</span>`;
-      }).join('') + '<span class="tag-chip add-chip" onclick="openTagModal()">+ חדשה / מחיקה</span>';
+      }).join('');
+    }
+
+    function openRecipeFilters() {
+      renderGalleryTags();
+      document.getElementById('recipeFilterModal').classList.add('open');
+    }
+
+    function closeRecipeFilters() {
+      document.getElementById('recipeFilterModal').classList.remove('open');
+    }
+
+    function clearRecipeSearch() {
+      const input = document.getElementById('recipeSearchInput');
+      input.value = '';
+      applyGalleryFilters();
+      input.focus();
+    }
+
+    /** Lowercase, no niqqud, final letters as regular ones: "תפוח אדמה" finds "תפוחי אדמה" and "ם" finds "מ". */
+    function normalizeSearchText(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/[֑-ׇ]/g, '')
+        .replace(/[ךםןףץ]/g, ch => ({ 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' })[ch])
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /** The count line, the clear link and the badge on "סינון": what's filtered, at a glance. */
+    function renderRecipeFilterSummary(shown) {
+      const searchTerm = (document.getElementById('recipeSearchInput').value || '').trim();
+      const sheetCount = selectedGalleryTags.size + (currentGallerySort !== 'default' ? 1 : 0);
+      const narrowed = !!searchTerm || !!selectedGalleryCategory || selectedGalleryTags.size > 0;
+      const total = allRecipes.length;
+
+      const countEl = document.getElementById('recipesCount');
+      if (countEl) countEl.textContent = narrowed ? `${shown} מתוך ${total} מתכונים` : (total === 1 ? 'מתכון אחד' : `${total} מתכונים`);
+      const clearEl = document.getElementById('recipesClearAll');
+      if (clearEl) clearEl.hidden = !narrowed;
+      const searchClear = document.getElementById('recipeSearchClear');
+      if (searchClear) searchClear.hidden = !searchTerm;
+
+      const badge = document.getElementById('recipeFilterCount');
+      if (badge) { badge.hidden = sheetCount === 0; badge.textContent = sheetCount; }
+      const btn = document.getElementById('recipeFilterBtn');
+      if (btn) {
+        btn.classList.toggle('active', sheetCount > 0);
+        btn.setAttribute('aria-label', sheetCount ? `סינון ומיון (${sheetCount} פעילים)` : 'סינון ומיון');
+      }
+      const done = document.getElementById('recipeFilterDone');
+      if (done) done.textContent = shown === 0 ? 'אין מתכונים שמתאימים' : (shown === 1 ? 'הצגת מתכון אחד' : `הצגת ${shown} מתכונים`);
     }
 
     function toggleGalleryTag(tag) {
@@ -5648,8 +5819,10 @@ ${FREEFORM_RULES}
     }
 
     function applyGalleryFilters() {
-      const searchTerm = (document.getElementById('recipeSearchInput').value || '').trim().toLowerCase();
+      // Every word must appear (in any order), so "סלמון אייר" finds "סלמון צלוי באייר פרייר".
+      const words = normalizeSearchText(document.getElementById('recipeSearchInput').value).split(' ').filter(Boolean);
       renderGalleryCategories(); // keeps the per-category counts current after saves/deletes
+      const titleHits = new Set();
       let filtered = allRecipes.filter(r => {
         const tags = getRecipeTags(r);
         if (selectedGalleryCategory && !tags.some(t => String(t).trim() === selectedGalleryCategory)) return false;
@@ -5658,13 +5831,18 @@ ${FREEFORM_RULES}
         }
 
         // Searching by ingredients lives in the what-to-cook tab; here it's name and description only.
-        if (searchTerm) {
-          const title = (r.title || '').toLowerCase();
-          const desc = (r.description || '').toLowerCase();
-          if (!title.includes(searchTerm) && !desc.includes(searchTerm)) return false;
+        if (words.length) {
+          const title = normalizeSearchText(r.title);
+          const text = title + ' ' + normalizeSearchText(r.description);
+          if (!words.every(w => text.includes(w))) return false;
+          if (words.every(w => title.includes(w))) titleHits.add(r);
         }
         return true;
       });
+      // With the default order, recipes whose name matches come before ones that only mention it
+      if (words.length && currentGallerySort === 'default') {
+        filtered.sort((a, b) => (titleHits.has(b) ? 1 : 0) - (titleHits.has(a) ? 1 : 0));
+      }
 
       if (currentGallerySort === 'protein_desc') {
         filtered.sort((a, b) => (Number(b.protein_grams) || 0) - (Number(a.protein_grams) || 0));
@@ -5676,6 +5854,7 @@ ${FREEFORM_RULES}
         filtered.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'he'));
       }
 
+      renderRecipeFilterSummary(filtered.length);
       renderRecipeCards(filtered);
     }
 
@@ -5709,46 +5888,26 @@ ${FREEFORM_RULES}
       }
       noMsg.style.display = 'none';
 
-      const categories = getCategories();
+      // A card is one tap: it opens the recipe. Edit, delete, tags and planning live in the recipe view.
       gallery.innerHTML = recipes.map(r => {
-        // Categories first, marked with a folder icon.
-        const recipeCats = getRecipeCategories(r, categories);
-        const tags = [...recipeCats.map(c => '<svg class=icon aria-hidden=true><use href=#i-folder></use></svg> ' + escapeHtml(c)), ...getRecipeTags(r).filter(t => !categories.includes(String(t).trim())).map(escapeHtml)];
         const image = getSmartRecipeImage(r);
         const safeId = escapeHtml(r.id);
         const safeTitle = escapeHtml(r.title);
         const safeDesc = escapeHtml(r.description || '');
-        const safeDiff = escapeHtml(r.difficulty || 'קל');
+        const time = Number(r.prep_time_minutes) || 0;
         return `
-          <div class="recipe-card" onclick="openRecipeDetails('${safeId}')" style="cursor: pointer;">
-            <img class="recipe-img" src="${image}" alt="${safeTitle}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
+          <a class="recipe-card" href="#" onclick="event.preventDefault(); openRecipeDetails('${safeId}')">
+            <img class="recipe-img" src="${image}" alt="" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
             <div class="recipe-body">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
-                <div class="recipe-title">${safeTitle}</div>
-                <button class="btn btn-outline btn-sm" style="color: var(--danger); border-color: var(--danger-border); padding: var(--space-2xs) var(--space-sm); font-size: var(--text-sm);" title="מחק מתכון" onclick="event.stopPropagation(); deleteRecipe('${safeId}')">
-                  <svg class=icon aria-hidden=true><use href=#i-trash-2></use></svg>
-                </button>
-              </div>
-              <div class="recipe-desc">${safeDesc}</div>
+              <div class="recipe-title">${safeTitle}</div>
+              ${safeDesc ? `<div class="recipe-desc">${safeDesc}</div>` : ''}
               <div class="recipe-meta">
-                <span><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes || 0} דק'</span>
+                ${time ? `<span><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${time} דק'</span>` : ''}
                 <span><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> ${r.calories || 0} קל'</span>
-                <span><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams || 0}g חלבון</span>
-                <span><svg class=icon aria-hidden=true><use href=#i-gauge></use></svg> ${safeDiff}</span>
-              </div>
-              <div class="tag-cloud recipe-tags" style="margin-top: auto; padding-bottom: var(--space-2xs);">
-                ${tags.map(t => `<span class="tag-chip tag-static" style="font-size: var(--text-sm); padding: var(--space-2xs) var(--space-sm);">${t}</span>`).join('')}
-              </div>
-              <div class="recipe-actions" style="display: flex; gap: var(--space-sm); margin-top: var(--space-md);">
-                <button class="btn btn-primary btn-sm" style="flex: 1;" onclick="event.stopPropagation(); openRecipeDetails('${safeId}')">
-                  <svg class=icon aria-hidden=true><use href=#i-eye></use></svg> מתכון מלא
-                </button>
-                <button class="btn btn-outline btn-sm" style="color: var(--danger); border-color: var(--danger-border);" onclick="event.stopPropagation(); deleteRecipe('${safeId}')">
-                  מחיקה
-                </button>
+                <span><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams || 0} ג' חלבון</span>
               </div>
             </div>
-          </div>
+          </a>
         `;
       }).join('');
     }
