@@ -2524,7 +2524,7 @@
 
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
   <script src="recipe-tags.js?v=8"></script>
-  <script src="gemini-client.js?v=8"></script>
+  <script src="gemini-client.js?v=9"></script>
   <script src="cooking-tips.js?v=2"></script>
   <script>
     // =========================================================
@@ -5032,8 +5032,8 @@
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         temperature: 0.2,
         rounds: 2,
-        timeoutMs: web ? 40000 : 25000,
-        deadlineMs: web ? 60000 : 45000
+        timeoutMs: web ? 40000 : 30000,
+        deadlineMs: web ? 70000 : 60000
       };
       if (web) opts.tools = [{ google_search: {} }];
       else opts.responseSchema = FREEFORM_ENTRY_SCHEMA;
@@ -7339,7 +7339,13 @@ ${library}
           systemInstruction: buildChefSystemInstruction(),
           contents: buildChefHistory(),
           responseSchema: CHEF_RESPONSE_SCHEMA,
-          temperature: 0.6
+          temperature: 0.6,
+          // Overloads (503) and per-minute limits (429) usually pass within seconds: go round again
+          // instead of failing, but never leave her waiting more than a minute and a half.
+          rounds: 2,
+          timeoutMs: 50000,
+          deadlineMs: 90000,
+          onRetry: () => { pending.text = 'Gemini עמוס כרגע, מנסה שוב...'; renderAiChat(); }
         });
         const data = window.GeminiClient.parseJson(text);
         const list = v => (Array.isArray(v) ? v : []);

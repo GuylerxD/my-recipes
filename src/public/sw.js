@@ -1,12 +1,12 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v19`; // v19: clean only own caches, single recipes DB copy, sync button removed
+const CACHE_NAME = `${CACHE_PREFIX}v20`; // v20: Gemini 3 tuning (default temperature, low thinking)
 const CORE_ASSETS = [
   './',
   './index.html',
   './recipe-tags.js?v=8',
-  './gemini-client.js?v=8',
+  './gemini-client.js?v=9',
   './cooking-tips.js?v=2',
   './manifest.json',
   './add-recipe',

@@ -9,7 +9,7 @@
 (function (root) {
   const API = 'https://generativelanguage.googleapis.com/v1beta';
   const FALLBACK_MODEL = 'gemini-flash-latest';
-  const MAX_MODELS_TO_TRY = 3;
+  const MAX_MODELS_TO_TRY = 4;
   const modelCache = new Map(); // apiKey -> ordered model names (per page load / server process)
 
   class GeminiError extends Error {
@@ -68,7 +68,11 @@
     return m ? parseFloat(m[1]) : 0;
   }
 
-  /** Ordered models to try: newest stable flash first, then older flash, then flash-lite. */
+  /**
+   * Ordered models to try: newest stable flash first, then older flash, then flash-lite, then
+   * preview flash and the "-latest" aliases. Each model has its own free quota, so the tail
+   * still answers when the main model's daily quota is used up.
+   */
   async function listModels(apiKey, { refresh = false } = {}) {
     if (!refresh && modelCache.has(apiKey)) return modelCache.get(apiKey);
     const data = await request(apiKey, 'models?pageSize=1000', { timeoutMs: 15000 });
@@ -78,10 +82,26 @@
     const byVersion = (a, b) => versionOf(b) - versionOf(a);
     const flash = names.filter(n => /^gemini-\d+(\.\d+)?-flash$/.test(n)).sort(byVersion);
     const lite = names.filter(n => /^gemini-\d+(\.\d+)?-flash-lite$/.test(n)).sort(byVersion);
-    const ordered = [...flash, ...lite];
+    const preview = names.filter(n => /^gemini-\d+(\.\d+)?-flash(-lite)?-preview(-[\d-]+)?$/.test(n)).sort(byVersion);
+    const aliases = ['gemini-flash-latest', 'gemini-flash-lite-latest'].filter(n => names.includes(n));
+    const ordered = [...flash, ...lite, ...preview.slice(0, 1), ...aliases];
     if (ordered.length === 0) ordered.push(FALLBACK_MODEL);
     modelCache.set(apiKey, ordered);
     return ordered;
+  }
+
+  /**
+   * Per-model generation settings. Gemini 3+ must stay at its default temperature (1.0): Google
+   * warns that lower values cause looping and very slow answers, which showed up here as
+   * timeouts and empty or broken JSON. Thinking is kept low so short tasks answer in seconds.
+   * Aliases ("-latest") may point at either generation, so they get neither setting.
+   */
+  function tuningFor(model, temperature) {
+    const v = versionOf(model);
+    if (v >= 3) return { thinkingConfig: { thinkingLevel: 'low' } };
+    if (v >= 2.5) return { temperature, thinkingConfig: { thinkingBudget: /lite/.test(model) ? 0 : 512 } };
+    if (v > 0) return { temperature };
+    return {};
   }
 
   async function resolveModel(apiKey, opts) {
@@ -118,11 +138,13 @@
     const remaining = () => deadline - Date.now();
     const outOfTime = () => remaining() < 1000;
     const useJson = json && !tools;
-    const buildBody = withSchema => {
+    const buildBody = (model, withSchema, tuned) => {
+      const tuning = tuningFor(model, temperature);
+      if (!tuned) delete tuning.thinkingConfig;
       const body = {
         contents,
         generationConfig: {
-          temperature,
+          ...tuning,
           ...(useJson ? { responseMimeType: 'application/json' } : {}),
           ...(useJson && withSchema && responseSchema ? { responseSchema } : {})
         }
@@ -131,11 +153,11 @@
       if (systemInstruction) body.systemInstruction = { parts: [{ text: systemInstruction }] };
       return JSON.stringify(body);
     };
-    const call = (model, withSchema) => {
+    const call = (model, withSchema, tuned) => {
       const limit = Math.min(timeoutMs || Infinity, remaining());
       return request(apiKey, `models/${model}:generateContent`, {
         method: 'POST',
-        body: buildBody(withSchema),
+        body: buildBody(model, withSchema, tuned),
         ...(Number.isFinite(limit) ? { timeoutMs: Math.max(limit, 1000) } : {})
       });
     };
@@ -153,14 +175,22 @@
         // since strict schemas occasionally trigger INTERNAL errors on new models.
         const attempts = [{ schema: true, wait: 0 }, { schema: true, wait: 1200 }];
         if (responseSchema) attempts.push({ schema: false, wait: 0 });
-        for (const attempt of attempts) {
+        let tuned = true;
+        for (let a = 0; a < attempts.length; a++) {
+          const attempt = attempts[a];
           if (outOfTime()) break;
           if (attempt.wait) await sleep(attempt.wait);
           try {
-            data = await call(model, attempt.schema);
+            data = await call(model, attempt.schema, tuned);
             break;
           } catch (err) {
             lastError = err;
+            if (err.status === 400 && tuned && tuningFor(model, temperature).thinkingConfig) {
+              // A model that rejects the thinking setting: same attempt again without it.
+              tuned = false;
+              a--;
+              continue;
+            }
             if (err.status === 404 && !refreshed) {
               // Model retired mid-session: refresh the list and start over.
               refreshed = true;
