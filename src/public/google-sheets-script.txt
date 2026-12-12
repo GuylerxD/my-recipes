@@ -1,0 +1,332 @@
+/**
+ * יומן תזונה: מקבל ארוחות מאפליקציית המתכונים, ומכין סיכום שבועי בכל מוצאי שבת.
+ *
+ * התקנה (פעם אחת):
+ * 1. מדביקים את כל הקוד הזה ב-Apps Script של הגיליון (תוספים ← Apps Script) ושומרים.
+ * 2. בוחרים למעלה את הפונקציה setup ולוחצים "הפעלה" (Run), ומאשרים את ההרשאות.
+ * 3. פריסה ← פריסה חדשה ← Web app. "הפעלה בתור": אני. "למי יש גישה": כל אחד (Anyone).
+ * 4. מעתיקים את כתובת ה-Web app ומדביקים באפליקציה: הגדרות ← מעקב תזונה וגוגל שיטס.
+ *
+ * אחרי שינוי בקוד: פריסה ← ניהול פריסות ← עריכה ← גרסה חדשה (הכתובת נשארת אותה כתובת).
+ */
+
+// ---------- הגדרות שאפשר לשנות ----------
+const DIETITIAN_EMAIL = '';          // מייל לשליחת הסיכום השבועי (לא חובה), למשל 'name@example.com'
+const SUMMARY_HOUR = 21;             // השעה במוצאי שבת שבה נוצר הסיכום
+const TIME_ZONE = 'Asia/Jerusalem';
+
+// ---------- מכאן והלאה אין צורך לשנות ----------
+const LOG_SHEET = 'יומן אכילה';
+const WEEKS_SHEET = 'סיכום שבועי';
+const MEALS = ['בוקר', 'ביניים בוקר', 'צהריים', 'ביניים אחה"צ', 'ארוחת ערב'];
+const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+const LOG_HEADERS = ['תאריך', 'יום', 'ארוחה', 'שם הארוחה', 'פריט', 'כמות', 'קלוריות', 'חלבון (ג׳)', 'נתרן (מ״ג)', 'סוכר (ג׳)', 'שעת רישום', 'מזהה'];
+const COL = { date: 0, day: 1, meal: 2, title: 3, item: 4, qty: 5, cal: 6, protein: 7, sodium: 8, sugar: 9, at: 10, key: 11 };
+const WEEK_HEADERS = ['שבוע מתאריך', 'עד תאריך', 'ימים עם רישום', 'ממוצע קלוריות', 'ממוצע חלבון (ג׳)', 'ממוצע נתרן (מ״ג)', 'ממוצע סוכר (ג׳)', 'ימים מעל יעד הנתרן', 'ימים מעל יעד הסוכר', 'לשונית'];
+
+/** הרצה ראשונה: מכין את הלשוניות ואת הסיכום האוטומטי של מוצאי שבת. */
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone(TIME_ZONE);
+  logSheet_();
+  weeksSheet_();
+  ScriptApp.getProjectTriggers()
+    .filter(t => t.getHandlerFunction() === 'weeklySummary')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('weeklySummary')
+    .timeBased()
+    .onWeekDay(ScriptApp.WeekDay.SATURDAY)
+    .atHour(SUMMARY_HOUR)
+    .inTimezone(TIME_ZONE)
+    .create();
+  // The empty first sheet of a new spreadsheet ("גיליון1" / "Sheet1") is no longer needed.
+  ss.getSheets().forEach(sh => {
+    const name = sh.getName();
+    if (name !== LOG_SHEET && name !== WEEKS_SHEET && sh.getLastRow() === 0 && ss.getSheets().length > 2) ss.deleteSheet(sh);
+  });
+  SpreadsheetApp.getActive().toast('הגיליון מוכן. עכשיו: פריסה ← פריסה חדשה ← Web app.', 'יומן תזונה', 10);
+}
+
+/** תפריט בגיליון, להכנת סיכום ידנית. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('יומן תזונה')
+    .addItem('סיכום לשבוע הזה', 'summaryThisWeek')
+    .addItem('סיכום לשבוע שעבר', 'summaryLastWeek')
+    .addToUi();
+}
+
+function summaryThisWeek() { buildWeek_(new Date(), false); }
+function summaryLastWeek() { buildWeek_(new Date(Date.now() - 7 * 864e5), false); }
+
+/** מופעל אוטומטית בכל מוצאי שבת. */
+function weeklySummary() { buildWeek_(new Date(), true); }
+
+// ---------- Receiving meals from the app ----------
+function doGet() {
+  return json_({ ok: true, app: 'nutrition-log' });
+}
+
+function doPost(e) {
+  let body;
+  try {
+    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return json_({ ok: false, error: 'בקשה לא תקינה' });
+  }
+  if (body.type === 'ping') {
+    return json_({ ok: true, sheet: SpreadsheetApp.getActiveSpreadsheet().getName() });
+  }
+  if (body.type !== 'meals' || !Array.isArray(body.records)) {
+    return json_({ ok: false, error: 'סוג בקשה לא מוכר' });
+  }
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return json_({ ok: false, error: 'הגיליון עסוק כרגע, ננסה שוב' });
+  try {
+    if (body.targets && typeof body.targets === 'object') {
+      PropertiesService.getScriptProperties().setProperty('targets', JSON.stringify(body.targets));
+    }
+    return json_({ ok: true, saved: applyRecords_(body.records) });
+  } catch (err) {
+    return json_({ ok: false, error: String((err && err.message) || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Each record is one meal: rows with its key are replaced by its items (op "upsert"),
+ * or removed (op "delete"). Sending the same record twice never duplicates rows.
+ */
+function applyRecords_(records) {
+  const sheet = logSheet_();
+  const byKey = {};
+  records.forEach(r => { if (r && r.key) byKey[String(r.key)] = r; });
+
+  const width = LOG_HEADERS.length;
+  const last = sheet.getLastRow();
+  const existing = last > 1 ? sheet.getRange(2, 1, last - 1, width).getValues() : [];
+  // Rows typed by hand (no key) are kept as they are.
+  const kept = existing.filter(row => !byKey[String(row[COL.key])]);
+
+  const added = [];
+  Object.keys(byKey).forEach(key => {
+    const r = byKey[key];
+    if (r.op !== 'upsert' || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))) return;
+    const date = Utilities.parseDate(String(r.date), TIME_ZONE, 'yyyy-MM-dd');
+    const at = r.at ? new Date(Number(r.at)) : '';
+    (Array.isArray(r.items) ? r.items : []).forEach(it => {
+      added.push([
+        date, String(r.day || ''), String(r.meal || ''), String(r.title || ''),
+        String(it.name || ''), String(it.quantity || ''),
+        numOrBlank_(it.calories), numOrBlank_(it.protein_grams), numOrBlank_(it.sodium_mg), numOrBlank_(it.sugar_grams),
+        at, key
+      ]);
+    });
+  });
+
+  const all = kept.concat(added);
+  all.sort((a, b) => {
+    const da = dateKey_(a[COL.date]);
+    const db = dateKey_(b[COL.date]);
+    if (da !== db) return da < db ? -1 : 1;
+    const ma = MEALS.indexOf(a[COL.meal]);
+    const mb = MEALS.indexOf(b[COL.meal]);
+    if (ma !== mb) return ma - mb;
+    return String(a[COL.key]).localeCompare(String(b[COL.key]));
+  });
+
+  if (last > 1) sheet.getRange(2, 1, last - 1, width).clearContent();
+  if (all.length) {
+    sheet.getRange(2, 1, all.length, width).setValues(all);
+    sheet.getRange(2, COL.date + 1, all.length, 1).setNumberFormat('dd/MM/yyyy');
+    sheet.getRange(2, COL.at + 1, all.length, 1).setNumberFormat('HH:mm');
+  }
+  return added.length;
+}
+
+// ---------- Weekly summary ----------
+function buildWeek_(anyDay, sendMail) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const weeks = weeksSheet_();
+  const today = Utilities.formatDate(anyDay, TIME_ZONE, 'yyyy-MM-dd');
+  const dow = Number(Utilities.formatDate(anyDay, TIME_ZONE, 'u')) % 7; // Sunday = 0
+  const start = addDays_(today, -dow);
+  const dates = DAYS.map((_, i) => addDays_(start, i));
+  const end = dates[6];
+  const targets = getTargets_();
+
+  // Daily totals from the log
+  const days = {};
+  dates.forEach(d => { days[d] = { meals: {}, cal: 0, protein: 0, sodium: null, sugar: null, any: false }; });
+  const log = logSheet_();
+  const last = log.getLastRow();
+  const rows = last > 1 ? log.getRange(2, 1, last - 1, LOG_HEADERS.length).getValues() : [];
+  rows.forEach(row => {
+    const d = days[dateKey_(row[COL.date])];
+    if (!d) return;
+    d.any = true;
+    d.meals[row[COL.meal]] = true;
+    d.cal += num_(row[COL.cal]) || 0;
+    d.protein += num_(row[COL.protein]) || 0;
+    const s = num_(row[COL.sodium]);
+    if (s !== null) d.sodium = (d.sodium || 0) + s;
+    const g = num_(row[COL.sugar]);
+    if (g !== null) d.sugar = (d.sugar || 0) + g;
+  });
+
+  const logged = dates.filter(d => days[d].any);
+  const avg = (field) => {
+    const vals = logged.map(d => days[d][field]).filter(v => v !== null);
+    return vals.length ? round_(vals.reduce((a, b) => a + b, 0) / vals.length, field === 'protein' || field === 'sugar' ? 1 : 0) : '';
+  };
+  const over = (field, target) => (target ? logged.filter(d => days[d][field] !== null && days[d][field] > target).length : '');
+  const under = (field, target) => (target ? logged.filter(d => days[d][field] < target).length : '');
+
+  // The week's own tab
+  const label = `${fmtShort_(start)}–${fmtShort_(end)}`;
+  const name = `שבוע ${label}`;
+  const old = ss.getSheetByName(name);
+  if (old) ss.deleteSheet(old);
+  const sh = ss.insertSheet(name, 2);
+  sh.setRightToLeft(true);
+  sh.getRange(1, 1).setValue(`סיכום שבוע ${label}.${end.slice(0, 4)}`).setFontWeight('bold').setFontSize(14);
+  const head = ['יום', 'תאריך', 'ארוחות שנרשמו', 'קלוריות', 'חלבון (ג׳)', 'נתרן (מ״ג)', 'סוכר (ג׳)'];
+  const table = [head];
+  dates.forEach((d, i) => {
+    const x = days[d];
+    table.push([
+      DAYS[i], fmtShort_(d), x.any ? Object.keys(x.meals).length : 0,
+      x.any ? round_(x.cal, 0) : '', x.any ? round_(x.protein, 1) : '',
+      x.sodium === null ? '' : round_(x.sodium, 0), x.sugar === null ? '' : round_(x.sugar, 1)
+    ]);
+  });
+  table.push(['ממוצע יומי', `${logged.length} ימים עם רישום`, '', avg('cal'), avg('protein'), avg('sodium'), avg('sugar')]);
+  table.push(['יעד יומי', '', '', targets.calories || '', targets.protein_grams ? `לפחות ${targets.protein_grams}` : '', targets.sodium_mg ? `עד ${targets.sodium_mg}` : '', targets.sugar_grams ? `עד ${targets.sugar_grams}` : '']);
+  table.push(['ימים שלא עמדו ביעד', '', '', over('cal', targets.calories), under('protein', targets.protein_grams), over('sodium', targets.sodium_mg), over('sugar', targets.sugar_grams)]);
+  sh.getRange(3, 1, table.length, head.length).setValues(table);
+  sh.getRange(3, 1, 1, head.length).setFontWeight('bold').setBackground('#EFE7DC');
+  sh.getRange(3 + 8, 1, 3, head.length).setFontWeight('bold');
+  sh.setFrozenRows(3);
+
+  // Days over a limit (or under the protein goal) in light red
+  const limits = [[3, targets.calories, 'cal', 1], [4, targets.protein_grams, 'protein', -1], [5, targets.sodium_mg, 'sodium', 1], [6, targets.sugar_grams, 'sugar', 1]];
+  dates.forEach((d, i) => {
+    const x = days[d];
+    if (!x.any) return;
+    limits.forEach(([col, target, field, dir]) => {
+      const v = x[field];
+      if (!target || v === null) return;
+      if ((dir > 0 && v > target) || (dir < 0 && v < target)) sh.getRange(4 + i, col + 1).setBackground('#F6D5CF');
+    });
+  });
+  sh.getRange(3 + table.length + 1, 1).setValue('הפירוט המלא של כל ארוחה נמצא בלשונית "יומן אכילה".').setFontColor('#777777');
+  sh.autoResizeColumns(1, head.length);
+
+  // One row per week in the overview
+  const summaryRow = [
+    Utilities.parseDate(start, TIME_ZONE, 'yyyy-MM-dd'), Utilities.parseDate(end, TIME_ZONE, 'yyyy-MM-dd'),
+    logged.length, avg('cal'), avg('protein'), avg('sodium'), avg('sugar'),
+    over('sodium', targets.sodium_mg), over('sugar', targets.sugar_grams), name
+  ];
+  const wLast = weeks.getLastRow();
+  let rowIndex = wLast + 1;
+  if (wLast > 1) {
+    const starts = weeks.getRange(2, 1, wLast - 1, 1).getValues();
+    const found = starts.findIndex(r => dateKey_(r[0]) === start);
+    if (found >= 0) rowIndex = found + 2;
+  }
+  weeks.getRange(rowIndex, 1, 1, summaryRow.length).setValues([summaryRow]);
+  weeks.getRange(rowIndex, 1, 1, 2).setNumberFormat('dd/MM/yyyy');
+
+  if (sendMail && DIETITIAN_EMAIL) {
+    const lines = [
+      `סיכום תזונה לשבוע ${label}`,
+      '',
+      `ימים עם רישום: ${logged.length} מתוך 7`,
+      `ממוצע יומי: ${avg('cal')} קלוריות, ${avg('protein')} ג׳ חלבון, ${avg('sodium')} מ״ג נתרן, ${avg('sugar')} ג׳ סוכר`,
+      '',
+      ...dates.map((d, i) => {
+        const x = days[d];
+        return x.any
+          ? `יום ${DAYS[i]} ${fmtShort_(d)}: ${round_(x.cal, 0)} קל׳, ${round_(x.protein, 1)} ג׳ חלבון, ${x.sodium === null ? '?' : round_(x.sodium, 0)} מ״ג נתרן, ${x.sugar === null ? '?' : round_(x.sugar, 1)} ג׳ סוכר`
+          : `יום ${DAYS[i]} ${fmtShort_(d)}: אין רישום`;
+      }),
+      '',
+      `הגיליון המלא: ${ss.getUrl()}`
+    ];
+    MailApp.sendEmail(DIETITIAN_EMAIL, `סיכום תזונה שבועי · ${label}`, lines.join('\n'));
+  }
+}
+
+// ---------- Helpers ----------
+function logSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(LOG_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(LOG_SHEET, 0);
+    sh.setRightToLeft(true);
+    sh.getRange(1, 1, 1, LOG_HEADERS.length).setValues([LOG_HEADERS]).setFontWeight('bold').setBackground('#EFE7DC');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(COL.title + 1, 200);
+    sh.setColumnWidth(COL.item + 1, 200);
+    sh.hideColumns(COL.key + 1);
+  }
+  return sh;
+}
+
+function weeksSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(WEEKS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(WEEKS_SHEET, 1);
+    sh.setRightToLeft(true);
+    sh.getRange(1, 1, 1, WEEK_HEADERS.length).setValues([WEEK_HEADERS]).setFontWeight('bold').setBackground('#EFE7DC');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function getTargets_() {
+  try {
+    return JSON.parse(PropertiesService.getScriptProperties().getProperty('targets') || '{}') || {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function num_(v) {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+
+function numOrBlank_(v) {
+  const n = num_(v);
+  return n === null ? '' : n;
+}
+
+function round_(n, decimals) {
+  const f = Math.pow(10, decimals);
+  return Math.round(n * f) / f;
+}
+
+/** A date cell (or "yyyy-MM-dd" text) as "yyyy-MM-dd". */
+function dateKey_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TIME_ZONE, 'yyyy-MM-dd');
+  return String(v || '').slice(0, 10);
+}
+
+function addDays_(ymd, n) {
+  const p = ymd.split('-').map(Number);
+  return Utilities.formatDate(new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)), 'UTC', 'yyyy-MM-dd');
+}
+
+/** "2026-12-06" → "06.12" */
+function fmtShort_(ymd) {
+  return `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}`;
+}

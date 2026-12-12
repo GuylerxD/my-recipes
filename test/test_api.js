@@ -191,16 +191,30 @@ try {
   assert.strictEqual(createRes.status, 201);
   const created = await createRes.json();
   assert(Number.isInteger(created.id) && created.id > 0);
+  assert.strictEqual(created.sodium_mg, null, 'unknown sodium stays empty, not 0');
+  assert.strictEqual(created.sugar_grams, null);
 
   const updateRes = await fetch(`${baseUrl}/api/recipes/${created.id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: 'בדיקת מתכון מעודכן', calories: 350 })
+    body: JSON.stringify({ title: 'בדיקת מתכון מעודכן', calories: 350, sodium_mg: 420, sugar_grams: 3.5, serving_unit: 'לחמנייה' })
   });
   assert.strictEqual(updateRes.status, 200);
   const updated = await updateRes.json();
   assert.strictEqual(updated.title, 'בדיקת מתכון מעודכן');
   assert.strictEqual(updated.calories, 350);
+  assert.strictEqual(updated.sodium_mg, 420);
+  assert.strictEqual(updated.sugar_grams, 3.5);
+  assert.strictEqual(updated.serving_unit, 'לחמנייה');
+
+  // A partial update (only calories) keeps sodium / sugar / unit
+  const partial = await (await fetch(`${baseUrl}/api/recipes/${created.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ calories: 360 })
+  })).json();
+  assert.strictEqual(partial.sodium_mg, 420);
+  assert.strictEqual(partial.serving_unit, 'לחמנייה');
 
   const assignRes = await fetch(`${baseUrl}/api/weekly-plan`, {
     method: 'POST',

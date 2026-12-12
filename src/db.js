@@ -72,6 +72,16 @@ export function getDatabase(dbPath = DB_PATH) {
   try {
     db.prepare('ALTER TABLE recipes ADD COLUMN servings INTEGER').run(); // how many the amounts make (cooking mode scales them)
   } catch {}
+  // Per-serving sodium (mg) and total sugar (g); NULL = not known yet (older recipes).
+  try {
+    db.prepare('ALTER TABLE recipes ADD COLUMN sodium_mg REAL').run();
+  } catch {}
+  try {
+    db.prepare('ALTER TABLE recipes ADD COLUMN sugar_grams REAL').run();
+  } catch {}
+  try {
+    db.prepare('ALTER TABLE recipes ADD COLUMN serving_unit TEXT').run(); // what one serving is: "לחמנייה", "כף"... (NULL = "מנה")
+  } catch {}
 
   // Seed default tags
   const insertTagStmt = db.prepare('INSERT OR IGNORE INTO tags (name) VALUES (?)');

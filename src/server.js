@@ -16,6 +16,19 @@ if (fs.existsSync('.env')) {
 }
 const PORT = process.env.PORT || 3000;
 
+/** Sodium / sugar per serving: a number ≥ 0, or null when unknown (never a made-up 0). */
+function optionalNutrient(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 10) / 10 : null;
+}
+
+/** What one serving is called ("לחמנייה", "כף"); null means the default "מנה". */
+function cleanServingUnit(value) {
+  const s = String(value ?? '').trim().slice(0, 30);
+  return s || null;
+}
+
 export function createServer(customDb) {
   const db = customDb || getDatabase();
   seedData(db);
@@ -76,7 +89,8 @@ export function createServer(customDb) {
           '.svg': 'image/svg+xml',
           '.png': 'image/png',
           '.jpg': 'image/jpeg',
-          '.css': 'text/css; charset=utf-8'
+          '.css': 'text/css; charset=utf-8',
+          '.txt': 'text/plain; charset=utf-8'
         };
 
         let targetRel = pathname === '/' || pathname === '/index.html'
@@ -192,6 +206,9 @@ export function createServer(customDb) {
           protein_grams = 0, difficulty = 'בינוני', ingredients = [], tags = [],
           is_base_prep = false, servings = null
         } = body;
+        const sodium_mg = optionalNutrient(body.sodium_mg);
+        const sugar_grams = optionalNutrient(body.sugar_grams);
+        const serving_unit = cleanServingUnit(body.serving_unit);
 
         if (!title) {
           sendJson(400, { error: 'Missing title field' });
@@ -201,8 +218,9 @@ export function createServer(customDb) {
         const stmt = db.prepare(`
           INSERT INTO recipes (
             title, description, instructions, source_url, image_url,
-            prep_time_minutes, calories, protein_grams, difficulty, ingredients, tags, is_base_prep, servings
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            prep_time_minutes, calories, protein_grams, difficulty, ingredients, tags, is_base_prep, servings,
+            sodium_mg, sugar_grams, serving_unit
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         stmt.run(
@@ -211,7 +229,8 @@ export function createServer(customDb) {
           typeof ingredients === 'string' ? ingredients : JSON.stringify(ingredients),
           typeof tags === 'string' ? tags : JSON.stringify(tags),
           is_base_prep ? 1 : 0,
-          Number(servings) > 0 ? Math.round(Number(servings)) : null
+          Number(servings) > 0 ? Math.round(Number(servings)) : null,
+          sodium_mg, sugar_grams, serving_unit
         );
 
         const newId = db.prepare('SELECT last_insert_rowid() as id').get().id;
@@ -267,17 +286,22 @@ export function createServer(customDb) {
           const servings = body.servings !== undefined
             ? (Number(body.servings) > 0 ? Math.round(Number(body.servings)) : null)
             : existing.servings;
+          const sodium_mg = body.sodium_mg !== undefined ? optionalNutrient(body.sodium_mg) : existing.sodium_mg;
+          const sugar_grams = body.sugar_grams !== undefined ? optionalNutrient(body.sugar_grams) : existing.sugar_grams;
+          const serving_unit = body.serving_unit !== undefined ? cleanServingUnit(body.serving_unit) : existing.serving_unit;
 
           db.prepare(`
             UPDATE recipes SET
               title = ?, description = ?, instructions = ?, source_url = ?, image_url = ?,
               prep_time_minutes = ?, calories = ?, protein_grams = ?, difficulty = ?,
-              ingredients = ?, tags = ?, is_base_prep = ?, servings = ?
+              ingredients = ?, tags = ?, is_base_prep = ?, servings = ?,
+              sodium_mg = ?, sugar_grams = ?, serving_unit = ?
             WHERE id = ?
           `).run(
             title, description, instructions, source_url, image_url,
             prep_time_minutes, calories, protein_grams, difficulty,
-            ingredients, tags, is_base_prep, servings ?? null, recipeId
+            ingredients, tags, is_base_prep, servings ?? null,
+            sodium_mg ?? null, sugar_grams ?? null, serving_unit ?? null, recipeId
           );
 
           const updated = db.prepare('SELECT * FROM recipes WHERE id = ?').get(recipeId);

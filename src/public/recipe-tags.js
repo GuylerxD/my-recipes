@@ -23,7 +23,9 @@
 
   const IMPORT_PROMPT = `אתה עוזר קולינרי. קבל את הטקסט הבא וחלץ ממנו את המתכון. החזר אך ורק אובייקט JSON עם השדות:
 title (String), description (String, משפט או שניים), ingredients (Array of strings, כל מצרך בפריט נפרד בפורמט "כמות יחידה שם", למשל "2 כוסות קמח" או "1/2 כפית מלח"; מצרך בלי כמות - רק השם), instructions (Array of strings), prep_time_minutes (Number), difficulty ("קל" / "בינוני" / "קשה"),
+servings (Number - לכמה מנות הכמויות, או null אם לא ידוע),
 calories (Number - הערכה למנה אחת, או null אם אי אפשר להעריך), protein_grams (Number - הערכה למנה אחת, או null אם אי אפשר להעריך),
+sodium_mg (Number - נתרן במיליגרם למנה אחת, כולל המלח והמוצרים המלוחים במתכון, או null אם אי אפשר להעריך), sugar_grams (Number - סוכר כולל בגרם למנה אחת, כולל סוכר טבעי מפירות וממוצרי חלב, או null אם אי אפשר להעריך),
 tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתאים: ${PREDEFINED.join(', ')}).
 אל תמציא מצרכים או שלבים שלא מופיעים בטקסט.`;
 
@@ -229,8 +231,18 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
       image_url: firstImage(recipe.image),
       calories: optionalNumber(String(nutrition.calories || '').replace(/[^\d.]/g, ''), v => parseInt(v, 10)),
       protein_grams: optionalNumber(String(nutrition.proteinContent || '').replace(/[^\d.]/g, '')),
+      sodium_mg: sodiumMg(nutrition.sodiumContent),
+      sugar_grams: optionalNumber(String(nutrition.sugarContent || '').replace(/[^\d.]/g, '')),
       servings: decodeEntities([].concat(recipe.recipeYield || [])[0] || '')
     };
+  }
+
+  /** schema.org sodiumContent ("450 mg", "0.45 g", "450") → milligrams, or null. */
+  function sodiumMg(value) {
+    const text = String(value || '').toLowerCase();
+    const n = optionalNumber(text.replace(/[^\d.]/g, ''));
+    if (n === null) return null;
+    return /\d\s*g\b|גרם/.test(text) && !/mg|מ"ג|מ״ג|מיליגרם/.test(text) ? Math.round(n * 1000) : Math.round(n);
   }
 
   /** Number, or null when missing / not a positive number (so the UI can show "unknown"). */
@@ -475,7 +487,7 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
   }
 
   root.RecipeTags = {
-    TAG, PREDEFINED, IMPORT_PROMPT, inferTags, canonicalTag, optionalNumber,
+    TAG, PREDEFINED, IMPORT_PROMPT, inferTags, canonicalTag, optionalNumber, sodiumMg,
     isBlockedPage, extractJsonLdRecipe, isoDurationMinutes, splitIngredient, parseRecipeText,
     importUrlWithGemini
   };

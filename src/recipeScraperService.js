@@ -266,6 +266,9 @@ function sanitizeRecipeOutput(parsed) {
   const prep_time_minutes = optionalNumber(parsed.prep_time_minutes, v => parseInt(v, 10));
   const calories = optionalNumber(parsed.calories, v => parseInt(v, 10));
   const protein_grams = optionalNumber(parsed.protein_grams);
+  const sodium_mg = optionalNumber(parsed.sodium_mg, v => Math.round(parseFloat(v)));
+  const sugar_grams = optionalNumber(parsed.sugar_grams);
+  const servings = optionalNumber(parsed.servings, v => Math.round(parseFloat(v)));
 
   const tags = inferTags(
     { title, ingredients, instructions, protein_grams },
@@ -281,6 +284,9 @@ function sanitizeRecipeOutput(parsed) {
     description: String(parsed.description || '').trim(),
     calories,
     protein_grams,
+    sodium_mg,
+    sugar_grams,
+    servings,
     difficulty: ['קל', 'בינוני', 'קשה'].includes(parsed.difficulty) ? parsed.difficulty : 'בינוני'
   };
 }
@@ -398,6 +404,8 @@ export async function buildFromStructuredRecipe(s, { sourceUrl = '', ogImage = '
     prep_time_minutes: s.prep_time_minutes ?? ai.prep_time_minutes ?? null,
     calories: s.calories ?? ai.calories ?? null,
     protein_grams,
+    sodium_mg: s.sodium_mg ?? ai.sodium_mg ?? null,
+    sugar_grams: s.sugar_grams ?? ai.sugar_grams ?? null,
     difficulty: ai.difficulty || 'בינוני',
     tags: inferTags({ title, ingredients: s.ingredients, instructions: s.instructions, protein_grams }, ai.tags || []),
     image_url: s.image_url || ogImage || '',

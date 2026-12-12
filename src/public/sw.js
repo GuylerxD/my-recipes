@@ -1,7 +1,7 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v21`; // v21: Claude as the main AI, recipe finder, cooking mode
+const CACHE_NAME = `${CACHE_PREFIX}v23`; // v23: sodium & sugar, combined meals, food log → Google Sheets
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './recipe-finder.js?v=1',
   './cook-mode.js?v=1',
   './cooking-tips.js?v=2',
+  './food-log.js?v=1',
   './manifest.json',
   './add-recipe',
   './icons/icon-192.png',

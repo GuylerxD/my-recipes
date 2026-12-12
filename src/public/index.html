@@ -1158,6 +1158,8 @@
       border-radius: 999px;
       padding: var(--space-xs) var(--space-md);
     }
+    .totals-chip.over { color: var(--warn); border-color: currentColor; }
+    .totals-chip.muted { color: var(--text-muted); font-weight: 500; }
     .planner-day-view { display: flex; flex-direction: column; gap: var(--space-md); }
 
     .hero-meal {
@@ -1442,17 +1444,71 @@
     .ff-conf.low { color: var(--warn); }
     .ff-items { display: flex; flex-direction: column; gap: var(--space-sm); }
     .ff-item {
-      display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px 36px; gap: var(--space-sm); align-items: end;
+      display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: var(--space-sm); align-items: start;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-sm);
     }
+    .ff-item .ff-item-name { grid-column: 1; grid-row: 1; min-width: 0; }
+    .ff-item .ff-item-x { grid-column: 2; grid-row: 1; }
+    .ff-nums { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); }
+    .ff-item.ff-item-recipe { grid-template-columns: minmax(0, 1fr) auto 36px; align-items: center; }
+    .ff-item.ff-item-recipe .ff-amount { grid-column: 2; grid-row: 1; }
+    .ff-item.ff-item-recipe .ff-item-x { grid-column: 3; }
+    .ff-item-title { display: flex; align-items: center; gap: var(--space-xs); font-weight: 700; color: var(--text); min-width: 0; }
+    .ff-item-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ff-item-recipe .ff-item-qty { white-space: normal; }
+    .ff-amount { display: inline-flex; align-items: center; gap: var(--space-2xs); border: 1px solid var(--border); border-radius: 999px; background: var(--card-bg); padding: 2px; }
+    .ff-amount-btn {
+      width: 34px; height: 34px; border-radius: 999px; border: 0; background: transparent; color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ff-amount-btn:hover { background: var(--surface); }
+    .ff-amount-val { min-width: 4.5em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ff-amount-val small { font-weight: 500; color: var(--text-muted); }
+    .ff-unit-ask { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-xs); border-top: 1px dashed var(--border); padding-top: var(--space-sm); }
+    .ff-unit-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; font-size: var(--text-sm); }
+    .ff-unit-row .form-control { width: 8.5em; min-height: 38px; padding: var(--space-xs) var(--space-sm); }
+    .ff-unit-row .ff-unit-count { width: 5em; }
+    .ff-add { display: flex; gap: var(--space-sm); flex-wrap: wrap; }
+    .ff-picking {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md); font-size: var(--text-sm);
+    }
+    .ff-eaten { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+    .ff-eaten input { width: 20px; height: 20px; accent-color: var(--primary-text); }
+    .ff-chip-star {
+      background: none; border: 0; color: var(--text-muted); cursor: pointer; width: 34px; height: 40px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ff-chip.pinned .ff-chip-star { color: var(--warn); }
+    .ff-chip.pinned .ff-chip-star .icon { fill: currentColor; }
+    .ff-chip-star + .ff-chip-main { padding-inline-start: 0; }
+    .choose-row {
+      display: flex; gap: var(--space-md); align-items: center; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: var(--space-md); background: var(--card-bg);
+    }
+    .choose-row-actions { display: flex; gap: var(--space-xs); flex-shrink: 0; }
+    @media (max-width: 480px) {
+      .choose-row { flex-wrap: wrap; }
+      .choose-row-actions { width: 100%; justify-content: flex-end; }
+    }
+    .nutrition-fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-md); margin-inline: 0; }
+    .nutrition-fieldset legend { padding: 0 var(--space-xs); margin-bottom: 0; }
+    .nutrition-estimate-row { display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap; margin-top: var(--space-sm); }
+    .form-hint { font-size: var(--text-sm); color: var(--text-muted); }
+    .sheets-steps { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md); background: var(--card-bg); }
+    .sheets-steps summary { cursor: pointer; font-weight: 700; padding: var(--space-xs) 0; }
+    .sheets-steps ol { margin: var(--space-sm) 0; padding-inline-start: var(--space-lg); display: grid; gap: var(--space-sm); font-size: var(--text-sm); line-height: 1.6; }
+    .sheets-steps a { color: var(--primary-text); }
     .ff-item .form-control { min-height: 38px; padding: var(--space-sm) var(--space-sm); }
     .ff-item label { display: flex; flex-direction: column; gap: var(--space-2xs); font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); }
     .ff-item-qty { font-size: var(--text-xs); color: var(--text-muted); margin-top: var(--space-2xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ff-item-x { width: 36px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; }
     .ff-item-x:hover { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
     @media (max-width: 420px) {
-      .ff-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; }
-      .ff-item .ff-item-name { grid-column: 1 / -1; }
+      .ff-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ff-item.ff-item-recipe { grid-template-columns: minmax(0, 1fr) 36px; }
+      .ff-item.ff-item-recipe .ff-item-x { grid-column: 2; }
+      .ff-item.ff-item-recipe .ff-amount { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
     }
     .ff-totals { display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center; }
     .ff-section-label { font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); }
@@ -2231,6 +2287,9 @@
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></symbol>
     <symbol id="i-candy" viewBox="0 0 24 24"><path d="M10 7v10.9" /><path d="M14 6.1V17" /><path d="M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4" /><path d="M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07" /><path d="M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4" /></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-salt" viewBox="0 0 24 24"><path d="M7.5 11h9l-1.2 9.2a1 1 0 0 1-1 .8H9.7a1 1 0 0 1-1-.8z" /><path d="M7.5 11a4.5 4.5 0 0 1 9 0" /><path d="M10.5 6.8h.01" /><path d="M13.5 6.8h.01" /><path d="M12 4.6V3" /></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 9v12" /><path d="M15 9v12" /></symbol>
     <symbol id="i-chef-hat" viewBox="0 0 24 24"><path d="M10 11v5" /><path d="M14 11v5" /><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z" /><path d="M6 16h12" /></symbol>
     <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol>
     <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
@@ -2581,12 +2640,17 @@
         <h2 class="page-title">הגדרות</h2>
         <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-xs);">המתכונים, הקטגוריות והשף</p>
         <div class="settings-links">
+          <button type="button" class="settings-link" onclick="openTrackingModal()"><svg class=icon aria-hidden=true><use href=#i-sheet></use></svg> מעקב תזונה וגוגל שיטס</button>
           <button type="button" class="settings-link" onclick="openCategorizeModal()"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> מיון המתכונים לקטגוריות</button>
           <button type="button" class="settings-link" onclick="openCategoryModal()"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> ניהול קטגוריות</button>
           <button type="button" class="settings-link" onclick="openTagModal()"><svg class=icon aria-hidden=true><use href=#i-tag></use></svg> ניהול תגיות</button>
           <button type="button" class="settings-link" onclick="toggleApiKeyModal()"><svg class=icon aria-hidden=true><use href=#i-key-round></use></svg> מפתח Gemini לשף</button>
           <button type="button" class="settings-link" onclick="resetRecipesToDefault()"><svg class=icon aria-hidden=true><use href=#i-refresh-cw></use></svg> שחזור מתכוני הבסיס</button>
+          <button type="button" class="settings-link" id="btnExportBackup" onclick="exportRecipesBackup()"><svg class=icon aria-hidden=true><use href=#i-download></use></svg> שמירת גיבוי לקובץ</button>
+          <button type="button" class="settings-link" onclick="document.getElementById('backupFileInput').click()"><svg class=icon aria-hidden=true><use href=#i-save></use></svg> טעינת גיבוי מקובץ</button>
+          <input type="file" id="backupFileInput" accept="application/json,.json" style="display: none;" onchange="onBackupFileChosen(event)">
         </div>
+        <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-sm);">המתכונים והתמונות נשמרים במכשיר הזה. גיבוי לקובץ שומר עותק של הכול, כדי שאפשר יהיה להחזיר אותו אם הדפדפן נמחק או במכשיר אחר.</p>
       </div>
       <div class="card">
         <h2 class="page-title">חיבורים לאפליקציות אחרות</h2>
@@ -2598,7 +2662,11 @@
           </div>
           <div style="background: var(--olive-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--olive-border); color: var(--olive-text);">
             <strong>2. The Healing Cabin:</strong> כפתור ״אכלתי <svg class=icon aria-hidden=true><use href=#i-check></use></svg>״ בתפריט של היום<br>
-            שומר את שם המנה, הקלוריות והחלבון ב-<code>healing_cabin_eaten_meals</code>, ובקתת הריפוי (באותו דפדפן) מוסיפה אותם למדדי התזונה. מצרכים ואופן הכנה לא נשלחים.
+            שומר את שם המנה, הקלוריות, החלבון, הנתרן והסוכר ב-<code>healing_cabin_eaten_meals</code>, ובקתת הריפוי (באותו דפדפן) מוסיפה אותם למדדי התזונה. מצרכים ואופן הכנה לא נשלחים.
+          </div>
+          <div style="background: var(--card-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
+            <strong>3. גוגל שיטס (יומן לתזונאית):</strong> כל סימון ״אכלתי״ נשלח לגיליון שלך כשורה לכל פריט: תאריך, ארוחה, כמות, קלוריות, חלבון, נתרן וסוכר. בכל מוצאי שבת הגיליון מכין סיכום שבועי.
+            <button type="button" class="link-btn" style="padding: 0;" onclick="openTrackingModal()">חיבור והגדרות</button>
           </div>
         </div>
       </div>
@@ -2700,14 +2768,6 @@
             <input type="number" id="formPrepTime" class="form-control" min="0" value="15">
           </div>
           <div>
-            <label class="form-label" for="formCalories">קלוריות</label>
-            <input type="number" id="formCalories" class="form-control" min="0" value="250">
-          </div>
-          <div>
-            <label class="form-label" for="formProtein">גרם חלבון</label>
-            <input type="number" step="0.1" id="formProtein" class="form-control" min="0" value="25">
-          </div>
-          <div>
             <label class="form-label" for="formDifficulty">רמת קושי</label>
             <select id="formDifficulty" class="form-control">
               <option value="קל">קל</option>
@@ -2719,7 +2779,48 @@
             <label class="form-label" for="formServings">מספר מנות</label>
             <input type="number" id="formServings" class="form-control" min="1" step="1" placeholder="לא ידוע">
           </div>
+          <div>
+            <label class="form-label" for="formServingUnit">מנה אחת היא</label>
+            <input type="text" id="formServingUnit" class="form-control" list="servingUnitOptions" maxlength="30" placeholder="מנה">
+          </div>
         </div>
+
+        <fieldset class="form-group nutrition-fieldset">
+          <legend class="form-label">ערכים תזונתיים למנה אחת</legend>
+          <div class="form-row">
+            <div>
+              <label class="form-label" for="formCalories">קלוריות</label>
+              <input type="number" id="formCalories" class="form-control" min="0" value="250" inputmode="numeric">
+            </div>
+            <div>
+              <label class="form-label" for="formProtein">חלבון (ג׳)</label>
+              <input type="number" step="0.1" id="formProtein" class="form-control" min="0" value="25" inputmode="decimal">
+            </div>
+            <div>
+              <label class="form-label" for="formSodium">נתרן (מ״ג)</label>
+              <input type="number" step="1" id="formSodium" class="form-control" min="0" placeholder="לא ידוע" inputmode="numeric">
+            </div>
+            <div>
+              <label class="form-label" for="formSugar">סוכר (ג׳)</label>
+              <input type="number" step="0.1" id="formSugar" class="form-control" min="0" placeholder="לא ידוע" inputmode="decimal">
+            </div>
+          </div>
+          <div class="nutrition-estimate-row">
+            <button type="button" class="btn btn-outline btn-sm" id="btnEstimateNutrition" onclick="estimateFormNutrition()"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף יחשב לפי המצרכים</button>
+            <span id="formNutritionStatus" class="form-hint" aria-live="polite"></span>
+          </div>
+        </fieldset>
+        <datalist id="servingUnitOptions">
+          <option value="מנה"></option>
+          <option value="לחמנייה"></option>
+          <option value="פרוסה"></option>
+          <option value="כף"></option>
+          <option value="כוס"></option>
+          <option value="יחידה"></option>
+          <option value="קציצה"></option>
+          <option value="מאפין"></option>
+          <option value="קערה"></option>
+        </datalist>
 
         <div class="form-row form-group">
           <div>
@@ -2809,6 +2910,8 @@
           <span id="detailTime"></span>
           <span id="detailCalories"></span>
           <span id="detailProtein"></span>
+          <span id="detailSodium"></span>
+          <span id="detailSugar"></span>
           <span id="detailDifficulty"></span>
         </div>
 
@@ -2889,6 +2992,83 @@
       <div style="display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-lg);">
         <button class="btn btn-outline" onclick="document.getElementById('quickAssignSlotModal').classList.remove('open')">ביטול</button>
         <button class="btn btn-primary" id="quickAssignConfirm" onclick="confirmQuickAssign()">שיבוץ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUTRITION TRACKING (daily targets, Google Sheets, sodium & sugar for saved recipes) -->
+  <div id="trackingModal" class="modal-overlay" onclick="if (event.target === this) closeTrackingModal()">
+    <div class="modal-content" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-sheet></use></svg> מעקב תזונה</h2>
+        <button class="close-btn" onclick="closeTrackingModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+      </div>
+
+      <section class="ai-settings-section">
+        <h3 class="ai-settings-title">יעדים יומיים</h3>
+        <p class="ai-settings-note">לא חובה. כדאי לקבוע אותם עם התזונאית. במסך היומי יופיע כמה כבר נאכל מול היעד, והסיכום השבועי בגיליון יראה באילו ימים עברת אותו.</p>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="targetCalories">קלוריות</label>
+            <input type="number" id="targetCalories" class="form-control" min="0" step="10" inputmode="numeric" placeholder="ללא">
+          </div>
+          <div>
+            <label class="form-label" for="targetProtein">חלבון (ג׳, לפחות)</label>
+            <input type="number" id="targetProtein" class="form-control" min="0" step="1" inputmode="numeric" placeholder="ללא">
+          </div>
+          <div>
+            <label class="form-label" for="targetSodium">נתרן (מ״ג, עד)</label>
+            <input type="number" id="targetSodium" class="form-control" min="0" step="50" inputmode="numeric" placeholder="למשל 2300">
+          </div>
+          <div>
+            <label class="form-label" for="targetSugar">סוכר (ג׳, עד)</label>
+            <input type="number" id="targetSugar" class="form-control" min="0" step="1" inputmode="numeric" placeholder="ללא">
+          </div>
+        </div>
+        <div class="ai-settings-actions">
+          <button class="btn btn-outline btn-sm" onclick="saveTrackingTargets()">שמירת היעדים</button>
+        </div>
+      </section>
+
+      <section class="ai-settings-section">
+        <h3 class="ai-settings-title">גוגל שיטס · יומן לתזונאית</h3>
+        <p class="ai-settings-note">כל ״אכלתי״ נכנס לגיליון שלך מיד (שורה לכל פריט), ובכל מוצאי שבת בשעה 21:00 הגיליון מכין לשונית עם סיכום השבוע. משתפים את הגיליון עם התזונאית פעם אחת.</p>
+        <details class="sheets-steps" id="sheetsSteps">
+          <summary>איך מחברים (פעם אחת, בערך 5 דקות)</summary>
+          <ol>
+            <li>פותחים גיליון חדש: <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>, ונותנים לו שם, למשל ״יומן תזונה״.</li>
+            <li>בתפריט: <b>תוספים ← Apps Script</b> (באנגלית: Extensions ← Apps Script).</li>
+            <li>מוחקים את מה שכתוב שם, ומדביקים את הקוד: <button type="button" class="btn btn-outline btn-sm" id="btnCopySheetsScript" onclick="copySheetsScript()">העתקת הקוד</button> ואז שומרים (סמל הדיסקט).</li>
+            <li>למעלה בוחרים את הפונקציה <code>setup</code> ולוחצים <b>הפעלה</b> (Run). גוגל תבקש הרשאה: בוחרים את החשבון, ״מתקדם״ ← ״מעבר לפרויקט״ ← ״אישור״. זה מכין את הגיליון ואת הסיכום של מוצאי שבת.</li>
+            <li><b>פריסה ← פריסה חדשה</b> (Deploy ← New deployment). בגלגל השיניים בוחרים <b>Web app</b>. ״הפעלה בתור״: אני. ״למי יש גישה״: <b>כל אחד</b> (Anyone). לוחצים פריסה ומעתיקים את כתובת ה-Web app.</li>
+            <li>מדביקים את הכתובת כאן למטה ולוחצים ״שמירה ובדיקה״.</li>
+            <li>משתפים את הגיליון עם התזונאית (כפתור ״שיתוף״, הרשאת צפייה).</li>
+          </ol>
+          <p class="ai-settings-note">הכתובת מאפשרת רק להוסיף שורות לגיליון. אי אפשר לקרוא דרכה את הנתונים, ומי שאין לו הרשאה לגיליון לא יראה אותו.</p>
+        </details>
+        <div class="form-group">
+          <label class="form-label" for="sheetsUrlInput">כתובת ה-Web app</label>
+          <input type="url" id="sheetsUrlInput" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" dir="ltr">
+        </div>
+        <div id="sheetsStatus" class="ai-settings-status" aria-live="polite"></div>
+        <div class="ai-settings-actions">
+          <button class="btn btn-primary btn-sm" id="btnSaveSheets" onclick="saveSheetsConnection()">שמירה ובדיקה</button>
+          <button class="btn btn-outline btn-sm" id="btnResendSheets" onclick="resendAllToSheet()">שליחת כל היומן מחדש</button>
+          <button class="btn btn-outline btn-sm" id="btnDisconnectSheets" onclick="disconnectSheets()">ניתוק</button>
+        </div>
+      </section>
+
+      <section class="ai-settings-section">
+        <h3 class="ai-settings-title">נתרן וסוכר במתכונים השמורים</h3>
+        <p class="ai-settings-note" id="trackBackfillNote"></p>
+        <div id="trackBackfillStatus" class="ai-settings-status" aria-live="polite"></div>
+        <div class="ai-settings-actions">
+          <button class="btn btn-outline btn-sm" id="btnBackfillNutrition" onclick="backfillRecipeNutrition()"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף ישלים את מה שחסר</button>
+        </div>
+      </section>
+
+      <div style="display: flex; justify-content: flex-end; gap: var(--space-sm);">
+        <button class="btn btn-outline" onclick="closeTrackingModal()">סגירה</button>
       </div>
     </div>
   </div>
@@ -3115,6 +3295,7 @@
   <script src="recipe-finder.js?v=1"></script>
   <script src="cook-mode.js?v=1"></script>
   <script src="cooking-tips.js?v=2"></script>
+  <script src="food-log.js?v=1"></script>
   <script>
     // =========================================================
     // CORE CONSTANTS & SEEDS
@@ -4253,55 +4434,187 @@
       return [];
     }
 
-    // One copy only: localStorage (~5MB) is shared with The Healing Cabin on the same origin.
-    // Older versions also wrote _v7 and my_recipes_db; those copies are dropped once v8 is saved.
+    // =========================================================
+    // RECIPE LIBRARY STORAGE — IndexedDB (hundreds of MB), one JSON record.
+    // Older versions kept it in localStorage (~5MB, shared with The Healing Cabin on the
+    // same origin). On first load it is copied here, read back, and only then removed there.
+    // If IndexedDB can't be opened at all, the library stays in localStorage as before.
+    // =========================================================
     var RECIPES_DB_KEY = 'my_recipes_db_v8';
     var LEGACY_RECIPES_DB_KEYS = ['my_recipes_db_v7', 'my_recipes_db'];
+    const RECIPE_IDB_NAME = 'myRecipesLibrary';
+    const RECIPE_IDB_STORE = 'library';
+    const RECIPE_IDB_KEY = 'recipes';
+    let recipeDbPromise = null;
+    let recipeStoreMode = 'idb';      // 'idb' | 'local' (IndexedDB unavailable) | 'blocked' (read failed: never overwrite)
+    let recipeLibraryReady = false;
+    let pendingRecipesJson = null;
+    let recipeWriteRunning = false;
 
-    function getStoredRecipes() {
-      try {
-        const stored = localStorage.getItem(RECIPES_DB_KEY) || localStorage.getItem('my_recipes_db_v7');
-        if (stored) {
-          const list = JSON.parse(stored);
-          // Migrate: make sure v8 holds the data, then the legacy copies are removed by saveStoredRecipes
-          const hasLegacy = LEGACY_RECIPES_DB_KEYS.some(k => localStorage.getItem(k) !== null);
-          // Any saved array is the user's data, even a short or empty one; never replace it with defaults.
-          if (Array.isArray(list)) {
-            let updated = false;
-            list.forEach(r => {
-              const smartImg = getSmartRecipeImage(r);
-              if (r.image_url !== smartImg) {
-                r.image_url = smartImg;
-                updated = true;
-              }
-            });
-            // Offer each built-in base prep once; if the user deletes it later, don't bring it back.
-            let offeredDefaults = [];
-            try { offeredDefaults = JSON.parse(localStorage.getItem('my_recipes_offered_defaults') || '[]'); } catch {}
-            let offeredChanged = false;
-            DEFAULT_RECIPES.forEach(defR => {
-              if (!defR.is_base_prep || offeredDefaults.includes(defR.id)) return;
-              if (!list.some(r => r.id === defR.id || r.title === defR.title)) {
-                list.push(defR);
-                updated = true;
-              }
-              offeredDefaults.push(defR.id);
-              offeredChanged = true;
-            });
-            if (offeredChanged) {
-              try { localStorage.setItem('my_recipes_offered_defaults', JSON.stringify(offeredDefaults)); } catch {}
-            }
-            if (updated || hasLegacy) saveStoredRecipes(list);
-            return list;
-          }
-        }
-      } catch (e) {}
-      saveStoredRecipes(DEFAULT_RECIPES);
-      return DEFAULT_RECIPES;
+    function openRecipeDb() {
+      if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB לא נתמך בדפדפן הזה'));
+      if (!recipeDbPromise) {
+        recipeDbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(RECIPE_IDB_NAME, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore(RECIPE_IDB_STORE);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        recipeDbPromise.catch(() => { recipeDbPromise = null; });
+      }
+      return recipeDbPromise;
     }
 
+    async function recipeDbRequest(mode, fn) {
+      const db = await openRecipeDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(RECIPE_IDB_STORE, mode);
+        const req = fn(tx.objectStore(RECIPE_IDB_STORE));
+        tx.oncomplete = () => resolve(req.result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('הכתיבה בוטלה'));
+      });
+    }
+
+    function readLegacyRecipesJson() {
+      try { return localStorage.getItem(RECIPES_DB_KEY) || localStorage.getItem('my_recipes_db_v7'); } catch { return null; }
+    }
+
+    function removeLegacyRecipeCopies() {
+      [RECIPES_DB_KEY, ...LEGACY_RECIPES_DB_KEYS].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+    }
+
+    /** Loads the library (called once at startup). Never replaces saved data with defaults. */
+    async function loadStoredRecipes() {
+      let json = null;
+      try {
+        await openRecipeDb();
+      } catch (e) {
+        console.warn('IndexedDB unavailable, recipes stay in localStorage:', e);
+        recipeStoreMode = 'local';
+      }
+
+      if (recipeStoreMode === 'idb') {
+        try {
+          json = await recipeDbRequest('readonly', store => store.get(RECIPE_IDB_KEY));
+        } catch (e) {
+          // The library exists but couldn't be read: show what we can, and don't save over it.
+          console.warn('Recipes could not be read from IndexedDB:', e);
+          recipeStoreMode = 'blocked';
+          showToast('לא הצלחנו לקרוא את המתכונים מהמכשיר. שינויים לא יישמרו עד שתפתחי את האפליקציה מחדש.', { type: 'error', duration: 10000 });
+        }
+        if (recipeStoreMode === 'idb') {
+          if (typeof json === 'string') {
+            removeLegacyRecipeCopies(); // leftovers, e.g. written by an older cached version
+          } else {
+            json = await migrateRecipesFromLocalStorage();
+          }
+        }
+      }
+      if (recipeStoreMode !== 'idb' && typeof json !== 'string') json = readLegacyRecipesJson();
+
+      let list = null;
+      try { list = json ? JSON.parse(json) : null; } catch {}
+      recipeLibraryReady = true;
+      if (!Array.isArray(list)) {
+        // Nothing saved yet → start from the defaults. Saved but unreadable → keep it, don't overwrite.
+        if (json) recipeStoreMode = 'blocked';
+        else saveStoredRecipes(DEFAULT_RECIPES);
+        return [...DEFAULT_RECIPES];
+      }
+      if (normalizeStoredRecipes(list)) saveStoredRecipes(list);
+      requestPersistentStorage();
+      return list;
+    }
+
+    /** Copies the localStorage library into IndexedDB, verifies it, then frees localStorage. */
+    async function migrateRecipesFromLocalStorage() {
+      const legacy = readLegacyRecipesJson();
+      if (!legacy) return null;
+      try {
+        await recipeDbRequest('readwrite', store => store.put(legacy, RECIPE_IDB_KEY));
+        const check = await recipeDbRequest('readonly', store => store.get(RECIPE_IDB_KEY));
+        if (check === legacy) removeLegacyRecipeCopies();
+        else recipeStoreMode = 'local';
+      } catch (e) {
+        console.warn('Recipe migration to IndexedDB failed, staying in localStorage:', e);
+        recipeStoreMode = 'local';
+      }
+      return legacy;
+    }
+
+    /** Smart images + the built-in base preps offered once. Returns true if the list changed. */
+    function normalizeStoredRecipes(list) {
+      let updated = false;
+      list.forEach(r => {
+        const smartImg = getSmartRecipeImage(r);
+        if (r.image_url !== smartImg) {
+          r.image_url = smartImg;
+          updated = true;
+        }
+      });
+      // Offer each built-in base prep once; if the user deletes it later, don't bring it back.
+      let offeredDefaults = [];
+      try { offeredDefaults = JSON.parse(localStorage.getItem('my_recipes_offered_defaults') || '[]'); } catch {}
+      let offeredChanged = false;
+      DEFAULT_RECIPES.forEach(defR => {
+        if (!defR.is_base_prep || offeredDefaults.includes(defR.id)) return;
+        if (!list.some(r => r.id === defR.id || r.title === defR.title)) {
+          list.push(defR);
+          updated = true;
+        }
+        offeredDefaults.push(defR.id);
+        offeredChanged = true;
+      });
+      if (offeredChanged) {
+        try { localStorage.setItem('my_recipes_offered_defaults', JSON.stringify(offeredDefaults)); } catch {}
+      }
+      return updated;
+    }
+
+    /** Asks the browser not to clear this site's data when the device runs low on space. */
+    function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
+        }
+      } catch {}
+    }
+
+    /** Saves the whole library. The snapshot is taken now; writes run in order, only the latest is kept. */
     function saveStoredRecipes(recipes) {
+      // Before the library is loaded, allRecipes is still empty: writing it would wipe the saved one.
+      if (!recipeLibraryReady) { console.warn('Recipes not saved: the library is still loading'); return false; }
+      if (recipeStoreMode === 'blocked') return false;
       const json = JSON.stringify(recipes);
+      if (recipeStoreMode === 'local') return saveRecipesToLocalStorage(json);
+      pendingRecipesJson = json;
+      if (!recipeWriteRunning) flushRecipeWrites();
+      return true;
+    }
+
+    async function flushRecipeWrites() {
+      recipeWriteRunning = true;
+      try {
+        while (pendingRecipesJson !== null) {
+          const json = pendingRecipesJson;
+          pendingRecipesJson = null;
+          try {
+            await recipeDbRequest('readwrite', store => store.put(json, RECIPE_IDB_KEY));
+          } catch (e) {
+            console.warn('Recipes could not be saved to IndexedDB:', e);
+            const full = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
+            showToast(full
+              ? 'האחסון במכשיר מלא, המתכונים לא נשמרו. כדאי לפנות מקום במכשיר ולנסות שוב.'
+              : 'המתכונים לא נשמרו במכשיר. נסי שוב.', { type: 'error', duration: 8000 });
+          }
+        }
+      } finally {
+        recipeWriteRunning = false;
+      }
+    }
+
+    function saveRecipesToLocalStorage(json) {
       try {
         localStorage.setItem(RECIPES_DB_KEY, json);
       } catch (e) {
@@ -4316,6 +4629,127 @@
       }
       LEGACY_RECIPES_DB_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch {} });
       return true;
+    }
+
+    // =========================================================
+    // BACKUP — one JSON file with every recipe and the user's own photos (as data URLs).
+    // =========================================================
+    const BACKUP_APP_ID = 'my-recipes';
+    const recipesCount = n => n === 1 ? 'מתכון אחד' : `${n} מתכונים`;
+    const photosCount = n => n === 1 ? 'תמונה אחת' : `${n} תמונות`;
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function readAllCustomPhotos() {
+      const db = await openPhotoDb();
+      return new Promise((resolve, reject) => {
+        const out = [];
+        const tx = db.transaction(PHOTO_STORE, 'readonly');
+        const req = tx.objectStore(PHOTO_STORE).openCursor();
+        req.onsuccess = () => {
+          const cursor = req.result;
+          if (!cursor) return;
+          if (cursor.value instanceof Blob) out.push({ key: String(cursor.key), blob: cursor.value });
+          cursor.continue();
+        };
+        tx.oncomplete = () => resolve(out);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function exportRecipesBackup() {
+      const btn = document.getElementById('btnExportBackup');
+      if (btn) btn.disabled = true;
+      try {
+        const photos = {};
+        try {
+          for (const { key, blob } of await readAllCustomPhotos()) photos[key] = await blobToDataUrl(blob);
+        } catch (e) {
+          console.warn('Photos left out of the backup:', e);
+        }
+        const backup = {
+          app: BACKUP_APP_ID,
+          version: 1,
+          exported_at: new Date().toISOString(),
+          recipes: allRecipes,
+          photos
+        };
+        const file = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = `my-recipes-backup-${new Date().toLocaleDateString('en-CA')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        const photoCount = Object.keys(photos).length;
+        showToast(`הגיבוי נשמר: ${recipesCount(allRecipes.length)}${photoCount ? ` ו${photosCount(photoCount)}` : ''}`);
+      } catch (e) {
+        showToast('לא הצלחנו ליצור את קובץ הגיבוי. נסי שוב.', { type: 'error' });
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function onBackupFileChosen(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+
+      let data;
+      try { data = JSON.parse(await file.text()); } catch {
+        showToast('הקובץ הזה לא נראה כמו גיבוי של האפליקציה.', { type: 'error' });
+        return;
+      }
+      const recipes = Array.isArray(data) ? data : (data && data.app === BACKUP_APP_ID && Array.isArray(data.recipes) ? data.recipes : null);
+      const valid = recipes && recipes.filter(r => r && typeof r === 'object' && r.id != null && r.title);
+      if (!valid || !valid.length) {
+        showToast('הקובץ הזה לא נראה כמו גיבוי של האפליקציה.', { type: 'error' });
+        return;
+      }
+
+      const existingIds = new Set(allRecipes.map(r => String(r.id)));
+      const replaced = valid.filter(r => existingIds.has(String(r.id))).length;
+      const added = valid.length - replaced;
+      const lines = [`בגיבוי יש ${recipesCount(valid.length)}.`];
+      if (added) lines.push(`חדשים שיתווספו: ${added}.`);
+      if (replaced) lines.push(`כבר קיימים, ויוחלפו בגרסה מהגיבוי: ${replaced}.`);
+      lines.push('מתכונים שלא נמצאים בגיבוי יישארו כמו שהם. לשחזר?');
+      const msg = lines.join('\n');
+      if (!confirm(msg)) return;
+
+      const byId = new Map(valid.map(r => [String(r.id), r]));
+      allRecipes = [
+        ...allRecipes.map(r => byId.get(String(r.id)) || r),
+        ...valid.filter(r => !existingIds.has(String(r.id)))
+      ];
+      saveStoredRecipes(allRecipes);
+
+      let photoCount = 0;
+      const photos = (data && data.photos && typeof data.photos === 'object') ? data.photos : {};
+      for (const [key, dataUrl] of Object.entries(photos)) {
+        if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) continue;
+        try {
+          const blob = await (await fetch(dataUrl)).blob();
+          await setCustomPhoto(key, blob);
+          photoCount++;
+        } catch (e) {
+          console.warn('Photo not restored:', key, e);
+        }
+      }
+
+      applyGalleryFilters();
+      renderNinjaAirFryerCarousel();
+      loadWhatToCook();
+      showToast(`שוחזרו מהגיבוי: ${recipesCount(valid.length)}${photoCount ? ` ו${photosCount(photoCount)}` : ''}`);
     }
 
     async function resetRecipesToDefault() {
@@ -4652,16 +5086,471 @@
       if (Number(recipe.prep_time_minutes)) parts.push(`<span>${PLANNER_ICONS.clock}${Number(recipe.prep_time_minutes)} דק׳</span>`);
       parts.push(`<span>${PLANNER_ICONS.protein}${Number(recipe.protein_grams) || 0} ג׳ חלבון</span>`);
       parts.push(`<span>${PLANNER_ICONS.flame}${Number(recipe.calories) || 0} קל׳</span>`);
+      if (FoodLog.optNum(recipe.sodium_mg) !== null) parts.push(`<span>${icon('salt')}${FoodLog.formatValue('sodium_mg', recipe.sodium_mg)} מ״ג נתרן</span>`);
+      if (FoodLog.optNum(recipe.sugar_grams) !== null) parts.push(`<span>${icon('candy')}${FoodLog.formatValue('sugar_grams', recipe.sugar_grams)} ג׳ סוכר</span>`);
       return parts.join('');
+    }
+
+    /** "450 קל׳ · 20 ג׳ חלבון · 600 מ״ג נתרן · 8 ג׳ סוכר" (unknown sodium / sugar left out). */
+    function mealMetaLine(recipe) {
+      return FoodLog.nutrientLine(recipe, { skipUnknown: true });
+    }
+
+    /**
+     * Day totals chips: meals planned, then each nutrient (against the daily target when one is set).
+     * `meals`: the slot contents (recipes and free-text entries) of one day.
+     */
+    function dayTotalsHtml(meals, mealCount) {
+      const totals = FoodLog.sumNutrients(meals);
+      const targets = FoodLog.getTargets();
+      const chips = FoodLog.NUTRIENTS.map(({ key, label, unit }) => {
+        const value = totals[key];
+        if (value === null) {
+          return `<span class="totals-chip muted" title="אין נתונים על ${label} במנות האלה. אפשר להשלים בהגדרות ← מעקב תזונה.">${label} ?</span>`;
+        }
+        const partial = totals.missing.includes(key);
+        const shown = `${FoodLog.formatValue(key, value)}${partial ? '+' : ''}`;
+        const target = targets[key] ? ` / ${FoodLog.formatValue(key, targets[key])}` : '';
+        const over = FoodLog.isOverTarget(key, value, targets);
+        const text = key === 'calories' ? `${shown}${target} קל׳` : `${shown}${target} ${unit} ${label}`;
+        const title = [partial ? `בחלק מהמנות אין נתונים על ${label}, אז הסכום חלקי` : '', over ? 'מעל היעד היומי' : ''].filter(Boolean).join(' · ');
+        return `<span class="totals-chip${over ? ' over' : ''}"${title ? ` title="${escapeHtml(title)}"` : ''}>${escapeHtml(text)}</span>`;
+      }).join('');
+      return `<span class="totals-chip">${meals.length} מתוך ${mealCount} ארוחות</span>${chips}`;
+    }
+
+    // =========================================================
+    // NUTRITION TRACKING — sodium & sugar, serving units, combined meals
+    // A recipe's values are per one serving; `serving_unit` names it ("לחמנייה", "כף"; empty = "מנה").
+    // A combined meal is a free-text slot whose items may point at recipes:
+    //   { recipeId, amount, unit, name, quantity, calories, protein_grams, sodium_mg, sugar_grams }
+    // =========================================================
+    function servingUnitOf(recipe) {
+      return String(recipe && recipe.serving_unit || '').trim() || 'מנה';
+    }
+
+    /** A recipe in a meal: `amount` servings of it, values scaled from its per-serving numbers. */
+    function recipeMealItem(recipe, amount = 1) {
+      const unit = servingUnitOf(recipe);
+      const a = FoodLog.optNum(amount) || 1;
+      return {
+        recipeId: String(recipe.id),
+        amount: a,
+        unit,
+        name: String(recipe.title || '').slice(0, 80),
+        quantity: FoodLog.amountLabel(unit, a),
+        ...FoodLog.scaleNutrients(recipe, a)
+      };
+    }
+
+    /** Recipe items recomputed from the library (values change when the recipe is edited). */
+    function refreshRecipeItems(items) {
+      return (items || []).map(it => {
+        if (!it || !it.recipeId) return it;
+        const recipe = allRecipes.find(r => String(r.id) === String(it.recipeId));
+        return recipe ? recipeMealItem(recipe, it.amount) : it;
+      });
+    }
+
+    /**
+     * Updates some fields of a saved recipe: library, planner copies, server (when running locally).
+     * `persist: false` lets a batch save the library once at the end.
+     */
+    function updateRecipeFields(id, fields, { persist = true } = {}) {
+      const current = allRecipes.find(r => String(r.id) === String(id));
+      if (!current) return null;
+      const updated = { ...current, ...fields };
+      allRecipes = allRecipes.map(r => String(r.id) === String(id) ? updated : r);
+      for (const k in weeklyPlan) {
+        const s = weeklyPlan[k];
+        if (s && !isFreeformSlot(s) && (String(s.id) === String(id) || String(s.recipeId) === String(id))) {
+          weeklyPlan[k] = { ...s, ...fields };
+        }
+      }
+      if (persist) {
+        saveStoredPlan(weeklyPlan);
+        saveStoredRecipes(allRecipes);
+      }
+      if (backendAvailable && /^\d+$/.test(String(id))) {
+        fetch(`/api/recipes/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(fields)
+        }).catch(() => {});
+      }
+      return updated;
+    }
+
+    // ---------- AI: per-serving values of saved recipes ----------
+    const RECIPE_NUTRITION_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        recipes: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              id: { type: 'STRING' },
+              servings: { type: 'INTEGER' },
+              calories: { type: 'INTEGER' },
+              protein_grams: { type: 'NUMBER' },
+              sodium_mg: { type: 'INTEGER' },
+              sugar_grams: { type: 'NUMBER' }
+            },
+            required: ['id', 'servings', 'calories', 'protein_grams', 'sodium_mg', 'sugar_grams']
+          }
+        }
+      },
+      required: ['recipes']
+    };
+
+    const RECIPE_NUTRITION_SYSTEM = `אתה תזונאי שמחשב ערכים תזונתיים של מתכונים ביתיים לפי המצרכים והכמויות. המשתמשת גרה בישראל: מוצרים לפי הגרסה הישראלית (תנובה, שטראוס, אסם וכו').
+לכל מתכון ברשימה החזר אובייקט עם ה-id המדויק שלו:
+1. servings: כמה יחידות (מסוג "יחידה" שכתוב במתכון) יוצאות מכל הכמויות. אם כתוב "יחידות במתכון" — החזר בדיוק את המספר הזה. אחרת הערך מספר סביר.
+2. calories, protein_grams, sodium_mg, sugar_grams: לכל יחידה אחת (כל המתכון חלקי servings). מספר אחד סביר, לא טווח.
+3. sodium_mg: נתרן במיליגרם — כולל מלח שהוסף (כפית מלח ≈ 2300 מ״ג נתרן, קורט ≈ 150), גבינות, רטבים, ציר, רוטב סויה, לחם ומוצרים מעובדים. אם לא כתובה כמות מלח אבל כתוב "מלח" — הנח כמות ביתית רגילה.
+4. sugar_grams: סוכר כולל בגרם — גם סוכר טבעי (פירות, חלב, ירקות) וגם סוכר מוסף, דבש, סילאן וסירופים.`;
+
+    function recipeNutritionLine(r) {
+      const ings = getRecipeIngredients(r)
+        .map(i => (typeof i === 'string' ? i : [i.amount, i.unit, i.name].filter(Boolean).join(' ')).trim())
+        .filter(Boolean);
+      const servings = FoodLog.optNum(r.servings);
+      return [
+        `id: ${r.id}`,
+        `שם: ${r.title || ''}`,
+        `יחידה: ${servingUnitOf(r)}`,
+        servings ? `יחידות במתכון: ${servings}` : 'יחידות במתכון: לא ידוע',
+        `מצרכים: ${ings.join('; ') || 'לא פורטו'}`
+      ].join('\n');
+    }
+
+    /** Asks the AI for per-serving values. Returns Map(id → { servings, calories, protein_grams, sodium_mg, sugar_grams }). */
+    async function estimateRecipesNutrition(recipes) {
+      const list = recipes.filter(Boolean);
+      if (list.length === 0) return new Map();
+      const { data } = await aiJson({
+        system: RECIPE_NUTRITION_SYSTEM,
+        contents: [{ role: 'user', parts: [{ text: list.map(recipeNutritionLine).join('\n\n---\n\n') }] }],
+        schema: RECIPE_NUTRITION_SCHEMA,
+        maxTokens: 4000,
+        gemini: { temperature: 0.2, rounds: 2, timeoutMs: 40000, deadlineMs: 70000 }
+      });
+      const out = new Map();
+      (Array.isArray(data?.recipes) ? data.recipes : []).forEach(v => {
+        if (!v || v.id === undefined) return;
+        const servings = Math.round(FoodLog.optNum(v.servings) || 0);
+        out.set(String(v.id), { ...FoodLog.pickNutrients(v), servings: servings > 0 ? servings : null });
+      });
+      return out;
+    }
+
+    /** The recipe form's "השף יחשב לפי המצרכים": fills the four values (and servings when empty). */
+    async function estimateFormNutrition() {
+      const status = document.getElementById('formNutritionStatus');
+      const btn = document.getElementById('btnEstimateNutrition');
+      const title = document.getElementById('formTitle').value.trim();
+      const ingredients = [...document.querySelectorAll('#ingredientsContainer .ingredient-row')].map(row => ({
+        name: row.querySelector('.ing-name').value.trim(),
+        amount: row.querySelector('.ing-amount').value.trim(),
+        unit: row.querySelector('.ing-unit').value.trim()
+      })).filter(i => i.name);
+      if (ingredients.length === 0) {
+        status.textContent = 'צריך קודם למלא מצרכים.';
+        return;
+      }
+      if (!hasAiKey()) {
+        status.innerHTML = `צריך לחבר מפתח AI. <button type="button" class="link-btn" style="padding: 0;" onclick="toggleApiKeyModal()">הגדרות AI</button>`;
+        return;
+      }
+      const servingsRaw = parseInt(document.getElementById('formServings').value, 10);
+      const draft = {
+        id: 'form',
+        title,
+        ingredients,
+        servings: servingsRaw > 0 ? servingsRaw : null,
+        serving_unit: document.getElementById('formServingUnit').value.trim()
+      };
+      btn.disabled = true;
+      status.textContent = 'השף מחשב...';
+      try {
+        const v = (await estimateRecipesNutrition([draft])).get('form');
+        if (!v) throw new Error('השף לא החזיר ערכים. נסי שוב.');
+        document.getElementById('formCalories').value = v.calories;
+        document.getElementById('formProtein').value = v.protein_grams;
+        document.getElementById('formSodium').value = v.sodium_mg ?? '';
+        document.getElementById('formSugar').value = v.sugar_grams ?? '';
+        if (!draft.servings && v.servings) document.getElementById('formServings').value = v.servings;
+        status.textContent = `מילאתי הערכה ל${servingUnitOf(draft)} אחת. אפשר לתקן לפני השמירה.`;
+      } catch (err) {
+        status.textContent = err.message || 'השף לא ענה. נסי שוב בעוד רגע.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /** Recipes still missing sodium or sugar (or with no calories at all). */
+    function recipesMissingNutrition() {
+      return allRecipes.filter(r => r && r.title && (
+        FoodLog.optNum(r.sodium_mg) === null || FoodLog.optNum(r.sugar_grams) === null || !(Number(r.calories) > 0)
+      ));
+    }
+
+    let nutritionBackfillRunning = false;
+
+    /** Settings → "השלמת נתרן וסוכר": fills only what's missing, 8 recipes per AI call. */
+    async function backfillRecipeNutrition() {
+      if (nutritionBackfillRunning) return;
+      const status = document.getElementById('trackBackfillStatus');
+      const btn = document.getElementById('btnBackfillNutrition');
+      const todo = recipesMissingNutrition();
+      if (todo.length === 0) {
+        status.textContent = 'לכל המתכונים כבר יש נתרן וסוכר.';
+        return;
+      }
+      if (!hasAiKey()) {
+        status.innerHTML = `צריך לחבר מפתח AI. <button type="button" class="link-btn" style="padding: 0;" onclick="toggleApiKeyModal()">הגדרות AI</button>`;
+        return;
+      }
+      nutritionBackfillRunning = true;
+      btn.disabled = true;
+      let done = 0;
+      let failed = 0;
+      try {
+        for (let i = 0; i < todo.length; i += 8) {
+          const batch = todo.slice(i, i + 8);
+          status.textContent = `משלימה ערכים... ${done} מתוך ${todo.length}`;
+          let results;
+          try {
+            results = await estimateRecipesNutrition(batch);
+          } catch (err) {
+            failed += batch.length;
+            if (isAiKeyProblem(err)) throw err;
+            continue;
+          }
+          batch.forEach(r => {
+            const v = results.get(String(r.id));
+            if (!v) { failed++; return; }
+            const fields = {};
+            if (FoodLog.optNum(r.sodium_mg) === null && v.sodium_mg !== null) fields.sodium_mg = Math.round(v.sodium_mg);
+            if (FoodLog.optNum(r.sugar_grams) === null && v.sugar_grams !== null) fields.sugar_grams = round1(v.sugar_grams);
+            if (!(Number(r.calories) > 0)) {
+              fields.calories = Math.round(v.calories);
+              if (!(Number(r.protein_grams) > 0)) fields.protein_grams = round1(v.protein_grams);
+            }
+            if (!FoodLog.optNum(r.servings) && v.servings) fields.servings = v.servings;
+            if (Object.keys(fields).length) updateRecipeFields(r.id, fields, { persist: false });
+            done++;
+          });
+          saveStoredPlan(weeklyPlan);
+          saveStoredRecipes(allRecipes);
+        }
+        status.textContent = failed
+          ? `השלמתי ${done} מתכונים. ${failed} לא הצליחו, אפשר ללחוץ שוב.`
+          : `השלמתי ערכים ל-${done} מתכונים. אלה הערכות, ואפשר לתקן כל מתכון בעריכה.`;
+      } catch (err) {
+        status.textContent = err.message || 'השף לא ענה. נסי שוב בעוד רגע.';
+      } finally {
+        nutritionBackfillRunning = false;
+        btn.disabled = false;
+        renderWeeklyPlanner();
+        applyGalleryFilters();
+        renderTrackingModal();
+      }
+    }
+
+    /**
+     * Sets what one serving of a recipe is, and how many the whole recipe makes. Values per serving
+     * are rescaled when the count changes (8 portions → 12 rolls: each roll is 8/12 of a portion).
+     * With no count known before, the AI recomputes the values for the new unit (if a key is saved).
+     */
+    async function applyServingUnit(recipeId, unit, count) {
+      const r = allRecipes.find(x => String(x.id) === String(recipeId));
+      if (!r) return null;
+      const cleanUnit = String(unit || '').trim().slice(0, 30) || 'מנה';
+      const fields = { serving_unit: cleanUnit };
+      const oldCount = FoodLog.optNum(r.servings);
+      let needsAi = false;
+      if (count > 0) {
+        fields.servings = count;
+        if (oldCount && oldCount !== count) {
+          Object.assign(fields, FoodLog.scaleNutrients(r, oldCount / count));
+          fields.calories = Math.round(fields.calories);
+        } else if (!oldCount && cleanUnit !== 'מנה') {
+          needsAi = true;
+        }
+      }
+      let updated = updateRecipeFields(r.id, fields);
+      if (needsAi && hasAiKey()) {
+        showToast(`השף מחשב ערכים ל${cleanUnit} אחת...`);
+        try {
+          const v = (await estimateRecipesNutrition([updated])).get(String(r.id));
+          if (v) {
+            updated = updateRecipeFields(r.id, {
+              calories: Math.round(v.calories), protein_grams: round1(v.protein_grams),
+              sodium_mg: v.sodium_mg === null ? null : Math.round(v.sodium_mg),
+              sugar_grams: v.sugar_grams === null ? null : round1(v.sugar_grams)
+            });
+            refreshOpenFreeformEntries();
+            showToast(`עודכנו הערכים ל${cleanUnit} אחת של ״${r.title}״`);
+          }
+        } catch (err) {
+          showToast('השף לא הצליח לחשב מחדש. הערכים נשארו כמו שהיו.', { type: 'warn' });
+        }
+      }
+      return updated;
+    }
+
+    // ---------- Settings → מעקב תזונה (targets, Google Sheets, backfill) ----------
+    const TARGET_INPUTS = { calories: 'targetCalories', protein_grams: 'targetProtein', sodium_mg: 'targetSodium', sugar_grams: 'targetSugar' };
+
+    function openTrackingModal() {
+      const targets = FoodLog.getTargets();
+      Object.entries(TARGET_INPUTS).forEach(([key, id]) => {
+        document.getElementById(id).value = targets[key] ?? '';
+      });
+      document.getElementById('sheetsUrlInput').value = FoodLog.getSheetsUrl();
+      document.getElementById('sheetsSteps').open = !FoodLog.getSheetsUrl();
+      document.getElementById('trackBackfillStatus').textContent = '';
+      renderTrackingModal();
+      document.getElementById('trackingModal').classList.add('open');
+    }
+
+    function closeTrackingModal() {
+      document.getElementById('trackingModal').classList.remove('open');
+    }
+
+    function formatSyncTime(ms) {
+      if (!ms) return '';
+      return new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+    }
+
+    function renderTrackingModal() {
+      const s = FoodLog.syncStatus();
+      const status = document.getElementById('sheetsStatus');
+      if (status) {
+        let text;
+        if (!s.connected) text = 'עוד לא מחובר לגיליון.';
+        else if (s.lastError && (!s.lastSyncAt || s.lastErrorAt > s.lastSyncAt)) text = `מחובר, אבל השליחה האחרונה לא הצליחה: ${s.lastError}`;
+        else text = `מחובר${s.lastSyncAt ? ` · נשלח לאחרונה ${formatSyncTime(s.lastSyncAt)}` : ''}`;
+        if (s.connected && s.pending) text += ` · ${s.pending} ממתינות לשליחה`;
+        status.textContent = text;
+      }
+      const resend = document.getElementById('btnResendSheets');
+      const disconnect = document.getElementById('btnDisconnectSheets');
+      if (resend) resend.style.display = s.connected ? '' : 'none';
+      if (disconnect) disconnect.style.display = s.connected ? '' : 'none';
+
+      const missing = recipesMissingNutrition().length;
+      const note = document.getElementById('trackBackfillNote');
+      if (note) {
+        note.textContent = missing === 0
+          ? 'לכל המתכונים יש נתרן וסוכר. במתכון חדש הם מתמלאים בייבוא, או בכפתור ״השף יחשב לפי המצרכים״ בטופס.'
+          : `ב-${missing} מתכונים חסרים נתרן או סוכר. השף יעריך אותם לפי המצרכים, וימלא רק את מה שחסר (ערכים שכבר מילאת לא משתנים).`;
+      }
+      const btn = document.getElementById('btnBackfillNutrition');
+      if (btn) btn.style.display = missing === 0 ? 'none' : '';
+    }
+
+    function saveTrackingTargets() {
+      const targets = {};
+      Object.entries(TARGET_INPUTS).forEach(([key, id]) => { targets[key] = document.getElementById(id).value; });
+      if (!FoodLog.saveTargets(targets)) {
+        showToast('לא הצלחתי לשמור את היעדים', { type: 'error' });
+        return;
+      }
+      showToast('היעדים נשמרו');
+      renderWeeklyPlanner();
+    }
+
+    async function saveSheetsConnection() {
+      const input = document.getElementById('sheetsUrlInput');
+      const status = document.getElementById('sheetsStatus');
+      const btn = document.getElementById('btnSaveSheets');
+      const url = FoodLog.normalizeSheetsUrl(input.value);
+      if (!url) {
+        status.textContent = 'הכתובת צריכה להיראות כך: https://script.google.com/macros/s/.../exec (זו כתובת ה-Web app מהפריסה, לא הכתובת של הגיליון).';
+        return;
+      }
+      btn.disabled = true;
+      status.textContent = 'בודקת את החיבור...';
+      try {
+        const res = await FoodLog.ping(url);
+        FoodLog.setSheetsUrl(url);
+        const queued = resendEatenLog(); // what's already on this device goes to the new sheet too
+        status.textContent = `מחובר לגיליון${res.sheet ? ` ״${res.sheet}״` : ''}. ${queued ? `שולחת ${queued} ארוחות מהיומן...` : ''}`;
+        document.getElementById('sheetsSteps').open = false;
+        await FoodLog.flush();
+        renderTrackingModal();
+        showToast('הגיליון מחובר');
+      } catch (err) {
+        status.textContent = err.message || 'החיבור לא הצליח';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function resendAllToSheet() {
+      const count = resendEatenLog();
+      const status = document.getElementById('sheetsStatus');
+      status.textContent = count ? `שולחת ${count} ארוחות...` : 'אין ארוחות ביומן במכשיר הזה.';
+      if (!count) return;
+      const res = await FoodLog.flush();
+      renderTrackingModal();
+      if (res.sent && !res.pending) showToast(`נשלחו ${res.sent} ארוחות לגיליון`);
+    }
+
+    function disconnectSheets() {
+      if (!confirm('לנתק את הגיליון? מה שכבר נשלח נשאר בגיליון, וארוחות חדשות יישמרו רק במכשיר עד שתחברי שוב.')) return;
+      FoodLog.setSheetsUrl('');
+      document.getElementById('sheetsUrlInput').value = '';
+      renderTrackingModal();
+    }
+
+    async function copySheetsScript() {
+      const btn = document.getElementById('btnCopySheetsScript');
+      try {
+        const res = await fetch('google-sheets-script.txt', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(String(res.status));
+        const code = await res.text();
+        await navigator.clipboard.writeText(code);
+        btn.textContent = 'הקוד הועתק';
+        setTimeout(() => { btn.textContent = 'העתקת הקוד'; }, 3000);
+      } catch (err) {
+        showToast('לא הצלחתי להעתיק. אפשר לפתוח את הקוד ולהעתיק ידנית.', {
+          type: 'warn',
+          action: { label: 'פתיחת הקוד', onClick: () => window.open('google-sheets-script.txt', '_blank', 'noopener') }
+        });
+      }
+    }
+
+    // Anything that waited offline goes out when the app opens, comes back online or returns to the screen.
+    window.addEventListener('online', () => FoodLog.scheduleFlush(500));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') FoodLog.scheduleFlush(1000);
+    });
+    FoodLog.scheduleFlush(3000);
+
+    /** Recipe items in open meal cards follow recipe edits. */
+    function refreshOpenFreeformEntries() {
+      ['modal', 'bar'].forEach(host => {
+        const e = ffState[host] && ffState[host].entry;
+        if (!e) return;
+        e.items = refreshRecipeItems(e.items);
+        rerenderFreeform(host);
+      });
     }
 
     // =========================================================
     // EATEN LOG — shared with The Healing Cabin (same GitHub Pages origin,
     // so both apps read the same localStorage). Today's slots only.
-    // Shape: { 'YYYY-MM-DD': { [`${day}_${meal}`]: { title, calories, protein, meal, at } } }
+    // Shape: { 'YYYY-MM-DD': { [`${day}_${meal}`]: { title, calories, protein, sodium, sugar, meal, at,
+    //   items: [{ name, quantity, calories, protein_grams, sodium_mg, sugar_grams }] } } }
+    // (title / calories / protein / meal / at are what The Healing Cabin reads.)
+    // Every change is also queued for the Google Sheet (FoodLog.queue).
     // =========================================================
     const EATEN_LOG_KEY = 'healing_cabin_eaten_meals';
-    const EATEN_KEEP_DAYS = 14;
+    const EATEN_KEEP_DAYS = 62;
     const localDateKey = (d = new Date()) => d.toLocaleDateString('en-CA');
     const isTodayDay = (day) => day === DAYS[new Date().getDay()];
 
@@ -4679,39 +5568,68 @@
       return !!getEatenLog()[localDateKey()]?.[`${day}_${meal}`];
     }
 
-    function toggleEaten(day, meal) {
-      if (!isTodayDay(day)) return;
-      const recipe = resolveSlotRecipe(day, meal);
-      if (!recipe) return;
-      const log = getEatenLog();
-      const today = localDateKey();
-      const slotKey = `${day}_${meal}`;
-      const todayLog = { ...(log[today] || {}) };
-      const wasEaten = !!todayLog[slotKey];
-      if (wasEaten) {
-        delete todayLog[slotKey];
-      } else {
-        todayLog[slotKey] = {
-          title: recipe.title || '',
-          calories: Math.round(Number(recipe.calories) || 0),
-          protein: Math.round((Number(recipe.protein_grams) || 0) * 10) / 10,
-          meal,
-          at: Date.now(),
-        };
-      }
-      log[today] = todayLog;
-      // Drop entries older than EATEN_KEEP_DAYS
+    /** What the log keeps for one eaten slot (a recipe, or a free-text / combined meal). */
+    function eatenEntryFrom(recipe, meal) {
+      const items = isFreeformSlot(recipe)
+        ? (recipe.items || []).map(i => ({ name: i.name || '', quantity: i.quantity || '', ...FoodLog.pickNutrients(i) }))
+        : [{ name: recipe.title || '', quantity: FoodLog.amountLabel(servingUnitOf(recipe), 1), ...FoodLog.pickNutrients(recipe) }];
+      const t = FoodLog.sumNutrients(items);
+      return {
+        title: recipe.title || '',
+        calories: Math.round(t.calories),
+        protein: t.protein_grams,
+        sodium: t.sodium_mg,
+        sugar: t.sugar_grams,
+        items,
+        meal,
+        at: Date.now()
+      };
+    }
+
+    function saveEatenLog(log) {
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - EATEN_KEEP_DAYS);
       const cutoffKey = localDateKey(cutoff);
       Object.keys(log).forEach(k => { if (k < cutoffKey) delete log[k]; });
       try {
         localStorage.setItem(EATEN_LOG_KEY, JSON.stringify(log));
+        return true;
       } catch (e) {
+        return false;
+      }
+    }
+
+    /** Marks / unmarks today's slot as eaten, and queues the change for the Google Sheet. */
+    function setEaten(day, meal, on) {
+      if (!isTodayDay(day)) return false;
+      const recipe = resolveSlotRecipe(day, meal);
+      if (on && !recipe) return false;
+      const log = getEatenLog();
+      const today = localDateKey();
+      const slotKey = `${day}_${meal}`;
+      const todayLog = { ...(log[today] || {}) };
+      if (on) todayLog[slotKey] = eatenEntryFrom(recipe, meal);
+      else delete todayLog[slotKey];
+      log[today] = todayLog;
+      if (!saveEatenLog(log)) return false;
+      FoodLog.queue(FoodLog.buildRecord(today, slotKey, day, on ? todayLog[slotKey] : null));
+      return true;
+    }
+
+    function eatenToastText(on) {
+      if (!on) return 'הסימון בוטל והוסר מהיומן';
+      return FoodLog.getSheetsUrl() ? 'נרשם ביומן ונשלח לגיליון' : 'נרשם ביומן האכילה';
+    }
+
+    function toggleEaten(day, meal) {
+      if (!isTodayDay(day)) return;
+      if (!resolveSlotRecipe(day, meal)) return;
+      const on = !isEaten(day, meal);
+      if (!setEaten(day, meal, on)) {
         showToast('לא הצלחתי לשמור את הסימון', { type: 'error' });
         return;
       }
-      showToast(wasEaten ? 'הסימון בוטל — הוסר מבקתת הריפוי' : 'נשלח לבקתת הריפוי');
+      showToast(eatenToastText(on));
       renderWeeklyPlanner();
     }
 
@@ -4726,14 +5644,24 @@
       if (!recipe) {
         delete log[today][slotKey];
       } else {
-        log[today][slotKey] = {
-          ...log[today][slotKey],
-          title: recipe.title || '',
-          calories: Math.round(Number(recipe.calories) || 0),
-          protein: Math.round((Number(recipe.protein_grams) || 0) * 10) / 10,
-        };
+        log[today][slotKey] = { ...eatenEntryFrom(recipe, meal), at: log[today][slotKey].at || Date.now() };
       }
-      try { localStorage.setItem(EATEN_LOG_KEY, JSON.stringify(log)); } catch (e) {}
+      if (saveEatenLog(log)) FoodLog.queue(FoodLog.buildRecord(today, slotKey, day, log[today][slotKey] || null));
+    }
+
+    /** Settings → "שליחת כל היומן מחדש": queues every day still on this device (up to EATEN_KEEP_DAYS). */
+    function resendEatenLog() {
+      const log = getEatenLog();
+      let count = 0;
+      Object.keys(log).forEach(date => {
+        const dayName = DAYS[new Date(`${date}T12:00:00`).getDay()];
+        Object.entries(log[date] || {}).forEach(([slotKey, entry]) => {
+          if (!entry) return;
+          FoodLog.queue(FoodLog.buildRecord(date, slotKey, dayName, entry));
+          count++;
+        });
+      });
+      return count;
     }
 
     function plannerEatButton(day, meal, mealTitle, { hero = false } = {}) {
@@ -4858,14 +5786,7 @@
 
       const filled = MEALS.map(meal => ({ meal, recipe: resolveSlotRecipe(day, meal) }));
       const filledOnly = filled.filter(f => f.recipe);
-      const totalCal = filledOnly.reduce((s, f) => s + (Number(f.recipe.calories) || 0), 0);
-      const totalProt = filledOnly.reduce((s, f) => s + (Number(f.recipe.protein_grams) || 0), 0);
-
-      totalsEl.innerHTML = `
-        <span class="totals-chip">${filledOnly.length} מתוך ${MEALS.length} ארוחות</span>
-        <span class="totals-chip">${totalCal} קל׳</span>
-        <span class="totals-chip">${Math.round(totalProt * 10) / 10} ג׳ חלבון</span>
-      `;
+      totalsEl.innerHTML = dayTotalsHtml(filledOnly.map(f => f.recipe), MEALS.length);
 
       // Hero: today → the meal for the current hour (or the next planned one); other days → lunch, else dinner.
       // Only real recipes are heroes ("להתחיל לבשל"); free-text entries stay as rows.
@@ -4935,10 +5856,10 @@
             <div class="meal-row ${isEaten(day, meal) ? 'eaten' : ''}" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
               <span class="meal-row-icon" aria-hidden="true">${freeformIcon(recipe)}</span>
               <div class="meal-row-info">
-                <span class="meal-row-label">${safeMeal}<span class="ff-badge">${recipe.source === 'manual' ? 'רשום ידנית' : 'חישוב השף'}</span></span>
+                <span class="meal-row-label">${safeMeal}<span class="ff-badge">${freeformBadge(recipe)}</span></span>
                 <span class="meal-row-title" title="${safeTitle}">${safeTitle}</span>
                 ${itemsText ? `<span class="meal-row-items" title="${escapeHtml(itemsText)}">${escapeHtml(itemsText)}</span>` : ''}
-                <span class="meal-row-meta">${Number(recipe.calories) || 0} קל׳ · ${Number(recipe.protein_grams) || 0} ג׳ חלבון</span>
+                <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
               </div>
               ${plannerMealActions(day, meal, recipe.title, { freeform: true })}
             </div>
@@ -4952,7 +5873,7 @@
             <div class="meal-row-info">
               <span class="meal-row-label">${safeMeal}</span>
               <span class="meal-row-title" title="${safeTitle}">${safeTitle}</span>
-              <span class="meal-row-meta">${Number(recipe.calories) || 0} קל׳ · ${Number(recipe.protein_grams) || 0} ג׳ חלבון</span>
+              <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
             </div>
             ${plannerMealActions(day, meal, recipe.title)}
           </div>
@@ -5251,15 +6172,16 @@
       document.getElementById('chooseModalSubtitle').textContent = current && !isFreeformSlot(current)
         ? `כרגע: ${current.title}. אפשר לבחור מתכון אחר, או לכתוב מה אכלת במקום`
         : 'בחרי מתכון מהמאגר, או כתבי מה אכלת והשף יחשב קלוריות וחלבון';
-      input.placeholder = 'חיפוש מתכון, או מה אכלת (למשל: 3 משולשי פיצה האט)';
+      input.placeholder = CHOOSER_PLACEHOLDER;
       input.value = '';
       ffState.modal = { day, meal };
       if (isFreeformSlot(current)) {
-        // Editing an existing free-text entry: open its card
-        ffState.modal.entry = cloneFreeform(current);
+        // Editing an existing free-text entry: open its card (the search field then adds to it)
+        const entry = cloneFreeform(current);
+        entry.items = refreshRecipeItems(entry.items);
+        ffState.modal.entry = entry;
         ffState.modal.editing = true;
-        ffState.modal.text = current.text || current.title;
-        input.value = current.text || '';
+        ffState.modal.text = current.text || (isComboEntry(current) ? '' : current.title);
       }
       document.getElementById('chooseRecipeModal').classList.add('open');
       filterChooseRecipes();
@@ -5297,16 +6219,25 @@
         return;
       }
 
+      const picking = !!(ffState.modal && ffState.modal.picking);
+      const canCombo = !!(ffState.modal && activeSlotTarget && !activeSlotTarget.isWeekendPrep);
       container.innerHTML = recipes.map(r => {
         const img = getSmartRecipeImage(r);
+        const safeId = escapeHtml(r.id);
+        const safeTitle = escapeHtml(r.title);
+        const buttons = picking
+          ? `<button class="btn btn-primary btn-sm" onclick="ffAddRecipe('${safeId}')">הוספה</button>`
+          : `${canCombo ? `<button class="btn btn-outline btn-sm" title="שילוב עם מנות אחרות, עם כמות" aria-label="הוספת ${safeTitle} לארוחה משולבת" onclick="startComboWithRecipe('${safeId}')">+ לארוחה</button>` : ''}
+             <button class="btn btn-primary btn-sm" onclick="selectRecipeForActiveSlot('${safeId}')">בחירה</button>`;
+        const unit = servingUnitOf(r);
         return `
-        <div style="display: flex; gap: var(--space-md); align-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-md); background: var(--card-bg);">
+        <div class="choose-row">
           <img src="${escapeHtml(img)}" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border);" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
           <div style="flex-grow: 1; min-width: 0;">
-            <div style="font-weight: 700; font-size: var(--text-base); color: var(--text);">${escapeHtml(r.title)}</div>
-            <div style="font-size: var(--text-sm); color: var(--text-muted);"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes} דק' | <svg class=icon aria-hidden=true><use href=#i-flame></use></svg> ${r.calories} קל' | <svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams}g חלבון</div>
+            <div style="font-weight: 700; font-size: var(--text-base); color: var(--text);">${safeTitle}</div>
+            <div style="font-size: var(--text-sm); color: var(--text-muted);"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes} דק' | ${escapeHtml(mealMetaLine(r))}${unit !== 'מנה' ? ` <small>(לכל ${escapeHtml(unit)})</small>` : ''}</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="selectRecipeForActiveSlot('${r.id}')">בחירה</button>
+          <div class="choose-row-actions">${buttons}</div>
         </div>
       `;
       }).join('');
@@ -5401,11 +6332,26 @@
     const round1 = n => Math.round((Number(n) || 0) * 10) / 10;
 
     function freeformTotals(items) {
-      const list = Array.isArray(items) ? items : [];
-      return {
-        calories: Math.round(list.reduce((s, i) => s + (Number(i.calories) || 0), 0)),
-        protein_grams: round1(list.reduce((s, i) => s + (Number(i.protein_grams) || 0), 0))
-      };
+      const t = FoodLog.sumNutrients(items);
+      return { calories: Math.round(t.calories), protein_grams: t.protein_grams, sodium_mg: t.sodium_mg, sugar_grams: t.sugar_grams };
+    }
+
+    /** "סה״כ 450 קל׳ · 20 ג׳ חלבון · 600 מ״ג נתרן · 8 ג׳ סוכר" */
+    function freeformTotalsText(items) {
+      const t = FoodLog.sumNutrients(items);
+      // "+" marks a sum where some items have no value for that nutrient (so the real total is higher)
+      const parts = FoodLog.NUTRIENT_KEYS.map(k => {
+        const text = FoodLog.formatNutrient(k, t[k]);
+        return t.missing.includes(k) ? text.replace(/^([\d,.]+)/, '$1+') : text;
+      });
+      return `סה״כ ${parts.join(' · ')}`;
+    }
+
+    const isComboEntry = entry => (entry?.items || []).some(i => i && i.recipeId);
+
+    function freeformBadge(entry) {
+      if (isComboEntry(entry)) return 'ארוחה משולבת';
+      return entry.source === 'manual' ? 'רשום ידנית' : 'חישוב השף';
     }
 
     function freeformItemsSummary(entry) {
@@ -5435,12 +6381,17 @@
     }
 
     function cleanFreeformItem(i) {
-      return {
+      const out = {
         name: String(i?.name || '').trim().slice(0, 80),
         quantity: String(i?.quantity || '').trim().slice(0, 40),
-        calories: Math.max(0, Math.round(Number(i?.calories) || 0)),
-        protein_grams: Math.max(0, round1(i?.protein_grams))
+        ...FoodLog.pickNutrients(i)
       };
+      if (i && i.recipeId !== undefined && i.recipeId !== null && i.recipeId !== '') {
+        out.recipeId = String(i.recipeId);
+        out.amount = FoodLog.optNum(i.amount) || 1;
+        out.unit = String(i.unit || 'מנה').trim().slice(0, 30) || 'מנה';
+      }
+      return out;
     }
 
     // ---------- Recent free-text meals: one tap, no AI call ----------
@@ -5455,15 +6406,20 @@
       }
     }
 
+    /** Fixed meals (★) first and always kept; then the most recent ones, up to QUICK_MEALS_MAX. */
     function saveQuickMeals(list) {
-      try { localStorage.setItem(QUICK_MEALS_KEY, JSON.stringify(list.slice(0, QUICK_MEALS_MAX))); } catch (e) {}
+      const pinned = list.filter(q => q.pinned);
+      const recent = list.filter(q => !q.pinned).slice(0, QUICK_MEALS_MAX);
+      try { localStorage.setItem(QUICK_MEALS_KEY, JSON.stringify([...pinned, ...recent])); } catch (e) {}
     }
 
     function rememberQuickMeal(entry) {
       const key = quickKey(entry.title);
       if (!key) return;
-      const rest = getQuickMeals().filter(q => quickKey(q.title) !== key);
-      saveQuickMeals([{ title: entry.title, text: entry.text || '', items: entry.items, source: entry.source || 'manual', usedAt: Date.now() }, ...rest]);
+      const all = getQuickMeals();
+      const old = all.find(q => quickKey(q.title) === key);
+      const rest = all.filter(q => q !== old);
+      saveQuickMeals([{ title: entry.title, text: entry.text || '', items: entry.items, source: entry.source || 'manual', usedAt: Date.now(), pinned: !!(old && old.pinned) }, ...rest]);
     }
 
     function forgetQuickMeal(index) {
@@ -5473,16 +6429,28 @@
       renderChooserFreeform();
     }
 
+    function toggleQuickMealPin(index) {
+      const list = getQuickMeals();
+      if (!list[index]) return;
+      list[index] = { ...list[index], pinned: !list[index].pinned };
+      saveQuickMeals(list);
+      showToast(list[index].pinned ? `״${list[index].title}״ נשמרה כארוחה קבועה` : `״${list[index].title}״ כבר לא ארוחה קבועה`);
+      renderChooserFreeform();
+    }
+
     function useQuickMeal(index) {
       const st = ffState.modal;
       const quick = getQuickMeals()[index];
       if (!st || !quick) return;
       const { day, meal } = st;
-      const res = saveFreeformToSlot(day, meal, { ...quick, items: quick.items.map(cleanFreeformItem) });
+      // Recipe items take the recipe's current values (it may have been edited since).
+      const items = refreshRecipeItems(quick.items.map(cleanFreeformItem));
+      const res = saveFreeformToSlot(day, meal, { ...quick, items });
       if (!res) return;
+      const eaten = ffEatenDefault(day, meal) && setEaten(day, meal, true);
       closeChooseRecipeModal();
       renderWeeklyPlanner();
-      toastFreeformSaved(res, day, meal);
+      toastFreeformSaved(res, day, meal, { eaten });
     }
 
     // ---------- Saving / undo ----------
@@ -5546,9 +6514,9 @@
       renderWeeklyPlanner();
     }
 
-    function toastFreeformSaved(res, day, meal) {
+    function toastFreeformSaved(res, day, meal, { eaten = false } = {}) {
       const where = day === DAYS[new Date().getDay()] ? meal : `${meal} · יום ${day}`;
-      showToast(`״${res.slot.title}״ נרשם ב${where} · ${res.slot.calories} קל׳`, {
+      showToast(`״${res.slot.title}״ נרשם ב${where} · ${res.slot.calories} קל׳${eaten ? ' · סומן שאכלת' : ''}`, {
         action: { label: 'ביטול', onClick: () => restoreSlot(day, meal, res.previous) }
       });
     }
@@ -5566,9 +6534,11 @@
               name: { type: 'STRING' },
               quantity: { type: 'STRING' },
               calories: { type: 'INTEGER' },
-              protein_grams: { type: 'NUMBER' }
+              protein_grams: { type: 'NUMBER' },
+              sodium_mg: { type: 'INTEGER' },
+              sugar_grams: { type: 'NUMBER' }
             },
-            required: ['name', 'quantity', 'calories', 'protein_grams']
+            required: ['name', 'quantity', 'calories', 'protein_grams', 'sodium_mg', 'sugar_grams']
           }
         },
         assumptions: {
@@ -5588,7 +6558,7 @@
     const FREEFORM_RULES = `המשתמשת גרה בישראל: מותגים, רשתות ומנות לפי הגרסה הישראלית (למשל פיצה האט ישראל, דומינוס ישראל, מקדונלד'ס ישראל, אסם, עלית, שטראוס, תנובה).
 כללים לרישום מה שנאכל (entry):
 1. items: פריט לכל מאכל או משקה. name: שם קצר וברור בעברית, כולל המותג אם ידוע. quantity: הכמות שנאכלה כפי שהבנת ("3 משולשים", "כוס", "2 יחידות").
-2. calories ו-protein_grams: הסכום לכל הכמות של הפריט (לא ליחידה אחת). מספר אחד סביר, לא טווח.
+2. calories, protein_grams, sodium_mg (נתרן במיליגרם) ו-sugar_grams (סוכר כולל בגרם, טבעי ומוסף): הסכום לכל הכמות של הפריט (לא ליחידה אחת). מספר אחד סביר, לא טווח. נתרן כולל את המלח שבמוצר או במנה.
 3. אם לא צוינה כמות — הנח מנה רגילה אחת וציין זאת ב-assumptions.
 4. assumptions: עד 3 הנחות שמשנות את המספרים באופן משמעותי (גודל, סוג בצק, סוכר בתה, רוטב). לכל הנחה עד 3 חלופות קצרות ומציאותיות ב-alternatives. בלי הנחות שוליות.
 5. confidence: high למוצר ממותג או רשת עם ערכים ידועים וכמות ברורה; medium להערכה סבירה; low כשהתיאור כללי מאוד.
@@ -5602,7 +6572,7 @@
       return `${base}
 חפש בגוגל את הערכים התזונתיים הרשמיים (אתר הרשת או היצרן, תווית המוצר, טבלאות ערכים מוכרות) והשתמש בהם; confidence=high רק אם מצאת ערכים רשמיים למוצר עצמו.
 החזר JSON בלבד, בלי טקסט נוסף, במבנה:
-{"title": "...", "items": [{"name": "...", "quantity": "...", "calories": 0, "protein_grams": 0}], "assumptions": [{"assumed": "...", "alternatives": ["..."]}], "confidence": "high|medium|low", "note": "..."}`;
+{"title": "...", "items": [{"name": "...", "quantity": "...", "calories": 0, "protein_grams": 0, "sodium_mg": 0, "sugar_grams": 0}], "assumptions": [{"assumed": "...", "alternatives": ["..."]}], "confidence": "high|medium|low", "note": "..."}`;
     }
 
     function normalizeFreeformEntry(raw, text, source) {
@@ -5687,19 +6657,26 @@
       else renderPlannerChefResult();
     }
 
-    async function runFreeformEstimate(host, text, { web = false, correction = '', tier = 'fast' } = {}) {
+    /**
+     * append: estimate `text` and add its items to the meal being built ("כוס כוסמת" next to two recipes).
+     * Otherwise the AI part of the meal is (re)estimated; recipe items always stay as they are.
+     */
+    async function runFreeformEstimate(host, text, { web = false, correction = '', tier = 'fast', append = false } = {}) {
       const st = ffState[host];
       if (!st || !text) return;
-      st.text = text;
       if (!hasAiKey()) {
         st.error = 'כדי שהשף יחשב, צריך לחבר מפתח AI (Claude או Gemini). אפשר גם לרשום ידנית.';
         st.needsKey = true;
         rerenderFreeform(host);
         return;
       }
+      const base = st.entry;
+      const recipeItems = (base?.items || []).filter(i => i.recipeId);
+      const priorText = st.text || '';
+      if (!append) st.text = text;
       // A smart recompute starts over from the text; corrections and web checks build on the last answer.
-      const previous = (web || correction) ? st.entry : null;
-      const keepEntry = previous || tier === 'smart';
+      const previous = !append && (web || correction) && base ? { ...base, items: base.items.filter(i => !i.recipeId) } : null;
+      const keepEntry = append || previous || tier === 'smart';
       const token = st.token = (st.token || 0) + 1;
       Object.assign(st, { busy: web ? 'web' : tier === 'smart' ? 'smart' : 'estimate', error: '', needsKey: false });
       if (!keepEntry) st.entry = null;
@@ -5709,7 +6686,24 @@
         const useTier = tier === 'smart' || (correction && st.entry && st.entry.tier === 'smart') ? 'smart' : 'fast';
         const entry = await estimateFreeformMeal(text, { web, previous, correction, tier: useTier });
         if (ffState[host] !== st || st.token !== token) return; // closed or superseded
-        st.entry = entry;
+        if (append && base) {
+          st.text = [priorText, text].filter(Boolean).join(' + ');
+          base.items = [...base.items, ...entry.items];
+          base.text = st.text;
+          if (base.title) base.title = `${base.title} + ${entry.title}`;
+          Object.assign(base, {
+            assumptions: entry.assumptions, confidence: entry.confidence, note: entry.note,
+            provider: entry.provider, tier: entry.tier,
+            source: base.source === 'ai-web' ? 'ai-web' : 'ai'
+          });
+          st.entry = base;
+        } else {
+          if (recipeItems.length) {
+            entry.items = [...recipeItems, ...entry.items];
+            entry.title = base?.title || '';
+          }
+          st.entry = entry;
+        }
         st.fix = '';
       } catch (err) {
         if (ffState[host] !== st || st.token !== token) return;
@@ -5725,11 +6719,127 @@
 
     // ---------- The add-meal window ----------
     function askChefFromChooser() {
-      if (!ffState.modal || !activeSlotTarget || activeSlotTarget.isWeekendPrep) return;
-      const text = document.getElementById('chooseSearchInput').value.trim();
+      const st = ffState.modal;
+      if (!st || !activeSlotTarget || activeSlotTarget.isWeekendPrep || st.busy) return;
+      const input = document.getElementById('chooseSearchInput');
+      const text = input.value.trim();
       if (text.length < 2) return;
-      ffState.modal.editing = false;
+      if (st.entry && (st.entry.items || []).length > 0) {
+        // Building a meal: the chef estimates this part and adds it
+        st.picking = false;
+        input.value = '';
+        resetChooserPlaceholder();
+        filterChooseRecipes();
+        runFreeformEstimate('modal', text, { append: true });
+        return;
+      }
+      st.editing = false;
       runFreeformEstimate('modal', text);
+    }
+
+    const CHOOSER_PLACEHOLDER = 'חיפוש מתכון, או מה אכלת (למשל: 3 משולשי פיצה האט)';
+
+    function resetChooserPlaceholder() {
+      document.getElementById('chooseSearchInput').placeholder = CHOOSER_PLACEHOLDER;
+    }
+
+    /** "+ לארוחה" on a recipe: start a combined meal with it (and with the recipe already in the slot). */
+    function startComboWithRecipe(recipeId) {
+      const st = ffState.modal;
+      const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+      if (!st || !recipe) return;
+      const items = [];
+      const current = resolveSlotRecipe(st.day, st.meal);
+      if (current && !isFreeformSlot(current)) {
+        const saved = allRecipes.find(r => String(r.id) === String(current.id || current.recipeId)) || current;
+        if (String(saved.id) !== String(recipe.id)) items.push(recipeMealItem(saved, 1));
+      }
+      items.push(recipeMealItem(recipe, 1));
+      Object.assign(st, {
+        entry: { kind: 'freeform', title: '', text: '', items, assumptions: [], confidence: '', note: '', source: 'recipes', sources: [] },
+        // The slot's recipe is part of the new meal, so saving replaces it ("שמירת השינויים")
+        editing: items.length > 1,
+        picking: false, text: '', busy: '', error: '', needsKey: false
+      });
+      document.getElementById('chooseSearchInput').value = '';
+      filterChooseRecipes();
+    }
+
+    function ffStartPicking() {
+      const st = ffState.modal;
+      if (!st || !st.entry || st.busy) return;
+      st.picking = true;
+      const input = document.getElementById('chooseSearchInput');
+      input.value = '';
+      input.placeholder = 'חיפוש מנה להוספה, או מה עוד אכלת (למשל: כוס כוסמת)';
+      filterChooseRecipes();
+      input.focus();
+    }
+
+    function ffStopPicking() {
+      const st = ffState.modal;
+      if (!st) return;
+      st.picking = false;
+      document.getElementById('chooseSearchInput').value = '';
+      resetChooserPlaceholder();
+      filterChooseRecipes();
+    }
+
+    function ffAddRecipe(recipeId) {
+      const st = ffState.modal;
+      const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+      if (!st || !st.entry || !recipe) return;
+      st.entry.items.push(recipeMealItem(recipe, 1));
+      ffStopPicking();
+    }
+
+    /** − / + on a recipe in a meal: ¼, ½, ¾, 1, 1½, 2... servings. */
+    function ffStepAmount(host, index, direction) {
+      const st = ffState[host];
+      const it = st?.entry?.items?.[index];
+      if (!it || !it.recipeId) return;
+      const amount = FoodLog.stepAmount(it.amount, direction);
+      const recipe = allRecipes.find(r => String(r.id) === String(it.recipeId));
+      if (recipe) {
+        st.entry.items[index] = recipeMealItem(recipe, amount);
+      } else {
+        // The recipe was deleted: scale what the item already knows
+        const per = FoodLog.scaleNutrients(it, 1 / (FoodLog.optNum(it.amount) || 1));
+        st.entry.items[index] = { ...it, amount, quantity: FoodLog.amountLabel(it.unit, amount), ...FoodLog.scaleNutrients(per, amount) };
+      }
+      rerenderFreeform(host);
+    }
+
+    /** The one-time "מה זו מנה אחת?" question on a recipe item. */
+    async function ffSaveUnit(host, index) {
+      const st = ffState[host];
+      const it = st?.entry?.items?.[index];
+      if (!it || !it.recipeId) return;
+      const unitInput = document.getElementById(`ffUnit_${host}_${index}`);
+      const countInput = document.getElementById(`ffUnitCount_${host}_${index}`);
+      const unit = (unitInput?.value || '').trim() || 'מנה';
+      const count = Math.round(FoodLog.optNum(countInput?.value) || 0);
+      const pending = applyServingUnit(it.recipeId, unit, count > 0 ? count : null);
+      refreshOpenFreeformEntries(); // the unit and any rescale are already saved; an AI recompute follows
+      await pending;
+    }
+
+    function ffSkipUnit(host, index) {
+      const it = ffState[host]?.entry?.items?.[index];
+      if (!it || !it.recipeId) return;
+      applyServingUnit(it.recipeId, 'מנה', null);
+      refreshOpenFreeformEntries();
+    }
+
+    /** Today, a meal that already started (or one marked before) counts as eaten unless she unticks it. */
+    function ffEatenDefault(day, meal) {
+      if (!isTodayDay(day)) return false;
+      if (isEaten(day, meal)) return true;
+      return MEALS.indexOf(meal) <= currentMealIndex();
+    }
+
+    function ffEatenChecked(st) {
+      return typeof st.markEaten === 'boolean' ? st.markEaten : ffEatenDefault(st.day, st.meal);
     }
 
     function renderChooserFreeform() {
@@ -5740,6 +6850,18 @@
       if (!st || !activeSlotTarget || activeSlotTarget.isWeekendPrep) {
         area.innerHTML = '';
         list.style.display = 'grid';
+        return;
+      }
+      if (st.picking && st.entry) {
+        const raw = document.getElementById('chooseSearchInput').value.trim();
+        const names = st.entry.items.map(i => i.name).filter(Boolean).join(' + ');
+        list.style.display = 'grid';
+        area.innerHTML = `
+          <div class="ff-picking">
+            <span>מוסיפה ל: <b>${escapeHtml(names || 'הארוחה')}</b></span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="ffStopPicking()">חזרה לארוחה</button>
+          </div>
+          ${raw.length >= 2 ? `<button type="button" class="ff-ask" onclick="askChefFromChooser()"><span>${icon('sparkles')} השף יחשב ויוסיף: ״${escapeHtml(raw)}״</span></button>` : ''}`;
         return;
       }
       if (st.entry || st.busy || st.error) {
@@ -5760,18 +6882,20 @@
         html += `<button type="button" class="ff-ask" onclick="askChefFromChooser()"><span><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף יחשב: ״${escapeHtml(raw)}״</span></button>`;
       }
       if (quick.length > 0) {
+        const anyPinned = quick.some(({ m }) => m.pinned);
         html += `
-          <div class="ff-section-label">אכלת לאחרונה · הקשה אחת לרישום</div>
+          <div class="ff-section-label">${anyPinned ? 'ארוחות קבועות ואחרונות' : 'אכלת לאחרונה'} · הקשה אחת לרישום · ${icon('star')} שומר כארוחה קבועה</div>
           <div class="ff-chips">
             ${quick.map(({ m, i }) => `
-              <span class="ff-chip">
+              <span class="ff-chip${m.pinned ? ' pinned' : ''}">
+                <button type="button" class="ff-chip-star" aria-pressed="${!!m.pinned}" aria-label="${m.pinned ? 'ביטול ארוחה קבועה' : 'שמירה כארוחה קבועה'}: ${escapeHtml(m.title)}" title="${m.pinned ? 'ארוחה קבועה (הקשה מבטלת)' : 'שמירה כארוחה קבועה'}" onclick="toggleQuickMealPin(${i})">${icon('star')}</button>
                 <button type="button" class="ff-chip-main" title="${escapeHtml(m.title)}" onclick="useQuickMeal(${i})">${freeformIcon(m)} ${escapeHtml(m.title)} <small>· ${freeformTotals(m.items).calories} קל׳</small></button>
                 <button type="button" class="ff-chip-x" aria-label="הסרת ${escapeHtml(m.title)} מהרשימה" title="הסרה מהרשימה" onclick="forgetQuickMeal(${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
               </span>`).join('')}
           </div>`;
       }
       if (!raw) {
-        html += `<p class="ff-hint">אכלת משהו שלא במאגר? כתבי אותו בשדה למעלה, למשל ״2 עוגיות אוסם וכוס תה״, והשף יחשב. <button type="button" class="link-btn" style="padding: 0;" onclick="startManualFreeform('modal')">או רישום ידני</button></p>`;
+        html += `<p class="ff-hint">אכלת כמה דברים? הקישי ״+ לארוחה״ ליד מתכון כדי לשלב כמה מנות עם כמויות. אכלת משהו שלא במאגר? כתבי אותו בשדה למעלה, למשל ״2 עוגיות אוסם וכוס תה״, והשף יחשב. <button type="button" class="link-btn" style="padding: 0;" onclick="startManualFreeform('modal')">או רישום ידני</button></p>`;
       }
       area.innerHTML = html;
     }
@@ -5783,7 +6907,7 @@
       st.token = (st.token || 0) + 1; // cancels a running estimate
       Object.assign(st, {
         busy: '', error: '', needsKey: false, editing: false,
-        entry: { kind: 'freeform', title: text, text, items: [{ name: text, quantity: '', calories: 0, protein_grams: 0 }], assumptions: [], confidence: '', note: '', source: 'manual', sources: [] }
+        entry: { kind: 'freeform', title: text, text, items: [{ name: text, quantity: '', calories: 0, protein_grams: 0, sodium_mg: null, sugar_grams: null }], assumptions: [], confidence: '', note: '', source: 'manual', sources: [] }
       });
       rerenderFreeform(host);
       focusLastFreeformInput(host, 'input[type="number"]');
@@ -5824,6 +6948,64 @@
         </div>`;
     }
 
+    /** A free-text item: name and the four values, all editable. */
+    function ffTextItemHtml(host, it, i) {
+      const num = (key, label, step, mode) => {
+        const v = FoodLog.optNum(it[key]);
+        const placeholder = FoodLog.OPTIONAL_KEYS.includes(key) ? ' placeholder="?"' : '';
+        return `<label>${label}<input class="form-control" type="number" inputmode="${mode}" min="0" step="${step}" value="${v === null ? '' : v}"${placeholder} oninput="ffSetItem('${host}', ${i}, '${key}', this.value)"></label>`;
+      };
+      return `
+        <div class="ff-item">
+          <div class="ff-item-name">
+            <input class="form-control" type="text" value="${escapeHtml(it.name)}" placeholder="מה אכלת" aria-label="שם הפריט" oninput="ffSetItem('${host}', ${i}, 'name', this.value)">
+            ${it.quantity ? `<div class="ff-item-qty">${escapeHtml(it.quantity)}</div>` : ''}
+          </div>
+          <div class="ff-nums">
+            ${num('calories', 'קל׳', 1, 'numeric')}
+            ${num('protein_grams', 'חלבון (ג׳)', 0.1, 'decimal')}
+            ${num('sodium_mg', 'נתרן (מ״ג)', 1, 'numeric')}
+            ${num('sugar_grams', 'סוכר (ג׳)', 0.1, 'decimal')}
+          </div>
+          <button type="button" class="ff-item-x" aria-label="הסרת ${escapeHtml(it.name || 'הפריט')}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+        </div>`;
+    }
+
+    /** A recipe from the library: amount stepper; values come from the recipe × amount. */
+    function ffRecipeItemHtml(host, it, i) {
+      const recipe = allRecipes.find(r => String(r.id) === String(it.recipeId));
+      const name = escapeHtml(it.name || 'מתכון');
+      const unit = escapeHtml(it.unit || 'מנה');
+      const askUnit = recipe && !String(recipe.serving_unit || '').trim();
+      const servings = recipe ? FoodLog.optNum(recipe.servings) : null;
+      const unitAsk = askUnit ? `
+        <div class="ff-unit-ask">
+          <div class="ff-section-label">פעם אחת: מה זו מנה אחת מ״${name}״?</div>
+          <div class="ff-unit-row">
+            <input id="ffUnit_${host}_${i}" class="form-control" type="text" list="servingUnitOptions" maxlength="30" placeholder="מנה" aria-label="מנה אחת היא">
+            <span>בכל המתכון יש</span>
+            <input id="ffUnitCount_${host}_${i}" class="form-control ff-unit-count" type="number" inputmode="numeric" min="1" step="1" value="${servings || ''}" placeholder="כמה" aria-label="כמה יש בכל המתכון">
+            <button type="button" class="btn btn-primary btn-sm" onclick="ffSaveUnit('${host}', ${i})">שמירה</button>
+            <button type="button" class="link-btn" onclick="ffSkipUnit('${host}', ${i})">מנה רגילה</button>
+          </div>
+          <p class="ff-hint">למשל ״לחמנייה״ ו-8: אז לחמנייה אחת היא שמינית מהמתכון. האפליקציה תזכור את זה.</p>
+        </div>` : '';
+      return `
+        <div class="ff-item ff-item-recipe">
+          <div class="ff-item-name">
+            <div class="ff-item-title">${icon('book-open')} <span>${name}</span></div>
+            <div class="ff-item-qty">${escapeHtml(FoodLog.nutrientLine(it))}</div>
+          </div>
+          <div class="ff-amount" role="group" aria-label="כמות: ${name}">
+            <button type="button" class="ff-amount-btn" aria-label="פחות ${name}" onclick="ffStepAmount('${host}', ${i}, -1)">${icon('minus')}</button>
+            <span class="ff-amount-val" aria-live="polite">${escapeHtml(FoodLog.formatAmount(it.amount))} <small>${unit}</small></span>
+            <button type="button" class="ff-amount-btn" aria-label="יותר ${name}" onclick="ffStepAmount('${host}', ${i}, 1)">${icon('plus')}</button>
+          </div>
+          <button type="button" class="ff-item-x" aria-label="הסרת ${name}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+          ${unitAsk}
+        </div>`;
+    }
+
     function renderFreeformCard(host) {
       const st = ffState[host];
       if (!st) return '';
@@ -5848,26 +7030,21 @@
 
       const e = st.entry;
       const dis = st.busy ? 'disabled' : '';
-      const t = freeformTotals(e.items);
-      const isManual = e.source === 'manual';
-      const label = isManual ? 'רישום ידני' : e.source === 'ai-web' ? 'השף בדק ברשת' : e.tier === 'smart' ? 'השף חישב במודל החכם' : 'השף חישב';
-      const conf = !isManual && e.confidence
+      const isManual = e.source === 'manual' || e.source === 'recipes';
+      const isCombo = isComboEntry(e);
+      const hasAiItems = e.items.some(i => !i.recipeId) && !isManual;
+      const aiLabel = e.source === 'ai-web' ? 'השף בדק ברשת' : e.tier === 'smart' ? 'השף חישב במודל החכם' : 'השף חישב';
+      const label = isCombo
+        ? (hasAiItems ? `ארוחה משולבת · ${aiLabel} חלק מהפריטים` : 'ארוחה משולבת')
+        : (isManual ? 'רישום ידני' : aiLabel);
+      const conf = hasAiItems && e.confidence
         ? `<span class="ff-conf ${escapeHtml(e.confidence)}">${escapeHtml(CONFIDENCE_LABEL[e.confidence] || 'הערכה')}</span>` : '';
       const busyLine = st.busy
         ? `<div class="ff-busy">${st.busy === 'web' ? '<svg class=icon aria-hidden=true><use href=#i-search></use></svg> בודקת ערכים רשמיים ברשת...'
           : st.busy === 'smart' ? '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> מחשבת מחדש במודל החכם...'
           : '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף מחשב מחדש...'}</div>` : '';
 
-      const items = e.items.map((it, i) => `
-        <div class="ff-item">
-          <div class="ff-item-name">
-            <input class="form-control" type="text" value="${escapeHtml(it.name)}" placeholder="מה אכלת" aria-label="שם הפריט" oninput="ffSetItem('${host}', ${i}, 'name', this.value)">
-            ${it.quantity ? `<div class="ff-item-qty">${escapeHtml(it.quantity)}</div>` : ''}
-          </div>
-          <label>קל׳<input class="form-control" type="number" inputmode="numeric" min="0" step="1" value="${Number(it.calories) || 0}" oninput="ffSetItem('${host}', ${i}, 'calories', this.value)"></label>
-          <label>חלבון (ג׳)<input class="form-control" type="number" inputmode="decimal" min="0" step="0.1" value="${Number(it.protein_grams) || 0}" oninput="ffSetItem('${host}', ${i}, 'protein_grams', this.value)"></label>
-          <button type="button" class="ff-item-x" aria-label="הסרת ${escapeHtml(it.name || 'הפריט')}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
-        </div>`).join('');
+      const items = e.items.map((it, i) => (it.recipeId ? ffRecipeItemHtml(host, it, i) : ffTextItemHtml(host, it, i))).join('');
 
       const assumptions = (e.assumptions || []).length > 0 ? `
         <div class="ff-assume">
@@ -5882,34 +7059,57 @@
       const sources = (e.sources || []).length > 0
         ? `<div class="ff-sources">מקורות: ${e.sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>`).join('')}</div>` : '';
 
-      const fix = isManual ? '' : `
+      const fix = !hasAiItems ? '' : `
         <div class="ff-fix">
           <input id="ffFix_${host}" class="form-control" type="text" autocomplete="off" value="${escapeHtml(st.fix || '')}" placeholder="משהו לא מדויק? למשל: זה היה בצק דק" aria-label="תיקון לשף"
                  oninput="ffState['${host}'] && (ffState['${host}'].fix = this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ffApplyFix('${host}'); }">
           <button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffApplyFix('${host}')">תיקון</button>
         </div>`;
 
-      const canWeb = !!getChefApiKey() && e.source !== 'ai-web' && (st.text || e.title);
+      // Web checks and smart recomputes re-estimate the free text; a meal made only of recipes has none.
+      const aiText = st.text || (isCombo ? '' : e.title);
+      const canWeb = e.items.some(i => !i.recipeId) && !!getChefApiKey() && e.source !== 'ai-web' && aiText;
       const webBtn = canWeb ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffWebCheck('${host}')"><svg class=icon aria-hidden=true><use href=#i-search></use></svg> בדיקה מדויקת ברשת</button>` : '';
-      const canSmart = !isManual && e.source !== 'ai-web' && e.tier !== 'smart' && hasClaudeKey() && (st.text || e.title);
+      const canSmart = hasAiItems && e.source !== 'ai-web' && e.tier !== 'smart' && hasClaudeKey() && aiText;
       const smartBtn = canSmart ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffSmartRecompute('${host}')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> חישוב מחדש במודל חכם</button>` : '';
+
+      let addBar = '';
+      if (host === 'modal') {
+        const raw = document.getElementById('chooseSearchInput').value.trim();
+        addBar = `
+          <div class="ff-add">
+            <button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffStartPicking()">${icon('book-open')} + מנה מהמאגר</button>
+            <button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffAddItem('${host}')">+ פריט ידני</button>
+          </div>
+          ${raw.length >= 2
+            ? `<button type="button" class="ff-ask" ${dis} onclick="askChefFromChooser()"><span>${icon('sparkles')} השף יחשב ויוסיף: ״${escapeHtml(raw)}״</span></button>`
+            : `<p class="ff-hint">עוד משהו? כתבי בשדה למעלה, למשל ״כוס כוסמת״, והשף יחשב ויוסיף.</p>`}`;
+      }
+
+      const eatenBox = st.day && st.meal && isTodayDay(st.day) ? `
+        <label class="ff-eaten">
+          <input type="checkbox" ${ffEatenChecked(st) ? 'checked' : ''} onchange="ffState['${host}'] && (ffState['${host}'].markEaten = this.checked)">
+          <span>אכלתי את זה (נרשם ביומן${FoodLog.getSheetsUrl() ? ' ובגיליון' : ''})</span>
+        </label>` : '';
 
       return `
         <div class="ff-card">
           <div class="ff-card-head"><span class="ff-card-label">${label}</span>${conf}</div>
           ${busyLine}
           ${err}
-          <input class="form-control" type="text" value="${escapeHtml(e.title)}" aria-label="שם לארוחה" placeholder="שם לארוחה" oninput="ffSetTitle('${host}', this.value)">
+          <input class="form-control" type="text" value="${escapeHtml(e.title)}" aria-label="שם לארוחה" placeholder="${isCombo ? 'שם לארוחה (לא חובה)' : 'שם לארוחה'}" oninput="ffSetTitle('${host}', this.value)">
           <div class="ff-items">${items}</div>
           <div class="ff-totals">
-            <span class="totals-chip" id="ffTotals_${host}">סה״כ ${t.calories} קל׳ · ${t.protein_grams} ג׳ חלבון</span>
-            <button type="button" class="link-btn" onclick="ffAddItem('${host}')">+ פריט</button>
+            <span class="totals-chip" id="ffTotals_${host}">${escapeHtml(freeformTotalsText(e.items))}</span>
+            ${host === 'modal' ? '' : `<button type="button" class="link-btn" onclick="ffAddItem('${host}')">+ פריט</button>`}
           </div>
+          ${addBar}
           ${assumptions}
           ${e.note ? `<div class="ff-note">${escapeHtml(e.note)}</div>` : ''}
           ${sources}
           ${fix}
           ${host === 'bar' ? ffMealPicker(host) : ''}
+          ${eatenBox}
           <div class="ff-actions">
             ${ffSaveButtons(host)}
             ${smartBtn}
@@ -5923,11 +7123,12 @@
     function ffSetItem(host, index, field, value) {
       const item = ffState[host]?.entry?.items?.[index];
       if (!item) return;
-      item[field] = field === 'name' ? value : Math.max(0, Number(value) || 0);
+      if (field === 'name') item[field] = value;
+      else if (value === '' && FoodLog.OPTIONAL_KEYS.includes(field)) item[field] = null; // left empty = unknown
+      else item[field] = Math.max(0, Number(value) || 0);
       if (field !== 'name') {
-        const t = freeformTotals(ffState[host].entry.items);
         const el = document.getElementById(`ffTotals_${host}`);
-        if (el) el.textContent = `סה״כ ${t.calories} קל׳ · ${t.protein_grams} ג׳ חלבון`;
+        if (el) el.textContent = freeformTotalsText(ffState[host].entry.items);
       }
     }
 
@@ -5939,7 +7140,7 @@
     function ffAddItem(host) {
       const e = ffState[host]?.entry;
       if (!e) return;
-      e.items.push({ name: '', quantity: '', calories: 0, protein_grams: 0 });
+      e.items.push({ name: '', quantity: '', calories: 0, protein_grams: 0, sodium_mg: null, sugar_grams: null });
       rerenderFreeform(host);
       focusLastFreeformInput(host, 'input[type="text"]');
     }
@@ -5988,9 +7189,11 @@
       const st = ffState[host];
       if (host === 'modal') {
         if (!st) return;
+        if (st.picking) { ffStopPicking(); return; }
         if (st.editing) { closeChooseRecipeModal(); return; }
         ffState.modal = { day: st.day, meal: st.meal }; // back to search + recent items
-        renderChooserFreeform();
+        resetChooserPlaceholder();
+        filterChooseRecipes();
         document.getElementById('chooseSearchInput').focus();
         return;
       }
@@ -6003,11 +7206,13 @@
       if (!st || !st.entry || st.busy) return;
       const { day, meal } = st;
       if (!day || !meal) return;
+      const wantEaten = isTodayDay(day) && ffEatenChecked(st);
       const res = saveFreeformToSlot(day, meal, st.entry, { append: append && !st.editing });
       if (!res) {
         showToast('אין מה לשמור: הוסיפי לפחות פריט אחד עם שם', { type: 'warn' });
         return;
       }
+      if (isTodayDay(day) && wantEaten !== isEaten(day, meal)) setEaten(day, meal, wantEaten);
       if (host === 'modal') {
         closeChooseRecipeModal();
       } else {
@@ -6015,7 +7220,7 @@
         ffState.bar = st.reply ? { day, reply: st.reply, done: true } : null;
       }
       renderWeeklyPlanner();
-      toastFreeformSaved(res, day, meal);
+      toastFreeformSaved(res, day, meal, { eaten: wantEaten });
     }
 
     // =========================================================
@@ -6058,11 +7263,14 @@
         if (!r) return `- ${meal}: (ריק)`;
         const kind = isFreeformSlot(r) ? 'רישום חופשי' : 'מתכון מהמאגר';
         const eaten = isEaten(day, meal) ? ', סומן שנאכל' : '';
-        return `- ${meal}: ${r.title} (${kind}, ${Number(r.calories) || 0} קל׳, ${Number(r.protein_grams) || 0} ג׳ חלבון${eaten})`;
+        return `- ${meal}: ${r.title} (${kind}, ${mealMetaLine(r)}${eaten})`;
       }).join('\n');
       const filled = MEALS.map(m => resolveSlotRecipe(day, m)).filter(Boolean);
-      const totalCal = filled.reduce((s, r) => s + (Number(r.calories) || 0), 0);
-      const totalProt = round1(filled.reduce((s, r) => s + (Number(r.protein_grams) || 0), 0));
+      const dayTotals = freeformTotals(filled);
+      const totalCal = dayTotals.calories;
+      const totalProt = dayTotals.protein_grams;
+      const targets = FoodLog.getTargets();
+      const targetsText = FoodLog.NUTRIENT_KEYS.filter(k => targets[k]).map(k => FoodLog.formatNutrient(k, targets[k])).join(', ');
       const library = allRecipes.slice(0, 120).map(r =>
         `[${r.id}] ${r.title} | ${Number(r.calories) || 0} קל׳ | ${Number(r.protein_grams) || 0} ג׳ חלבון | ${getRecipeTags(r).slice(0, 4).join(', ')}`
       ).join('\n') || '(אין מתכונים שמורים)';
@@ -6075,7 +7283,8 @@ ${CHEF_PROFILE}
 היום שמוצג במסך: ${isToday ? 'היום' : `יום ${day} (לא היום)`}.
 מה רשום ביום הזה:
 ${slots}
-סה״כ ביום הזה עד עכשיו: ${totalCal} קל׳, ${totalProt} ג׳ חלבון.
+סה״כ ביום הזה עד עכשיו: ${totalCal} קל׳, ${totalProt} ג׳ חלבון${dayTotals.sodium_mg !== null ? `, ${dayTotals.sodium_mg} מ״ג נתרן` : ''}${dayTotals.sugar_grams !== null ? `, ${dayTotals.sugar_grams} ג׳ סוכר` : ''}.
+${targetsText ? `היעדים היומיים שקבעה עם התזונאית: ${targetsText}.` : ''}
 
 המתכונים השמורים שלה (המזהה בסוגריים מרובעים):
 ${library}
@@ -7201,6 +8410,8 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
         prep_time_minutes: r.prep_time_minutes,
         calories: r.calories,
         protein_grams: r.protein_grams,
+        sodium_mg: FoodLog.optNum(r.sodium_mg),
+        sugar_grams: FoodLog.optNum(r.sugar_grams),
         difficulty: r.difficulty,
         servings: r.servings,
         appliance: r.appliance,
@@ -7269,6 +8480,12 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       document.getElementById('detailTime').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-timer></use></svg> <b>${recipe.prep_time_minutes || 0}</b> דק'`;
       document.getElementById('detailCalories').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-flame></use></svg> <b>${recipe.calories || 0}</b> קל'`;
       document.getElementById('detailProtein').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> <b>${recipe.protein_grams || 0}g</b> חלבון`;
+      const knownOrQ = (key) => FoodLog.optNum(recipe[key]) === null ? '?' : FoodLog.formatValue(key, recipe[key]);
+      document.getElementById('detailSodium').innerHTML = `${icon('salt')} <b>${knownOrQ('sodium_mg')}</b> מ״ג נתרן`;
+      document.getElementById('detailSugar').innerHTML = `${icon('candy')} <b>${knownOrQ('sugar_grams')}</b> ג׳ סוכר`;
+      const unit = servingUnitOf(recipe);
+      document.getElementById('detailCalories').title = document.getElementById('detailProtein').title =
+        document.getElementById('detailSodium').title = document.getElementById('detailSugar').title = `לכל ${unit}`;
       document.getElementById('detailDifficulty').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-gauge></use></svg> <b>${escapeHtml(RF.normalizeDifficulty(recipe.difficulty))}</b>`;
 
       // A different recipe starts at its own amounts; the same one keeps what she chose.
@@ -7500,6 +8717,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       document.getElementById('ingredientsContainer').innerHTML = '';
       document.getElementById('importStatus').textContent = '';
       document.getElementById('smartPasteStatus').textContent = '';
+      document.getElementById('formNutritionStatus').textContent = '';
       selectedFormTags.clear();
       selectedFormCategories.clear();
       preservedFormTags = [];
@@ -7637,6 +8855,11 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       document.getElementById('formProtein').value = data.protein_grams ?? '';
       document.getElementById('formDifficulty').value = RF.normalizeDifficulty(data.difficulty);
       document.getElementById('formServings').value = Number(data.servings) > 0 ? Number(data.servings) : '';
+      document.getElementById('formSodium').value = FoodLog.optNum(data.sodium_mg) ?? '';
+      document.getElementById('formSugar').value = FoodLog.optNum(data.sugar_grams) ?? '';
+      document.getElementById('formServingUnit').value = data.serving_unit || '';
+      const nutritionStatus = document.getElementById('formNutritionStatus');
+      if (nutritionStatus) nutritionStatus.textContent = '';
       document.getElementById('formImageUrl').value = data.image_url || '';
       document.getElementById('formSourceUrl').value = data.source_url || sourceUrl || '';
       if (document.getElementById('formIsBasePrep')) {
@@ -7817,6 +9040,8 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
           prep_time_minutes: s.prep_time_minutes ?? window.RecipeTags.optionalNumber(ai.prep_time_minutes),
           calories: s.calories ?? window.RecipeTags.optionalNumber(ai.calories),
           protein_grams: s.protein_grams ?? window.RecipeTags.optionalNumber(ai.protein_grams),
+          sodium_mg: s.sodium_mg ?? window.RecipeTags.optionalNumber(ai.sodium_mg),
+          sugar_grams: s.sugar_grams ?? window.RecipeTags.optionalNumber(ai.sugar_grams),
           difficulty: ai.difficulty || 'בינוני',
           tags: Array.isArray(ai.tags) ? ai.tags : [],
           image_url: s.image_url || ogImage,
@@ -7992,6 +9217,11 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       const difficulty = document.getElementById('formDifficulty').value;
       const servingsRaw = parseInt(document.getElementById('formServings').value, 10);
       const servings = servingsRaw > 0 ? servingsRaw : null;
+      const sodiumRaw = FoodLog.optNum(document.getElementById('formSodium').value);
+      const sugarRaw = FoodLog.optNum(document.getElementById('formSugar').value);
+      const sodium_mg = sodiumRaw === null ? null : Math.round(sodiumRaw);
+      const sugar_grams = sugarRaw === null ? null : round1(sugarRaw);
+      const serving_unit = document.getElementById('formServingUnit').value.trim().slice(0, 30);
       const image_url = document.getElementById('formImageUrl').value.trim();
       const source_url = document.getElementById('formSourceUrl').value.trim();
       const is_base_prep = document.getElementById('formIsBasePrep') ? document.getElementById('formIsBasePrep').checked : false;
@@ -8011,7 +9241,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       const payload = {
         title, description, instructions, source_url,
         image_url: finalImageUrl,
-        prep_time_minutes, calories, protein_grams, difficulty, servings,
+        prep_time_minutes, calories, protein_grams, sodium_mg, sugar_grams, difficulty, servings, serving_unit,
         ingredients, tags, is_base_prep
       };
 
@@ -8583,6 +9813,8 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
               servings: { type: 'INTEGER' },
               calories: { type: 'INTEGER' },
               protein_grams: { type: 'NUMBER' },
+              sodium_mg: { type: 'INTEGER' },
+              sugar_grams: { type: 'NUMBER' },
               difficulty: { type: 'STRING', enum: ['קל', 'בינוני', 'מאתגר'] },
               ingredients: {
                 type: 'ARRAY',
@@ -8638,7 +9870,7 @@ ${shopping}
 ${library}
 
 כללים:
-1. new_recipes: תמיד כתוב לפחות 2 מתכונים חדשים ומקוריים (עד 4) שאינם ברשימת המתכונים השמורים — אלא אם הבקשה אינה בקשת מתכון. לכל מתכון חדש: ingredients עם כמויות, instructions כשלבים ממוספרים מופרדים בשורה חדשה ובכל שלב כותרת קצרה ונקודתיים ("1. מערבבים יבשים: ..."), זמנים במספרים ("10 דקות"), prep_time_minutes, servings (לכמה מנות הכמויות), categories (1–2 מתוך הרשימה), difficulty ("קל", "בינוני" או "מאתגר"), ו-calories ו-protein_grams כהערכה למנה אחת.
+1. new_recipes: תמיד כתוב לפחות 2 מתכונים חדשים ומקוריים (עד 4) שאינם ברשימת המתכונים השמורים — אלא אם הבקשה אינה בקשת מתכון. לכל מתכון חדש: ingredients עם כמויות, instructions כשלבים ממוספרים מופרדים בשורה חדשה ובכל שלב כותרת קצרה ונקודתיים ("1. מערבבים יבשים: ..."), זמנים במספרים ("10 דקות"), prep_time_minutes, servings (לכמה מנות הכמויות), categories (1–2 מתוך הרשימה), difficulty ("קל", "בינוני" או "מאתגר"), ו-calories, protein_grams, sodium_mg (נתרן במ״ג) ו-sugar_grams (סוכר כולל בגרם) כהערכה למנה אחת.
 2. כברירת מחדל המתכונים החדשים מבוססים בעיקר על מה שיש במזווה. אם היא מבקשת רעיונות חדשים בלי מגבלה, או מתכונים עם דברים שאין לה — מותר ורצוי להשתמש במצרכים שצריך לקנות; פרט אותם ב-missing.
 3. saved_matches: רק כשהיא מבקשת המלצות לפי המזווה — עד 3 מתכונים מהרשימה השמורה שאפשר להכין עכשיו או שחסר להם מעט, עם saved_recipe_id המדויק מהסוגריים. אם היא ביקשה רק מתכונים חדשים — השאר ריק.
 4. uses_from_pantry: מצרכים מתוך רשימת המזווה שהמתכון משתמש בהם. missing: מה שצריך לקנות (בלי הבסיסיים). היה כן — אל תציג מצרך כזמין אם הוא לא ברשימה. מיין כך שמה שחסר לו הכי מעט יופיע ראשון.
@@ -8694,6 +9926,8 @@ ${library}
         prep_time_minutes: Number(raw.prep_time_minutes) || null,
         calories: Number(raw.calories) || null,
         protein_grams: Number(raw.protein_grams) || null,
+        sodium_mg: FoodLog.optNum(raw.sodium_mg),
+        sugar_grams: FoodLog.optNum(raw.sugar_grams),
         difficulty: window.RecipeFinder.normalizeDifficulty(raw.difficulty || 'קל'),
         servings: Number(raw.servings) > 0 ? Math.round(Number(raw.servings)) : null,
         ingredients,
@@ -8942,6 +10176,8 @@ ${library}
         prep_time_minutes: r.prep_time_minutes || 0,
         calories: r.calories || 0,
         protein_grams: r.protein_grams || 0,
+        sodium_mg: FoodLog.optNum(r.sodium_mg),
+        sugar_grams: FoodLog.optNum(r.sugar_grams),
         difficulty: r.difficulty || 'קל',
         servings: r.servings || null,
         appliance: r.appliance || '',
@@ -9125,7 +10361,7 @@ ${library}
 
     async function initApp() {
       showLoadingStates(); // until the server and Listi answer
-      allRecipes = getStoredRecipes();
+      allRecipes = await loadStoredRecipes();
       await loadCustomPhotos(); // the user's own photos, before anything renders a recipe image
       applyRecipeView();
       weeklyPlan = getStoredPlan();

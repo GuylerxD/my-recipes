@@ -1,0 +1,353 @@
+/**
+ * Food log helpers: the four tracked nutrients, amounts for combined meals, daily targets,
+ * and the Google Sheets sync (an Apps Script web app the user deploys from her own sheet).
+ * Classic <script> (also imported by the Node tests). Exposes globalThis.FoodLog.
+ *
+ * Nutrient values on a recipe are per one serving ("מנה אחת", or the recipe's serving_unit,
+ * e.g. "לחמנייה"). sodium_mg / sugar_grams may be null: unknown (older recipes), never guessed as 0.
+ *
+ * Sync: every "אכלתי" change becomes one record keyed by `${date}|${slot}`. Records wait in a
+ * localStorage outbox until the sheet confirms them, and the sheet replaces rows by key, so
+ * resending is always safe (no duplicates).
+ */
+(function (root) {
+  const NUTRIENTS = [
+    { key: 'calories', label: 'קלוריות', short: 'קל׳', unit: 'קל׳', decimals: 0, max: 5000 },
+    { key: 'protein_grams', label: 'חלבון', short: 'חלבון', unit: 'ג׳', decimals: 1, max: 300 },
+    { key: 'sodium_mg', label: 'נתרן', short: 'נתרן', unit: 'מ״ג', decimals: 0, max: 10000 },
+    { key: 'sugar_grams', label: 'סוכר', short: 'סוכר', unit: 'ג׳', decimals: 1, max: 300 }
+  ];
+  const NUTRIENT_KEYS = NUTRIENTS.map(n => n.key);
+  // Calories and protein have always existed (0 = not filled); sodium and sugar are new, so null = unknown.
+  const OPTIONAL_KEYS = ['sodium_mg', 'sugar_grams'];
+
+  const TARGETS_KEY = 'my_recipes_daily_targets';
+  const SHEETS_URL_KEY = 'my_recipes_sheets_url';
+  const OUTBOX_KEY = 'my_recipes_sheets_outbox';
+  const SYNC_META_KEY = 'my_recipes_sheets_meta';
+  const BATCH_SIZE = 40;
+
+  const round = (n, decimals) => {
+    const f = 10 ** decimals;
+    return Math.round(n * f) / f;
+  };
+
+  /** A finite number ≥ 0, or null when missing / empty / not a number. */
+  function optNum(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+
+  function nutrientDef(key) {
+    return NUTRIENTS.find(n => n.key === key);
+  }
+
+  /** Clean nutrient values from any object: calories/protein default to 0, sodium/sugar to null. */
+  function pickNutrients(src) {
+    const out = {};
+    NUTRIENTS.forEach(({ key, decimals }) => {
+      const n = optNum(src && src[key]);
+      out[key] = n === null ? (OPTIONAL_KEYS.includes(key) ? null : 0) : round(n, decimals);
+    });
+    return out;
+  }
+
+  /** Per-serving values × amount (unknown stays unknown). */
+  function scaleNutrients(perServing, amount) {
+    const a = optNum(amount) ?? 1;
+    const base = pickNutrients(perServing);
+    const out = {};
+    NUTRIENTS.forEach(({ key, decimals }) => {
+      out[key] = base[key] === null ? null : round(base[key] * a, decimals);
+    });
+    return out;
+  }
+
+  /**
+   * Sum of nutrient values. A nutrient is null only when no item knows it; `missing` lists the
+   * optional nutrients that some (not all) items don't know, so the total is a lower bound.
+   */
+  function sumNutrients(items) {
+    const list = (Array.isArray(items) ? items : []).filter(Boolean);
+    const out = { missing: [] };
+    NUTRIENTS.forEach(({ key, decimals }) => {
+      const known = list.map(i => optNum(i[key])).filter(v => v !== null);
+      if (OPTIONAL_KEYS.includes(key) && known.length === 0) {
+        out[key] = list.length ? null : 0;
+      } else {
+        out[key] = round(known.reduce((s, v) => s + v, 0), decimals);
+      }
+      if (OPTIONAL_KEYS.includes(key) && known.length > 0 && known.length < list.length) out.missing.push(key);
+    });
+    return out;
+  }
+
+  /** "1,850" / "12.5", or "—" when unknown. */
+  function formatValue(key, value) {
+    const def = nutrientDef(key);
+    const n = optNum(value);
+    if (n === null) return '—';
+    return round(n, def ? def.decimals : 0).toLocaleString('he-IL');
+  }
+
+  /** "320 מ״ג נתרן", "12 ג׳ חלבון", "450 קל׳". Unknown → "נתרן ?" */
+  function formatNutrient(key, value) {
+    const def = nutrientDef(key);
+    if (!def) return '';
+    if (optNum(value) === null) return `${def.label} ?`;
+    if (key === 'calories') return `${formatValue(key, value)} קל׳`;
+    return `${formatValue(key, value)} ${def.unit} ${def.label}`;
+  }
+
+  /** One line with all four, e.g. "450 קל׳ · 20 ג׳ חלבון · 600 מ״ג נתרן · 8 ג׳ סוכר". */
+  function nutrientLine(values, { skipUnknown = false } = {}) {
+    return NUTRIENT_KEYS
+      .filter(k => !(skipUnknown && optNum(values && values[k]) === null))
+      .map(k => formatNutrient(k, values && values[k]))
+      .join(' · ');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Amounts (how many servings of a recipe went into a meal)
+  // ---------------------------------------------------------------------------
+  const AMOUNT_STEPS = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20];
+  const FRACTIONS = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+
+  function stepAmount(current, direction) {
+    const n = optNum(current) ?? 1;
+    const eps = 1e-9;
+    if (direction > 0) return AMOUNT_STEPS.find(s => s > n + eps) ?? Math.floor(n) + 1;
+    const lower = AMOUNT_STEPS.filter(s => s < n - eps);
+    return lower.length ? lower[lower.length - 1] : AMOUNT_STEPS[0];
+  }
+
+  /** 0.5 → "½", 1.5 → "1½", 2 → "2", 0.3 → "0.3" */
+  function formatAmount(amount) {
+    const n = optNum(amount) ?? 1;
+    const whole = Math.floor(n + 1e-9);
+    const frac = round(n - whole, 2);
+    if (!frac) return String(whole);
+    if (FRACTIONS[frac]) return whole ? `${whole}${FRACTIONS[frac]}` : FRACTIONS[frac];
+    return String(round(n, 2));
+  }
+
+  /** "לחמנייה × 2", "מנה × ½" */
+  function amountLabel(unit, amount) {
+    return `${String(unit || 'מנה').trim() || 'מנה'} × ${formatAmount(amount)}`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Storage helpers (localStorage may be missing or full: never throw)
+  // ---------------------------------------------------------------------------
+  const store = () => {
+    try { return root.localStorage || null; } catch { return null; }
+  };
+  function readJson(key, fallback) {
+    try {
+      const raw = store() && store().getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function writeJson(key, value) {
+    try { store().setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Daily targets (optional; set with the dietitian)
+  // ---------------------------------------------------------------------------
+  function getTargets() {
+    const raw = readJson(TARGETS_KEY, {});
+    const out = {};
+    NUTRIENT_KEYS.forEach(k => {
+      const n = optNum(raw[k]);
+      out[k] = n && n > 0 ? n : null;
+    });
+    return out;
+  }
+
+  function saveTargets(targets) {
+    const clean = {};
+    NUTRIENT_KEYS.forEach(k => {
+      const n = optNum(targets && targets[k]);
+      if (n && n > 0) clean[k] = n;
+    });
+    return writeJson(TARGETS_KEY, clean);
+  }
+
+  /** Calories/protein/sugar/sodium: is `value` over a daily limit? Protein is a goal to reach, not a limit. */
+  function isOverTarget(key, value, targets = getTargets()) {
+    const t = targets[key];
+    const n = optNum(value);
+    if (!t || n === null || key === 'protein_grams') return false;
+    return n > t;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Google Sheets sync
+  // ---------------------------------------------------------------------------
+  const SHEETS_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec\/?$/;
+
+  function normalizeSheetsUrl(url) {
+    const u = String(url || '').trim();
+    return SHEETS_URL_RE.test(u) ? u.replace(/\/$/, '') : '';
+  }
+
+  function getSheetsUrl() {
+    try { return normalizeSheetsUrl(store() && store().getItem(SHEETS_URL_KEY)); } catch { return ''; }
+  }
+
+  function setSheetsUrl(url) {
+    const clean = normalizeSheetsUrl(url);
+    try {
+      if (clean) store().setItem(SHEETS_URL_KEY, clean);
+      else store().removeItem(SHEETS_URL_KEY);
+    } catch {}
+    return clean;
+  }
+
+  const getOutbox = () => readJson(OUTBOX_KEY, {});
+  const getMeta = () => readJson(SYNC_META_KEY, {});
+  const setMeta = patch => writeJson(SYNC_META_KEY, { ...getMeta(), ...patch });
+
+  /**
+   * One meal as the sheet stores it. `entry` is an eaten-log entry
+   * ({ title, meal, at, items: [{ name, quantity, ...nutrients }], ...nutrients }), or null to delete.
+   */
+  function buildRecord(date, slotKey, day, entry) {
+    const key = `${date}|${slotKey}`;
+    if (!entry) return { key, op: 'delete', date };
+    // Entries saved before items existed keep only totals (named protein / sodium / sugar).
+    const fallback = {
+      name: entry.title,
+      quantity: '',
+      calories: entry.calories,
+      protein_grams: entry.protein_grams ?? entry.protein,
+      sodium_mg: entry.sodium_mg ?? entry.sodium,
+      sugar_grams: entry.sugar_grams ?? entry.sugar
+    };
+    const items = (Array.isArray(entry.items) && entry.items.length ? entry.items : [fallback])
+      .map(i => ({ name: String(i.name || '').slice(0, 120), quantity: String(i.quantity || '').slice(0, 60), ...pickNutrients(i) }));
+    return {
+      key,
+      op: 'upsert',
+      date,
+      day: String(day || ''),
+      meal: String(entry.meal || ''),
+      title: String(entry.title || '').slice(0, 160),
+      at: Number(entry.at) || Date.now(),
+      items
+    };
+  }
+
+  let flushTimer = null;
+  let flushing = null;
+
+  function queue(record) {
+    if (!record || !record.key) return;
+    const box = getOutbox();
+    box[record.key] = { ...record, queuedAt: Date.now() + Math.random() };
+    writeJson(OUTBOX_KEY, box);
+    scheduleFlush();
+  }
+
+  function scheduleFlush(delay = 1500) {
+    if (!getSheetsUrl()) return;
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(() => { flush().catch(() => {}); }, delay);
+  }
+
+  async function postToSheet(url, payload) {
+    const fetchFn = root.fetch;
+    if (typeof fetchFn !== 'function') throw new Error('אין חיבור לרשת בדפדפן הזה');
+    let res;
+    try {
+      // text/plain keeps this a "simple" request (no CORS preflight, which Apps Script can't answer).
+      res = await fetchFn(url, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    } catch {
+      throw new Error('לא הצלחתי להגיע לגיליון. בדקי שיש אינטרנט ושהכתובת נכונה.');
+    }
+    const text = await res.text().catch(() => '');
+    let data = null;
+    try { data = JSON.parse(text); } catch {}
+    if (!data) {
+      throw new Error(res.ok
+        ? 'הגיליון לא ענה כמו שצריך. בדקי שבפריסה בחרת Web app, ו-"Anyone" בשדה מי יכול לגשת.'
+        : `הגיליון החזיר שגיאה (${res.status}).`);
+    }
+    if (!data.ok) throw new Error(String(data.error || 'הגיליון דחה את הבקשה'));
+    return data;
+  }
+
+  /** Sends everything waiting in the outbox. Resolves to { sent, pending } (never rejects on network errors). */
+  function flush() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      const url = getSheetsUrl();
+      let sent = 0;
+      try {
+        if (!url) return { sent, pending: Object.keys(getOutbox()).length };
+        if (root.navigator && root.navigator.onLine === false) return { sent, pending: Object.keys(getOutbox()).length };
+        for (let pass = 0; pass < 20; pass++) {
+          const batch = Object.values(getOutbox()).sort((a, b) => a.queuedAt - b.queuedAt).slice(0, BATCH_SIZE);
+          if (batch.length === 0) break;
+          await postToSheet(url, {
+            type: 'meals',
+            version: 1,
+            records: batch.map(({ queuedAt, ...r }) => r),
+            targets: getTargets()
+          });
+          // Drop only what was sent; a record changed meanwhile has a new queuedAt and stays.
+          const box = getOutbox();
+          batch.forEach(r => { if (box[r.key] && box[r.key].queuedAt === r.queuedAt) delete box[r.key]; });
+          writeJson(OUTBOX_KEY, box);
+          sent += batch.length;
+          setMeta({ lastSyncAt: Date.now(), lastError: '', totalSent: (getMeta().totalSent || 0) + batch.length });
+        }
+      } catch (err) {
+        setMeta({ lastError: err.message || 'שגיאה בשליחה לגיליון', lastErrorAt: Date.now() });
+      }
+      return { sent, pending: Object.keys(getOutbox()).length };
+    })();
+    return flushing.finally(() => { flushing = null; });
+  }
+
+  /** Checks the URL answers like our script. Throws with a Hebrew message. */
+  async function ping(url) {
+    const clean = normalizeSheetsUrl(url);
+    if (!clean) throw new Error('הכתובת צריכה להיראות כך: https://script.google.com/macros/s/.../exec');
+    return postToSheet(clean, { type: 'ping', version: 1 });
+  }
+
+  function syncStatus() {
+    const meta = getMeta();
+    return {
+      connected: !!getSheetsUrl(),
+      pending: Object.keys(getOutbox()).length,
+      lastSyncAt: meta.lastSyncAt || null,
+      lastError: meta.lastError || '',
+      lastErrorAt: meta.lastErrorAt || null,
+      totalSent: meta.totalSent || 0
+    };
+  }
+
+  root.FoodLog = {
+    NUTRIENTS, NUTRIENT_KEYS, OPTIONAL_KEYS, AMOUNT_STEPS,
+    optNum, pickNutrients, scaleNutrients, sumNutrients,
+    formatValue, formatNutrient, nutrientLine,
+    stepAmount, formatAmount, amountLabel,
+    getTargets, saveTargets, isOverTarget,
+    normalizeSheetsUrl, getSheetsUrl, setSheetsUrl,
+    buildRecord, queue, flush, scheduleFlush, ping, syncStatus,
+    _keys: { TARGETS_KEY, SHEETS_URL_KEY, OUTBOX_KEY, SYNC_META_KEY }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
