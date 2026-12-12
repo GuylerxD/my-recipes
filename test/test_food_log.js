@@ -55,7 +55,7 @@ console.log('--- Food log tests ---');
   assert.strictEqual(F.formatNutrient('sodium_mg', 1850), '1,850 מ״ג נתרן');
   assert.strictEqual(F.formatNutrient('sodium_mg', null), 'נתרן ?');
   assert.strictEqual(F.nutrientLine({ calories: 450, protein_grams: 20, sodium_mg: null, sugar_grams: 8 }, { skipUnknown: true }),
-    '450 קל׳ · 20 ג׳ חלבון · 8 ג׳ סוכר');
+    '450 קל׳ · 20 ג׳ חלבון · 8 ג׳ סוכר מוסף');
 }
 
 // Targets
@@ -146,9 +146,10 @@ console.log('--- Food log tests ---');
   })}</script>`;
   const r = T.extractJsonLdRecipe(html);
   assert.strictEqual(r.sodium_mg, 380);
-  assert.strictEqual(r.sugar_grams, 5);
+  // sugarContent is total sugar; the app tracks added sugar only, so it's left for the AI
+  assert.strictEqual(r.sugar_grams, null);
   assert.match(T.IMPORT_PROMPT, /sodium_mg/);
-  assert.match(T.IMPORT_PROMPT, /sugar_grams/);
+  assert.match(T.IMPORT_PROMPT, /sugar_grams \(Number - סוכר מוסף בלבד/);
 }
 
 console.log('All food log tests passed');

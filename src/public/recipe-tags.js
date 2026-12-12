@@ -25,7 +25,7 @@
 title (String), description (String, משפט או שניים), ingredients (Array of strings, כל מצרך בפריט נפרד בפורמט "כמות יחידה שם", למשל "2 כוסות קמח" או "1/2 כפית מלח"; מצרך בלי כמות - רק השם), instructions (Array of strings), prep_time_minutes (Number), difficulty ("קל" / "בינוני" / "קשה"),
 servings (Number - לכמה מנות הכמויות, או null אם לא ידוע),
 calories (Number - הערכה למנה אחת, או null אם אי אפשר להעריך), protein_grams (Number - הערכה למנה אחת, או null אם אי אפשר להעריך),
-sodium_mg (Number - נתרן במיליגרם למנה אחת, כולל המלח והמוצרים המלוחים במתכון, או null אם אי אפשר להעריך), sugar_grams (Number - סוכר כולל בגרם למנה אחת, כולל סוכר טבעי מפירות וממוצרי חלב, או null אם אי אפשר להעריך),
+sodium_mg (Number - נתרן במיליגרם למנה אחת, כולל המלח והמוצרים המלוחים במתכון, או null אם אי אפשר להעריך), sugar_grams (Number - סוכר מוסף בלבד בגרם למנה אחת: סוכר, דבש, סילאן, סירופים, שוקולד ומוצרים ממותקים; בלי הסוכר הטבעי של פירות, ירקות וחלב; 0 אם אין ממתיק מוסף; null אם אי אפשר להעריך),
 tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתאים: ${PREDEFINED.join(', ')}).
 אל תמציא מצרכים או שלבים שלא מופיעים בטקסט.`;
 
@@ -232,7 +232,9 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
       calories: optionalNumber(String(nutrition.calories || '').replace(/[^\d.]/g, ''), v => parseInt(v, 10)),
       protein_grams: optionalNumber(String(nutrition.proteinContent || '').replace(/[^\d.]/g, '')),
       sodium_mg: sodiumMg(nutrition.sodiumContent),
-      sugar_grams: optionalNumber(String(nutrition.sugarContent || '').replace(/[^\d.]/g, '')),
+      // schema.org sugarContent is TOTAL sugar (natural + added), and the app tracks added sugar only,
+      // so it isn't used: the AI estimates added sugar from the ingredients instead.
+      sugar_grams: null,
       servings: decodeEntities([].concat(recipe.recipeYield || [])[0] || '')
     };
   }

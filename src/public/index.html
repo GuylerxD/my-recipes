@@ -2662,10 +2662,10 @@
           </div>
           <div style="background: var(--olive-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--olive-border); color: var(--olive-text);">
             <strong>2. The Healing Cabin:</strong> כפתור ״אכלתי <svg class=icon aria-hidden=true><use href=#i-check></use></svg>״ בתפריט של היום<br>
-            שומר את שם המנה, הקלוריות, החלבון, הנתרן והסוכר ב-<code>healing_cabin_eaten_meals</code>, ובקתת הריפוי (באותו דפדפן) מוסיפה אותם למדדי התזונה. מצרכים ואופן הכנה לא נשלחים.
+            שומר את שם המנה, הקלוריות, החלבון, הנתרן והסוכר המוסף ב-<code>healing_cabin_eaten_meals</code>, ובקתת הריפוי (באותו דפדפן) מוסיפה אותם למדדי התזונה. מצרכים ואופן הכנה לא נשלחים.
           </div>
           <div style="background: var(--card-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
-            <strong>3. גוגל שיטס (יומן לתזונאית):</strong> כל סימון ״אכלתי״ נשלח לגיליון שלך כשורה לכל פריט: תאריך, ארוחה, כמות, קלוריות, חלבון, נתרן וסוכר. בכל מוצאי שבת הגיליון מכין סיכום שבועי.
+            <strong>3. גוגל שיטס (יומן לתזונאית):</strong> כל סימון ״אכלתי״ נשלח לגיליון שלך כשורה לכל פריט: תאריך, ארוחה, כמות, קלוריות, חלבון, נתרן וסוכר מוסף. בכל מוצאי שבת הגיליון מכין סיכום שבועי.
             <button type="button" class="link-btn" style="padding: 0;" onclick="openTrackingModal()">חיבור והגדרות</button>
           </div>
         </div>
@@ -2801,7 +2801,7 @@
               <input type="number" step="1" id="formSodium" class="form-control" min="0" placeholder="לא ידוע" inputmode="numeric">
             </div>
             <div>
-              <label class="form-label" for="formSugar">סוכר (ג׳)</label>
+              <label class="form-label" for="formSugar">סוכר מוסף (ג׳)</label>
               <input type="number" step="0.1" id="formSugar" class="form-control" min="0" placeholder="לא ידוע" inputmode="decimal">
             </div>
           </div>
@@ -3021,7 +3021,7 @@
             <input type="number" id="targetSodium" class="form-control" min="0" step="50" inputmode="numeric" placeholder="למשל 2300">
           </div>
           <div>
-            <label class="form-label" for="targetSugar">סוכר (ג׳, עד)</label>
+            <label class="form-label" for="targetSugar">סוכר מוסף (ג׳, עד)</label>
             <input type="number" id="targetSugar" class="form-control" min="0" step="1" inputmode="numeric" placeholder="ללא">
           </div>
         </div>
@@ -3059,7 +3059,7 @@
       </section>
 
       <section class="ai-settings-section">
-        <h3 class="ai-settings-title">נתרן וסוכר במתכונים השמורים</h3>
+        <h3 class="ai-settings-title">נתרן וסוכר מוסף במתכונים השמורים</h3>
         <p class="ai-settings-note" id="trackBackfillNote"></p>
         <div id="trackBackfillStatus" class="ai-settings-status" aria-live="polite"></div>
         <div class="ai-settings-actions">
@@ -3288,14 +3288,14 @@
   <datalist id="ingSuggestions"></datalist>
 
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
-  <script src="recipe-tags.js?v=8"></script>
+  <script src="recipe-tags.js?v=9"></script>
   <script src="gemini-client.js?v=9"></script>
   <script src="claude-client.js?v=1"></script>
   <script src="ai-router.js?v=1"></script>
   <script src="recipe-finder.js?v=1"></script>
   <script src="cook-mode.js?v=1"></script>
   <script src="cooking-tips.js?v=2"></script>
-  <script src="food-log.js?v=1"></script>
+  <script src="food-log.js?v=2"></script>
   <script>
     // =========================================================
     // CORE CONSTANTS & SEEDS
@@ -3474,6 +3474,42 @@
       }
       saveStoredRecipes(allRecipes);
       try { localStorage.setItem(BROAD_MIGRATION_KEY, '1'); } catch {}
+    }
+
+    // One-time: sugar_grams used to mean total sugar and now means ADDED sugar only. Values saved
+    // before can't be converted (the natural part is unknown), so they become "unknown" (null) and
+    // the chef recomputes them: settings → "השף ישלים את מה שחסר", or when a recipe is saved.
+    const ADDED_SUGAR_MIGRATION_KEY = 'my_recipes_added_sugar_v1';
+    function migrateToAddedSugar() {
+      try { if (localStorage.getItem(ADDED_SUGAR_MIGRATION_KEY)) return; } catch { return; }
+      const clearItems = items => Array.isArray(items)
+        ? items.map(it => (it && it.sugar_grams != null ? { ...it, sugar_grams: null } : it))
+        : items;
+
+      allRecipes.filter(r => FoodLog.optNum(r.sugar_grams) !== null)
+        .forEach(r => patchRecipeNutrition(r.id, { sugar_grams: null }, { persist: false }));
+      for (const k in weeklyPlan) {
+        const s = weeklyPlan[k];
+        if (isFreeformSlot(s) && Array.isArray(s.items)) weeklyPlan[k] = { ...s, items: clearItems(s.items) };
+      }
+      saveStoredRecipes(allRecipes);
+      saveStoredPlan(weeklyPlan);
+      saveQuickMeals(getQuickMeals().map(q => ({ ...q, items: clearItems(q.items) })));
+
+      // Logged meals: clear the sugar locally, then resend them so the sheet shows it blank too.
+      const log = getEatenLog();
+      let changed = false;
+      Object.values(log).forEach(day => Object.values(day || {}).forEach(e => {
+        if (!e) return;
+        if (e.sugar != null || (Array.isArray(e.items) && e.items.some(it => it && it.sugar_grams != null))) changed = true;
+        e.sugar = null;
+        e.items = clearItems(e.items);
+      }));
+      if (changed) {
+        saveEatenLog(log);
+        if (FoodLog.getSheetsUrl()) resendEatenLog();
+      }
+      try { localStorage.setItem(ADDED_SUGAR_MIGRATION_KEY, '1'); } catch {}
     }
 
     /** Saves new tags for a recipe locally and, when it lives on the server, there too. */
@@ -5087,7 +5123,7 @@
       parts.push(`<span>${PLANNER_ICONS.protein}${Number(recipe.protein_grams) || 0} ג׳ חלבון</span>`);
       parts.push(`<span>${PLANNER_ICONS.flame}${Number(recipe.calories) || 0} קל׳</span>`);
       if (FoodLog.optNum(recipe.sodium_mg) !== null) parts.push(`<span>${icon('salt')}${FoodLog.formatValue('sodium_mg', recipe.sodium_mg)} מ״ג נתרן</span>`);
-      if (FoodLog.optNum(recipe.sugar_grams) !== null) parts.push(`<span>${icon('candy')}${FoodLog.formatValue('sugar_grams', recipe.sugar_grams)} ג׳ סוכר</span>`);
+      if (FoodLog.optNum(recipe.sugar_grams) !== null) parts.push(`<span>${icon('candy')}${FoodLog.formatValue('sugar_grams', recipe.sugar_grams)} ג׳ סוכר מוסף</span>`);
       return parts.join('');
     }
 
@@ -5156,11 +5192,14 @@
      * Updates some fields of a saved recipe: library, planner copies, server (when running locally).
      * `persist: false` lets a batch save the library once at the end.
      */
-    function updateRecipeFields(id, fields, { persist = true } = {}) {
+    // (Not named updateRecipeFields: that async one, for tags / instructions, is declared earlier, and a
+    // second declaration with the same name would silently replace it.)
+    function patchRecipeNutrition(id, fields, { persist = true } = {}) {
       const current = allRecipes.find(r => String(r.id) === String(id));
       if (!current) return null;
       const updated = { ...current, ...fields };
       allRecipes = allRecipes.map(r => String(r.id) === String(id) ? updated : r);
+      if (currentDetailRecipe && String(currentDetailRecipe.id) === String(id)) currentDetailRecipe = updated;
       for (const k in weeklyPlan) {
         const s = weeklyPlan[k];
         if (s && !isFreeformSlot(s) && (String(s.id) === String(id) || String(s.recipeId) === String(id))) {
@@ -5204,12 +5243,15 @@
       required: ['recipes']
     };
 
+    // sugar_grams means ADDED sugar only (the dietitian tracks added sugar). One wording for every AI prompt.
+    const ADDED_SUGAR_RULE = 'סוכר מוסף בלבד, בגרם: סוכר לבן או חום, דבש, סילאן, מייפל, סירופים, ריבה, שוקולד וממתקים, וסוכר שהיצרן הוסיף למוצר (יוגורט או משקה ממותק, דגני בוקר, עוגיות, רטבים כמו קטשופ). לא סופרים סוכר טבעי: פירות (גם מיובשים וגם מיץ סחוט), ירקות, חלב ומוצרי חלב לא ממותקים. מתכון או מאכל בלי שום ממתיק מוסף — 0.';
+
     const RECIPE_NUTRITION_SYSTEM = `אתה תזונאי שמחשב ערכים תזונתיים של מתכונים ביתיים לפי המצרכים והכמויות. המשתמשת גרה בישראל: מוצרים לפי הגרסה הישראלית (תנובה, שטראוס, אסם וכו').
 לכל מתכון ברשימה החזר אובייקט עם ה-id המדויק שלו:
 1. servings: כמה יחידות (מסוג "יחידה" שכתוב במתכון) יוצאות מכל הכמויות. אם כתוב "יחידות במתכון" — החזר בדיוק את המספר הזה. אחרת הערך מספר סביר.
 2. calories, protein_grams, sodium_mg, sugar_grams: לכל יחידה אחת (כל המתכון חלקי servings). מספר אחד סביר, לא טווח.
 3. sodium_mg: נתרן במיליגרם — כולל מלח שהוסף (כפית מלח ≈ 2300 מ״ג נתרן, קורט ≈ 150), גבינות, רטבים, ציר, רוטב סויה, לחם ומוצרים מעובדים. אם לא כתובה כמות מלח אבל כתוב "מלח" — הנח כמות ביתית רגילה.
-4. sugar_grams: סוכר כולל בגרם — גם סוכר טבעי (פירות, חלב, ירקות) וגם סוכר מוסף, דבש, סילאן וסירופים.`;
+4. sugar_grams: ${ADDED_SUGAR_RULE}`;
 
     function recipeNutritionLine(r) {
       const ings = getRecipeIngredients(r)
@@ -5305,7 +5347,7 @@
       const btn = document.getElementById('btnBackfillNutrition');
       const todo = recipesMissingNutrition();
       if (todo.length === 0) {
-        status.textContent = 'לכל המתכונים כבר יש נתרן וסוכר.';
+        status.textContent = 'לכל המתכונים כבר יש נתרן וסוכר מוסף.';
         return;
       }
       if (!hasAiKey()) {
@@ -5339,7 +5381,7 @@
               if (!(Number(r.protein_grams) > 0)) fields.protein_grams = round1(v.protein_grams);
             }
             if (!FoodLog.optNum(r.servings) && v.servings) fields.servings = v.servings;
-            if (Object.keys(fields).length) updateRecipeFields(r.id, fields, { persist: false });
+            if (Object.keys(fields).length) patchRecipeNutrition(r.id, fields, { persist: false });
             done++;
           });
           saveStoredPlan(weeklyPlan);
@@ -5380,13 +5422,13 @@
           needsAi = true;
         }
       }
-      let updated = updateRecipeFields(r.id, fields);
+      let updated = patchRecipeNutrition(r.id, fields);
       if (needsAi && hasAiKey()) {
         showToast(`השף מחשב ערכים ל${cleanUnit} אחת...`);
         try {
           const v = (await estimateRecipesNutrition([updated])).get(String(r.id));
           if (v) {
-            updated = updateRecipeFields(r.id, {
+            updated = patchRecipeNutrition(r.id, {
               calories: Math.round(v.calories), protein_grams: round1(v.protein_grams),
               sodium_mg: v.sodium_mg === null ? null : Math.round(v.sodium_mg),
               sugar_grams: v.sugar_grams === null ? null : round1(v.sugar_grams)
@@ -5445,8 +5487,8 @@
       const note = document.getElementById('trackBackfillNote');
       if (note) {
         note.textContent = missing === 0
-          ? 'לכל המתכונים יש נתרן וסוכר. במתכון חדש הם מתמלאים בייבוא, או בכפתור ״השף יחשב לפי המצרכים״ בטופס.'
-          : `ב-${missing} מתכונים חסרים נתרן או סוכר. השף יעריך אותם לפי המצרכים, וימלא רק את מה שחסר (ערכים שכבר מילאת לא משתנים).`;
+          ? 'לכל המתכונים יש נתרן וסוכר מוסף. במתכון חדש הם מתמלאים בייבוא, או בכפתור ״השף יחשב לפי המצרכים״ בטופס.'
+          : `ב-${missing} מתכונים חסרים נתרן או סוכר מוסף. השף יעריך אותם לפי המצרכים, וימלא רק את מה שחסר (ערכים שכבר מילאת לא משתנים).`;
       }
       const btn = document.getElementById('btnBackfillNutrition');
       if (btn) btn.style.display = missing === 0 ? 'none' : '';
@@ -6558,7 +6600,7 @@
     const FREEFORM_RULES = `המשתמשת גרה בישראל: מותגים, רשתות ומנות לפי הגרסה הישראלית (למשל פיצה האט ישראל, דומינוס ישראל, מקדונלד'ס ישראל, אסם, עלית, שטראוס, תנובה).
 כללים לרישום מה שנאכל (entry):
 1. items: פריט לכל מאכל או משקה. name: שם קצר וברור בעברית, כולל המותג אם ידוע. quantity: הכמות שנאכלה כפי שהבנת ("3 משולשים", "כוס", "2 יחידות").
-2. calories, protein_grams, sodium_mg (נתרן במיליגרם) ו-sugar_grams (סוכר כולל בגרם, טבעי ומוסף): הסכום לכל הכמות של הפריט (לא ליחידה אחת). מספר אחד סביר, לא טווח. נתרן כולל את המלח שבמוצר או במנה.
+2. calories, protein_grams, sodium_mg (נתרן במיליגרם) ו-sugar_grams: הסכום לכל הכמות של הפריט (לא ליחידה אחת). מספר אחד סביר, לא טווח. נתרן כולל את המלח שבמוצר או במנה. sugar_grams הוא ${ADDED_SUGAR_RULE}
 3. אם לא צוינה כמות — הנח מנה רגילה אחת וציין זאת ב-assumptions.
 4. assumptions: עד 3 הנחות שמשנות את המספרים באופן משמעותי (גודל, סוג בצק, סוכר בתה, רוטב). לכל הנחה עד 3 חלופות קצרות ומציאותיות ב-alternatives. בלי הנחות שוליות.
 5. confidence: high למוצר ממותג או רשת עם ערכים ידועים וכמות ברורה; medium להערכה סבירה; low כשהתיאור כללי מאוד.
@@ -6965,7 +7007,7 @@
             ${num('calories', 'קל׳', 1, 'numeric')}
             ${num('protein_grams', 'חלבון (ג׳)', 0.1, 'decimal')}
             ${num('sodium_mg', 'נתרן (מ״ג)', 1, 'numeric')}
-            ${num('sugar_grams', 'סוכר (ג׳)', 0.1, 'decimal')}
+            ${num('sugar_grams', 'סוכר מוסף (ג׳)', 0.1, 'decimal')}
           </div>
           <button type="button" class="ff-item-x" aria-label="הסרת ${escapeHtml(it.name || 'הפריט')}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
         </div>`;
@@ -7283,7 +7325,7 @@ ${CHEF_PROFILE}
 היום שמוצג במסך: ${isToday ? 'היום' : `יום ${day} (לא היום)`}.
 מה רשום ביום הזה:
 ${slots}
-סה״כ ביום הזה עד עכשיו: ${totalCal} קל׳, ${totalProt} ג׳ חלבון${dayTotals.sodium_mg !== null ? `, ${dayTotals.sodium_mg} מ״ג נתרן` : ''}${dayTotals.sugar_grams !== null ? `, ${dayTotals.sugar_grams} ג׳ סוכר` : ''}.
+סה״כ ביום הזה עד עכשיו: ${totalCal} קל׳, ${totalProt} ג׳ חלבון${dayTotals.sodium_mg !== null ? `, ${dayTotals.sodium_mg} מ״ג נתרן` : ''}${dayTotals.sugar_grams !== null ? `, ${dayTotals.sugar_grams} ג׳ סוכר מוסף` : ''}.
 ${targetsText ? `היעדים היומיים שקבעה עם התזונאית: ${targetsText}.` : ''}
 
 המתכונים השמורים שלה (המזהה בסוגריים מרובעים):
@@ -8482,7 +8524,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       document.getElementById('detailProtein').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> <b>${recipe.protein_grams || 0}g</b> חלבון`;
       const knownOrQ = (key) => FoodLog.optNum(recipe[key]) === null ? '?' : FoodLog.formatValue(key, recipe[key]);
       document.getElementById('detailSodium').innerHTML = `${icon('salt')} <b>${knownOrQ('sodium_mg')}</b> מ״ג נתרן`;
-      document.getElementById('detailSugar').innerHTML = `${icon('candy')} <b>${knownOrQ('sugar_grams')}</b> ג׳ סוכר`;
+      document.getElementById('detailSugar').innerHTML = `${icon('candy')} <b>${knownOrQ('sugar_grams')}</b> ג׳ סוכר מוסף`;
       const unit = servingUnitOf(recipe);
       document.getElementById('detailCalories').title = document.getElementById('detailProtein').title =
         document.getElementById('detailSodium').title = document.getElementById('detailSugar').title = `לכל ${unit}`;
@@ -9870,7 +9912,7 @@ ${shopping}
 ${library}
 
 כללים:
-1. new_recipes: תמיד כתוב לפחות 2 מתכונים חדשים ומקוריים (עד 4) שאינם ברשימת המתכונים השמורים — אלא אם הבקשה אינה בקשת מתכון. לכל מתכון חדש: ingredients עם כמויות, instructions כשלבים ממוספרים מופרדים בשורה חדשה ובכל שלב כותרת קצרה ונקודתיים ("1. מערבבים יבשים: ..."), זמנים במספרים ("10 דקות"), prep_time_minutes, servings (לכמה מנות הכמויות), categories (1–2 מתוך הרשימה), difficulty ("קל", "בינוני" או "מאתגר"), ו-calories, protein_grams, sodium_mg (נתרן במ״ג) ו-sugar_grams (סוכר כולל בגרם) כהערכה למנה אחת.
+1. new_recipes: תמיד כתוב לפחות 2 מתכונים חדשים ומקוריים (עד 4) שאינם ברשימת המתכונים השמורים — אלא אם הבקשה אינה בקשת מתכון. לכל מתכון חדש: ingredients עם כמויות, instructions כשלבים ממוספרים מופרדים בשורה חדשה ובכל שלב כותרת קצרה ונקודתיים ("1. מערבבים יבשים: ..."), זמנים במספרים ("10 דקות"), prep_time_minutes, servings (לכמה מנות הכמויות), categories (1–2 מתוך הרשימה), difficulty ("קל", "בינוני" או "מאתגר"), ו-calories, protein_grams, sodium_mg (נתרן במ״ג) ו-sugar_grams (סוכר מוסף בלבד בגרם: סוכר, דבש, סילאן, סירופים, שוקולד ומוצרים ממותקים; בלי הסוכר הטבעי של פירות, ירקות וחלב) כהערכה למנה אחת.
 2. כברירת מחדל המתכונים החדשים מבוססים בעיקר על מה שיש במזווה. אם היא מבקשת רעיונות חדשים בלי מגבלה, או מתכונים עם דברים שאין לה — מותר ורצוי להשתמש במצרכים שצריך לקנות; פרט אותם ב-missing.
 3. saved_matches: רק כשהיא מבקשת המלצות לפי המזווה — עד 3 מתכונים מהרשימה השמורה שאפשר להכין עכשיו או שחסר להם מעט, עם saved_recipe_id המדויק מהסוגריים. אם היא ביקשה רק מתכונים חדשים — השאר ריק.
 4. uses_from_pantry: מצרכים מתוך רשימת המזווה שהמתכון משתמש בהם. missing: מה שצריך לקנות (בלי הבסיסיים). היה כן — אל תציג מצרך כזמין אם הוא לא ברשימה. מיין כך שמה שחסר לו הכי מעט יופיע ראשון.
@@ -10426,6 +10468,7 @@ ${library}
       }
 
       await migrateToBroadCategories(); // once: broad categories + three difficulty levels
+      migrateToAddedSugar(); // once: old total-sugar values become unknown, to be recomputed as added sugar
       renderGalleryTags();
       renderWeeklyPlanner();
       applyGalleryFilters();

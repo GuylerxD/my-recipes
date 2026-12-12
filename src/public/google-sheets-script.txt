@@ -20,9 +20,9 @@ const LOG_SHEET = 'יומן אכילה';
 const WEEKS_SHEET = 'סיכום שבועי';
 const MEALS = ['בוקר', 'ביניים בוקר', 'צהריים', 'ביניים אחה"צ', 'ארוחת ערב'];
 const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-const LOG_HEADERS = ['תאריך', 'יום', 'ארוחה', 'שם הארוחה', 'פריט', 'כמות', 'קלוריות', 'חלבון (ג׳)', 'נתרן (מ״ג)', 'סוכר (ג׳)', 'שעת רישום', 'מזהה'];
+const LOG_HEADERS = ['תאריך', 'יום', 'ארוחה', 'שם הארוחה', 'פריט', 'כמות', 'קלוריות', 'חלבון (ג׳)', 'נתרן (מ״ג)', 'סוכר מוסף (ג׳)', 'שעת רישום', 'מזהה'];
 const COL = { date: 0, day: 1, meal: 2, title: 3, item: 4, qty: 5, cal: 6, protein: 7, sodium: 8, sugar: 9, at: 10, key: 11 };
-const WEEK_HEADERS = ['שבוע מתאריך', 'עד תאריך', 'ימים עם רישום', 'ממוצע קלוריות', 'ממוצע חלבון (ג׳)', 'ממוצע נתרן (מ״ג)', 'ממוצע סוכר (ג׳)', 'ימים מעל יעד הנתרן', 'ימים מעל יעד הסוכר', 'לשונית'];
+const WEEK_HEADERS = ['שבוע מתאריך', 'עד תאריך', 'ימים עם רישום', 'ממוצע קלוריות', 'ממוצע חלבון (ג׳)', 'ממוצע נתרן (מ״ג)', 'ממוצע סוכר מוסף (ג׳)', 'ימים מעל יעד הנתרן', 'ימים מעל יעד הסוכר המוסף', 'לשונית'];
 
 /** הרצה ראשונה: מכין את הלשוניות ואת הסיכום האוטומטי של מוצאי שבת. */
 function setup() {
@@ -191,7 +191,7 @@ function buildWeek_(anyDay, sendMail) {
   const sh = ss.insertSheet(name, 2);
   sh.setRightToLeft(true);
   sh.getRange(1, 1).setValue(`סיכום שבוע ${label}.${end.slice(0, 4)}`).setFontWeight('bold').setFontSize(14);
-  const head = ['יום', 'תאריך', 'ארוחות שנרשמו', 'קלוריות', 'חלבון (ג׳)', 'נתרן (מ״ג)', 'סוכר (ג׳)'];
+  const head = ['יום', 'תאריך', 'ארוחות שנרשמו', 'קלוריות', 'חלבון (ג׳)', 'נתרן (מ״ג)', 'סוכר מוסף (ג׳)'];
   const table = [head];
   dates.forEach((d, i) => {
     const x = days[d];
@@ -244,12 +244,12 @@ function buildWeek_(anyDay, sendMail) {
       `סיכום תזונה לשבוע ${label}`,
       '',
       `ימים עם רישום: ${logged.length} מתוך 7`,
-      `ממוצע יומי: ${avg('cal')} קלוריות, ${avg('protein')} ג׳ חלבון, ${avg('sodium')} מ״ג נתרן, ${avg('sugar')} ג׳ סוכר`,
+      `ממוצע יומי: ${avg('cal')} קלוריות, ${avg('protein')} ג׳ חלבון, ${avg('sodium')} מ״ג נתרן, ${avg('sugar')} ג׳ סוכר מוסף`,
       '',
       ...dates.map((d, i) => {
         const x = days[d];
         return x.any
-          ? `יום ${DAYS[i]} ${fmtShort_(d)}: ${round_(x.cal, 0)} קל׳, ${round_(x.protein, 1)} ג׳ חלבון, ${x.sodium === null ? '?' : round_(x.sodium, 0)} מ״ג נתרן, ${x.sugar === null ? '?' : round_(x.sugar, 1)} ג׳ סוכר`
+          ? `יום ${DAYS[i]} ${fmtShort_(d)}: ${round_(x.cal, 0)} קל׳, ${round_(x.protein, 1)} ג׳ חלבון, ${x.sodium === null ? '?' : round_(x.sodium, 0)} מ״ג נתרן, ${x.sugar === null ? '?' : round_(x.sugar, 1)} ג׳ סוכר מוסף`
           : `יום ${DAYS[i]} ${fmtShort_(d)}: אין רישום`;
       }),
       '',
@@ -271,6 +271,8 @@ function logSheet_() {
     sh.setColumnWidth(COL.title + 1, 200);
     sh.setColumnWidth(COL.item + 1, 200);
     sh.hideColumns(COL.key + 1);
+  } else {
+    ensureHeaders_(sh, LOG_HEADERS);
   }
   return sh;
 }
@@ -283,8 +285,16 @@ function weeksSheet_() {
     sh.setRightToLeft(true);
     sh.getRange(1, 1, 1, WEEK_HEADERS.length).setValues([WEEK_HEADERS]).setFontWeight('bold').setBackground('#EFE7DC');
     sh.setFrozenRows(1);
+  } else {
+    ensureHeaders_(sh, WEEK_HEADERS);
   }
   return sh;
+}
+
+/** A sheet made by an older version of this script gets the current column names (e.g. "סוכר מוסף"). */
+function ensureHeaders_(sh, headers) {
+  const range = sh.getRange(1, 1, 1, headers.length);
+  if (range.getValues()[0].join('|') !== headers.join('|')) range.setValues([headers]);
 }
 
 function getTargets_() {

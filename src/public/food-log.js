@@ -15,7 +15,8 @@
     { key: 'calories', label: 'קלוריות', short: 'קל׳', unit: 'קל׳', decimals: 0, max: 5000 },
     { key: 'protein_grams', label: 'חלבון', short: 'חלבון', unit: 'ג׳', decimals: 1, max: 300 },
     { key: 'sodium_mg', label: 'נתרן', short: 'נתרן', unit: 'מ״ג', decimals: 0, max: 10000 },
-    { key: 'sugar_grams', label: 'סוכר', short: 'סוכר', unit: 'ג׳', decimals: 1, max: 300 }
+    // Added sugar only (sugar, honey, syrups, sweetened products), not the natural sugar of fruit, vegetables or milk.
+    { key: 'sugar_grams', label: 'סוכר מוסף', short: 'סוכר מוסף', unit: 'ג׳', decimals: 1, max: 300 }
   ];
   const NUTRIENT_KEYS = NUTRIENTS.map(n => n.key);
   // Calories and protein have always existed (0 = not filled); sodium and sugar are new, so null = unknown.
