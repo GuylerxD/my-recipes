@@ -1,0 +1,51 @@
+name: Site health check
+
+# GitHub Pages once served a few files as empty minutes after a successful deploy
+# (2026-12-13), which broke the whole app until a manual redeploy. This checks the live
+# site against main every hour and redeploys by itself when something is off.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # to start the deploy workflow
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Compare live site with main
+        id: check
+        continue-on-error: true
+        # A few tries a minute apart, so a deploy that is still spreading over the CDN is not a false alarm.
+        run: node scripts/check-live-site.mjs --retries 3 --wait 60
+
+      - name: Redeploy when the live site is broken
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(gh run list --workflow deploy.yml --status in_progress --json databaseId --jq '.[].databaseId')" ] \
+             || [ -n "$(gh run list --workflow deploy.yml --status queued --json databaseId --jq '.[].databaseId')" ]; then
+            echo "A deploy is already running; the next check will look again."
+          else
+            gh workflow run deploy.yml --ref main
+            echo "::warning::Live site did not match main; started a fresh deploy."
+          fi
+          # Fail the run so GitHub sends an email that this happened.
+          exit 1

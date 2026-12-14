@@ -1,7 +1,7 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v24`; // v24: sugar = added sugar only
+const CACHE_NAME = `${CACHE_PREFIX}v25`; // v25: never cache empty files (drops copies saved while Pages served them empty)
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -20,10 +20,33 @@ const CORE_ASSETS = [
   './icons/icon.svg'
 ];
 
+/**
+ * A response worth keeping: 200 from our own origin with a body. GitHub Pages once served
+ * some files as empty 200s; caching one would keep the app broken after the site was fixed.
+ */
+async function isUsable(response) {
+  if (!response || response.status !== 200 || response.type !== 'basic') return false;
+  const body = await response.clone().arrayBuffer();
+  return body.byteLength > 0;
+}
+
+async function cacheIfUsable(request, response) {
+  if (!(await isUsable(response))) return;
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, response.clone());
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(CORE_ASSETS.map(async (asset) => {
+      const response = await fetch(asset, { cache: 'reload' });
+      // A bad core file fails the install, so the previous (working) worker and cache stay.
+      if (!(await isUsable(response))) throw new Error(`Bad core asset: ${asset}`);
+      await cache.put(asset, response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -74,10 +97,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
+          cacheIfUsable(event.request, networkResponse);
           return networkResponse;
         })
         // caches.match() returns a Promise (always truthy), so the fallback must be chained, not ||'d.
@@ -91,12 +111,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-        }
+        cacheIfUsable(event.request, networkResponse);
         return networkResponse;
       }).catch(() => cachedResponse);
 
