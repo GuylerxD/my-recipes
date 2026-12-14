@@ -165,17 +165,18 @@
 
   /**
    * One JSON answer from Claude.
-   * @param {{ tier?: 'fast'|'smart', system: string, contents: any[], schema: object,
+   * @param {{ tier?: 'fast'|'smart', model?: string, system: string, contents: any[], schema: object,
    *   maxTokens?: number, cache?: boolean, idleTimeoutMs?: number, deadlineMs?: number, apiKey?: string }} opts
    * @returns {Promise<{ data: any, model: string, costUsd: number }>}
    */
-  async function generateJson({ tier = 'fast', system, contents, schema, maxTokens = 8000, cache = false,
+  async function generateJson({ tier = 'fast', model: modelOverride = '', system, contents, schema, maxTokens = 8000, cache = false,
     idleTimeoutMs = 30000, deadlineMs = 120000, apiKey = getKey() }) {
     if (!apiKey) throw new ClaudeError('אין מפתח Claude.', 0, 'NO_KEY');
 
     const Anthropic = await loadSdk();
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 1 });
-    const model = tier === 'smart' ? getSmartModel() : FAST_MODEL;
+    // A feature may name its own model (e.g. the recipe builder uses Sonnet whatever the setting).
+    const model = (modelOverride && PRICES[modelOverride] ? modelOverride : '') || (tier === 'smart' ? getSmartModel() : FAST_MODEL);
     const params = {
       model,
       max_tokens: maxTokens,

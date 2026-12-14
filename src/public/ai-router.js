@@ -27,18 +27,18 @@
   /**
    * One JSON answer from the AI. Claude when its key is saved; if Claude fails, Gemini when its key is saved ("fast" tier only — a smart
    * recompute that falls back to a weaker model would defeat its purpose).
-   * @param {{ tier?: 'fast'|'smart', system: string,
+   * @param {{ tier?: 'fast'|'smart', claudeModel?: string, system: string,
    *   contents: Array<{role: 'user'|'model', parts: Array<{text: string}>}>,
    *   schema: object, maxTokens?: number, cache?: boolean,
    *   gemini?: { temperature?: number, rounds?: number, timeoutMs?: number, deadlineMs?: number, onRetry?: Function } }} opts
    *   `schema` is written in Gemini's style (type: 'OBJECT', 'STRING', ...); it is converted for Claude.
    * @returns {Promise<{ data: any, provider: 'claude'|'gemini', model: string }>}
    */
-  async function aiJson({ tier = 'fast', system, contents, schema, maxTokens = 8000, cache = false, gemini = {} }) {
+  async function aiJson({ tier = 'fast', claudeModel = '', system, contents, schema, maxTokens = 8000, cache = false, gemini = {} }) {
     let claudeError = null;
     if (hasClaudeKey()) {
       try {
-        const r = await root.ClaudeClient.generateJson({ tier, system, contents, schema, maxTokens, cache });
+        const r = await root.ClaudeClient.generateJson({ tier, model: claudeModel, system, contents, schema, maxTokens, cache });
         return { data: r.data, provider: 'claude', model: r.model };
       } catch (err) {
         claudeError = err;

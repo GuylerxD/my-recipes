@@ -3306,8 +3306,8 @@
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
   <script src="recipe-tags.js?v=9"></script>
   <script src="gemini-client.js?v=9"></script>
-  <script src="claude-client.js?v=2"></script>
-  <script src="ai-router.js?v=2"></script>
+  <script src="claude-client.js?v=3"></script>
+  <script src="ai-router.js?v=3"></script>
   <script src="recipe-finder.js?v=1"></script>
   <script src="cook-mode.js?v=1"></script>
   <script src="cooking-tips.js?v=2"></script>
@@ -7494,10 +7494,10 @@ ${FREEFORM_RULES}
      * One JSON answer for the finder, the builder and the helpers: through the shared AI router
      * (Claude first, Gemini as backup) when it's loaded, else straight to Gemini.
      */
-    async function finderAiJson({ system, text, schema, tier = 'fast', timeoutMs = 40000, deadlineMs = 70000, onRetry }) {
+    async function finderAiJson({ system, text, schema, tier = 'fast', claudeModel = '', timeoutMs = 40000, deadlineMs = 70000, onRetry }) {
       const contents = [{ role: 'user', parts: [{ text }] }];
       if (typeof aiJson === 'function') {
-        const { data } = await aiJson({ tier, system, contents, schema, gemini: { rounds: 2, timeoutMs, deadlineMs, onRetry } });
+        const { data } = await aiJson({ tier, claudeModel, system, contents, schema, gemini: { rounds: 2, timeoutMs, deadlineMs, onRetry } });
         return data || {};
       }
       const raw = await window.GeminiClient.generate(getChefApiKey(), {
@@ -8391,8 +8391,9 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       try {
         if (builder.usePantry && currentPantryStock.length === 0) await loadWhatToCook();
         const data = await finderAiJson({
-          // Writing a recipe deserves the stronger model when there's a Claude key
+          // Writing a recipe deserves a stronger model than Haiku; Sonnet is good enough and much cheaper than Opus
           tier: typeof hasClaudeKey === 'function' && hasClaudeKey() ? 'smart' : 'fast',
+          claudeModel: 'claude-sonnet-5-5',
           system: builderPrompt(),
           text: builderRequestText(),
           schema: BUILDER_SCHEMA,
