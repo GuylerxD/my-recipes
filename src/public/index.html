@@ -296,6 +296,19 @@
       cursor: pointer;
     }
     .theme-toggle:hover { background: var(--card-bg); }
+    /* Small reminder that Claude's monthly limit was passed; the app keeps working. */
+    .ai-limit-indicator { position: relative; color: var(--warn); }
+    .ai-limit-indicator[hidden] { display: none; }
+    .ai-limit-indicator::after {
+      content: '';
+      position: absolute;
+      top: 11px;
+      inset-inline-end: 11px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
     .theme-toggle svg {
       fill: none;
       stroke: currentColor;
@@ -2377,6 +2390,9 @@
           <svg class=icon aria-hidden=true><use href=#i-download></use></svg> התקנה למסך הבית
         </button>
         <span class="badge badge-mint"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> ענן מסונכרן</span>
+        <button type="button" id="aiLimitIndicator" class="theme-toggle ai-limit-indicator" hidden onclick="toggleApiKeyModal()">
+          <svg class="icon" aria-hidden="true"><use href="#i-gauge"></use></svg>
+        </button>
         <button type="button" class="theme-toggle" onclick="showTab('integrations')" aria-label="הגדרות וחיבורים" title="הגדרות וחיבורים">
           <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
         </button>
@@ -3101,7 +3117,7 @@
           </div>
         </div>
         <div id="claudeUsage" class="ai-settings-usage"></div>
-        <p class="ai-settings-note">המגבלה כאן נספרת במכשיר הזה בלבד. את המגבלה האמיתית קובעים ב-Claude Console (Limits), ושם גם כדאי לכבות טעינה אוטומטית של קרדיט.</p>
+        <p class="ai-settings-note">המגבלה כאן נספרת במכשיר הזה בלבד, והיא רק תזכורת: כשעוברים אותה מופיע אייקון קטן למעלה, ו-Claude ממשיך לעבוד. את המגבלה האמיתית קובעים ב-Claude Console (Limits), ושם גם כדאי לכבות טעינה אוטומטית של קרדיט.</p>
         <div id="claudeKeyStatus" class="ai-settings-status" aria-live="polite"></div>
         <div class="ai-settings-actions">
           <button class="btn btn-primary btn-sm" id="btnSaveClaude" onclick="saveClaudeSettings()">שמירה ובדיקה</button>
@@ -3290,8 +3306,8 @@
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
   <script src="recipe-tags.js?v=9"></script>
   <script src="gemini-client.js?v=9"></script>
-  <script src="claude-client.js?v=1"></script>
-  <script src="ai-router.js?v=1"></script>
+  <script src="claude-client.js?v=2"></script>
+  <script src="ai-router.js?v=2"></script>
   <script src="recipe-finder.js?v=1"></script>
   <script src="cook-mode.js?v=1"></script>
   <script src="cooking-tips.js?v=2"></script>
@@ -9714,8 +9730,45 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       if (!el || !C) return;
       const s = C.getMonthSpend();
       const limit = C.getMonthlyLimit();
-      el.textContent = `החודש במכשיר הזה: $${s.usd.toFixed(3)} מתוך $${limit} · ${s.calls} בקשות`;
+      el.textContent = `החודש במכשיר הזה: $${s.usd.toFixed(3)} מתוך $${limit} · ${s.calls} בקשות`
+        + (s.usd >= limit ? ' · עברת את המגבלה, Claude ממשיך לעבוד' : '');
     }
+
+    /**
+     * Claude's monthly limit is a reminder, not a block: a small icon in the header while it is
+     * passed, and one toast the first time it is passed in a month (never again that month).
+     */
+    const AI_LIMIT_NOTICE_KEY = 'claude_limit_notice_month';
+    function updateAiLimitIndicator() {
+      const btn = document.getElementById('aiLimitIndicator');
+      const C = window.ClaudeClient;
+      if (!btn || !C) return;
+      const over = !!C.getKey() && C.isOverMonthlyLimit();
+      btn.hidden = !over;
+      if (!over) return;
+      const s = C.getMonthSpend();
+      const label = `עברת את מגבלת ההוצאה החודשית של Claude ($${s.usd.toFixed(2)} מתוך $${C.getMonthlyLimit()}). האפליקציה ממשיכה לעבוד כרגיל.`;
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    }
+    function noticeAiLimitOnce() {
+      const C = window.ClaudeClient;
+      if (!C || !C.isOverMonthlyLimit()) return;
+      const month = new Date().toISOString().slice(0, 7);
+      try {
+        if (localStorage.getItem(AI_LIMIT_NOTICE_KEY) === month) return;
+        localStorage.setItem(AI_LIMIT_NOTICE_KEY, month);
+      } catch {}
+      showToast(`עברת את מגבלת ההוצאה החודשית של Claude ($${C.getMonthlyLimit()}). אפשר להמשיך כרגיל, זו רק תזכורת. לא אציג אותה שוב החודש.`, {
+        type: 'warn', duration: 8000
+      });
+    }
+    window.addEventListener('claude-spend', e => {
+      updateAiLimitIndicator();
+      renderClaudeUsage();
+      if (e.detail && e.detail.over) noticeAiLimitOnce();
+    });
+    updateAiLimitIndicator();
 
     function fillClaudeSettings() {
       const C = window.ClaudeClient;
@@ -9738,6 +9791,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       C.setSmartModel(document.getElementById('claudeSmartModel').value);
       C.setMonthlyLimit(document.getElementById('claudeMonthlyLimit').value);
       renderClaudeUsage();
+      updateAiLimitIndicator();
 
       const key = document.getElementById('claudeApiKeyInput').value.trim();
       if (!key) {

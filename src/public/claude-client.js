@@ -8,8 +8,8 @@
  * - JSON answers through structured outputs (output_config.format) — the app's schemas are
  *   written in Gemini's style (type: 'OBJECT'), so they are converted to JSON Schema here.
  * - Spending: every answer's usage is priced and added to a monthly total on this device.
- *   Once the monthly limit is reached, calls are refused (the app then falls back to Gemini).
- *   This is a soft limit; the hard one is the spend limit set in the Claude Console.
+ *   Going over the monthly limit doesn't stop anything: the page shows a small icon (and one
+ *   toast when it is first crossed). The hard limit is the spend limit set in the Claude Console.
  */
 (function (root) {
   const SDK_URL = 'https://esm.sh/@anthropic-ai/sdk@1.14.0';
@@ -73,8 +73,22 @@
     return { usd: 0, calls: 0 };
   }
   function addSpend(usd) {
+    const wasOver = isOverMonthlyLimit();
     const s = getMonthSpend();
     store.set(KEYS.spend, JSON.stringify({ month: monthId(), usd: s.usd + usd, calls: s.calls + 1 }));
+    notifySpend(!wasOver && isOverMonthlyLimit());
+  }
+
+  /** Over the monthly limit: only a reminder now, calls keep working (the hard limit is in the Console). */
+  const isOverMonthlyLimit = () => getMonthSpend().usd >= getMonthlyLimit();
+
+  /** Lets the page refresh its small "over the limit" icon; `crossed` is true on the call that went over. */
+  function notifySpend(crossed) {
+    try {
+      if (root.dispatchEvent && typeof CustomEvent === 'function') {
+        root.dispatchEvent(new CustomEvent('claude-spend', { detail: { crossed, over: isOverMonthlyLimit() } }));
+      }
+    } catch {}
   }
 
   /** Price of one answer from its usage (fallback turns are priced at the model that answered). */
@@ -158,11 +172,6 @@
   async function generateJson({ tier = 'fast', system, contents, schema, maxTokens = 8000, cache = false,
     idleTimeoutMs = 30000, deadlineMs = 120000, apiKey = getKey() }) {
     if (!apiKey) throw new ClaudeError('אין מפתח Claude.', 0, 'NO_KEY');
-    const spend = getMonthSpend();
-    const limit = getMonthlyLimit();
-    if (spend.usd >= limit) {
-      throw new ClaudeError(`הגעת למגבלת ההוצאה החודשית של Claude ($${limit}). אפשר לשנות אותה בהגדרות.`, 0, 'BUDGET');
-    }
 
     const Anthropic = await loadSdk();
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 1 });
@@ -245,7 +254,7 @@
 
   root.ClaudeClient = {
     FAST_MODEL, SMART_MODELS, PRICES,
-    getKey, setKey, getSmartModel, setSmartModel, getMonthlyLimit, setMonthlyLimit, getMonthSpend,
+    getKey, setKey, getSmartModel, setSmartModel, getMonthlyLimit, setMonthlyLimit, getMonthSpend, isOverMonthlyLimit,
     generateJson, validateKey, setSdk, toJsonSchema, toMessages, priceOf, ClaudeError
   };
 })(typeof window !== 'undefined' ? window : globalThis);

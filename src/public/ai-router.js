@@ -25,8 +25,7 @@
   }
 
   /**
-   * One JSON answer from the AI. Claude when its key is saved (and the monthly limit isn't
-   * reached); if Claude fails, Gemini when its key is saved ("fast" tier only — a smart
+   * One JSON answer from the AI. Claude when its key is saved; if Claude fails, Gemini when its key is saved ("fast" tier only — a smart
    * recompute that falls back to a weaker model would defeat its purpose).
    * @param {{ tier?: 'fast'|'smart', system: string,
    *   contents: Array<{role: 'user'|'model', parts: Array<{text: string}>}>,
