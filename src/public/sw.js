@@ -1,7 +1,7 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v25`; // v25: never cache empty files (drops copies saved while Pages served them empty)
+const CACHE_NAME = `${CACHE_PREFIX}v26`; // v26: an empty or failed page falls back to the saved copy; v25: never cache empty files
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -92,18 +92,24 @@ self.addEventListener('fetch', (event) => {
   // Daily pantry snapshot must always be fresh: let the page's own fetch hit the network.
   if (url.pathname.endsWith('/pantry.json')) return;
 
-  // Network first for HTML navigation and Web Share Target GET requests
+  // Network first for HTML navigation and Web Share Target GET requests.
+  // An offline network, an error page or an empty page all fall back to the saved copy.
   if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html') || url.pathname.includes('add-recipe')) {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
+    event.respondWith((async () => {
+      let networkResponse = null;
+      try {
+        networkResponse = await fetch(event.request);
+        if (await isUsable(networkResponse)) {
           cacheIfUsable(event.request, networkResponse);
           return networkResponse;
-        })
-        // caches.match() returns a Promise (always truthy), so the fallback must be chained, not ||'d.
-        .catch(() => caches.match(event.request, { ignoreSearch: true })
-          .then((cached) => cached || caches.match('./index.html')))
-    );
+        }
+      } catch (e) {
+        // offline: use the saved copy below
+      }
+      const cached = (await caches.match(event.request, { ignoreSearch: true })) || (await caches.match('./index.html'));
+      // Nothing saved yet (first visit): show whatever the network gave, so a real 404 still reads as one.
+      return cached || networkResponse || Response.error();
+    })());
     return;
   }
 
