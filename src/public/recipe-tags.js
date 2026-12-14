@@ -21,13 +21,113 @@
   };
   const PREDEFINED = Object.values(TAG);
 
+  // What one serving of a recipe is. [singular, plural, feminine?, other words that mean it]
+  const SERVING_UNITS = [
+    ['מנה', 'מנות', true, ['serving', 'servings', 'portion', 'portions', 'serves', 'סועדים', 'אנשים', 'איש']],
+    ['פרוסה', 'פרוסות', true, ['slice', 'slices', 'טוסט', 'טוסטים']],
+    ['כף', 'כפות', true, ['tbsp', 'tablespoon', 'tablespoons']],
+    ['קערה', 'קערות', true, ['bowl', 'bowls', 'קערית', 'קעריות']],
+    ['כוס', 'כוסות', true, ['cup', 'cups', 'glass', 'glasses']],
+    ['יחידה', 'יחידות', true, ['unit', 'units', "יח'"]],
+    ['חתיכה', 'חתיכות', true, ['piece', 'pieces', 'bar', 'bars', 'ריבוע', 'ריבועים']],
+    ['לחמנייה', 'לחמניות', true, ['לחמניה', 'roll', 'rolls', 'bun', 'buns']],
+    ['מאפין', 'מאפינס', false, ['מאפינים', 'muffin', 'muffins']],
+    ['עוגייה', 'עוגיות', true, ['עוגיה', 'cookie', 'cookies']],
+    ['קציצה', 'קציצות', true, ['patty', 'patties', 'meatball', 'meatballs']],
+    ['פנקייק', 'פנקייקים', false, ['pancake', 'pancakes', 'לביבה', 'לביבות']],
+    ['כדור', 'כדורים', false, ['ball', 'balls', 'כדורי']],
+    ['משולש', 'משולשים', false, ['triangle', 'triangles']],
+    ['כפית', 'כפיות', true, ['tsp', 'teaspoon', 'teaspoons']]
+  ];
+  const UNIT_INDEX = new Map();
+  SERVING_UNITS.forEach(([one, many, , other]) => [one, many, ...other].forEach(w => UNIT_INDEX.set(w.toLowerCase(), one)));
+
+  /** "פרוסות" / "slices" / " פרוסה " → "פרוסה"; unknown words are kept as typed (trimmed, max 30). */
+  function normalizeServingUnit(raw) {
+    const s = String(raw || '').trim().replace(/[.:,]+$/, '').slice(0, 30);
+    if (!s) return '';
+    return UNIT_INDEX.get(s.toLowerCase()) || s;
+  }
+
+  function unitInfo(unit) {
+    const one = normalizeServingUnit(unit) || 'מנה';
+    const row = SERVING_UNITS.find(u => u[0] === one);
+    return { one, many: row ? row[1] : one, feminine: row ? row[2] : true };
+  }
+
+  /** "פרוסה אחת" / "מאפין אחד" (for "ערכים ל…"). */
+  function oneServingLabel(unit) {
+    const u = unitInfo(unit);
+    return `${u.one} ${u.feminine ? 'אחת' : 'אחד'}`;
+  }
+
+  /** 1 → "פרוסה אחת", 4 → "4 פרוסות". */
+  function servingCountLabel(n, unit) {
+    const u = unitInfo(unit);
+    return Number(n) === 1 ? oneServingLabel(u.one) : `${n} ${u.many}`;
+  }
+
+  const UNIT_WORDS = [...UNIT_INDEX.keys()].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')).join('|');
+  const YIELD_NUM = String.raw`(\d+(?:[.,]\d+)?)`;
+  // "ל-4 מנות", "מנות: 4", "יוצאות 12 לחמניות", "כמות: 8 פרוסות", "Serves 4", "Makes 12 muffins", "Yield: 8 slices"
+  const YIELD_KEYWORD = /(?:^|\s)(?:יוצא(?:ות|ים)?|מספיק(?:ה)?\s+ל|כמות|תפוקה|מנות|serves|makes|yield|yields|servings)(?=[\s:\-–]|$|ל)/i;
+
+  /**
+   * The recipe's yield from text: { servings, serving_unit } or null.
+   * strict (free text): only lines that say it ("ל-4 מנות", "יוצאות 12 עוגיות") — "4 פרוסות לחם" is an ingredient.
+   * lenient (schema.org recipeYield, which is only ever the yield): "12 muffins", "4".
+   */
+  function detectYield(text, { lenient = false } = {}) {
+    const line = String(text || '').replace(/[״"]/g, '').trim();
+    if (!line || line.length > 60 || (!lenient && TIME_HINT.test(line))) return null;
+    const unitAfter = line.match(new RegExp(`${YIELD_NUM}\\s*(${UNIT_WORDS})(?=$|[\\s,.;:)])`, 'i'));
+    const unitBefore = line.match(new RegExp(`(?:^|\\s)(${UNIT_WORDS})\\s*[:\\-–]\\s*${YIELD_NUM}`, 'i'));
+    const keyword = YIELD_KEYWORD.test(line) || /^ל\s*[-־]?\s*\d/.test(line);
+    let n = null;
+    let unit = '';
+    if (unitAfter) { n = unitAfter[1]; unit = unitAfter[2]; }
+    else if (unitBefore) { n = unitBefore[2]; unit = unitBefore[1]; }
+    else if (keyword || lenient) {
+      const m = line.match(/\d+(?:[.,]\d+)?/);
+      if (m && (lenient ? /^\D{0,20}\d+(?:[.,]\d+)?\D{0,20}$/.test(line) : true)) n = m[0];
+    }
+    const servings = Math.round(parseFloat(String(n || '').replace(',', '.')));
+    if (!(servings > 0 && servings <= 200)) return null;
+    const norm = normalizeServingUnit(unit);
+    // A unit with a number but no yield word is only the yield when the unit itself says so ("4 מנות").
+    if (!lenient && !keyword && norm !== 'מנה') return null;
+    return { servings, serving_unit: norm };
+  }
+
   const IMPORT_PROMPT = `אתה עוזר קולינרי. קבל את הטקסט הבא וחלץ ממנו את המתכון. החזר אך ורק אובייקט JSON עם השדות:
 title (String), description (String, משפט או שניים), ingredients (Array of strings, כל מצרך בפריט נפרד בפורמט "כמות יחידה שם", למשל "2 כוסות קמח" או "1/2 כפית מלח"; מצרך בלי כמות - רק השם), instructions (Array of strings), prep_time_minutes (Number), difficulty ("קל" / "בינוני" / "קשה"),
-servings (Number - לכמה מנות הכמויות, או null אם לא ידוע),
-calories (Number - הערכה למנה אחת, או null אם אי אפשר להעריך), protein_grams (Number - הערכה למנה אחת, או null אם אי אפשר להעריך),
-sodium_mg (Number - נתרן במיליגרם למנה אחת, כולל המלח והמוצרים המלוחים במתכון, או null אם אי אפשר להעריך), sugar_grams (Number - סוכר מוסף בלבד בגרם למנה אחת: סוכר, דבש, סילאן, סירופים, שוקולד ומוצרים ממותקים; בלי הסוכר הטבעי של פירות, ירקות וחלב; 0 אם אין ממתיק מוסף; null אם אי אפשר להעריך),
+serving_unit (String, ביחיד - איך סופרים מנה אחת מהמאכל הזה, כדי שאפשר יהיה לרשום "אכלתי פרוסה אחת" או "2 כפות". בחר את היחידה הטבעית: מאכל שיוצא בפריטים נפרדים - הפריט (פרנץ' טוסט מ-4 פרוסות לחם → "פרוסה"; לחמניות → "לחמנייה"; עוגיות → "עוגייה"; מאפינס → "מאפין"; קציצות → "קציצה"; פנקייקים → "פנקייק"; כדורי אנרגיה → "כדור"); עוגה, פשטידה או לחם → "פרוסה"; ממרח, רוטב, טחינה, ריבה או גרנולה → "כף"; מרק, דייסה או סלט → "קערה"; שייק או משקה → "כוס"; תבשיל או מנה עיקרית → "מנה". גם אם כתוב "4 מנות" וכל מנה היא פריט אחד (4 פרוסות) - העדף את הפריט),
+servings (Number - כמה serving_unit יוצאות מכל הכמויות במתכון: לפי מה שכתוב ("12 לחמניות", "ל-4 מנות") או לפי הכמויות (4 פרוסות לחם → 4; חצי כוס טחינה ≈ 8 כפות); null אם אי אפשר לדעת),
+calories (Number - הערכה ל-serving_unit אחת, או null אם אי אפשר להעריך), protein_grams (Number - הערכה ל-serving_unit אחת, או null אם אי אפשר להעריך),
+sodium_mg (Number - נתרן במיליגרם ל-serving_unit אחת, כולל המלח והמוצרים המלוחים במתכון, או null אם אי אפשר להעריך), sugar_grams (Number - סוכר מוסף בלבד בגרם ל-serving_unit אחת: סוכר, דבש, סילאן, סירופים, שוקולד ומוצרים ממותקים; בלי הסוכר הטבעי של פירות, ירקות וחלב; 0 אם אין ממתיק מוסף; null אם אי אפשר להעריך),
 tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתאים: ${PREDEFINED.join(', ')}).
-אל תמציא מצרכים או שלבים שלא מופיעים בטקסט.`;
+כל הערכים התזונתיים הם ליחידה אחת (כל המתכון חלקי servings). אל תמציא מצרכים או שלבים שלא מופיעים בטקסט.`;
+
+  // The same fields as a response schema (Gemini style; ai-router converts it for Claude).
+  const IMPORT_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      title: { type: 'STRING' },
+      description: { type: 'STRING' },
+      ingredients: { type: 'ARRAY', items: { type: 'STRING' } },
+      instructions: { type: 'ARRAY', items: { type: 'STRING' } },
+      prep_time_minutes: { type: 'NUMBER' },
+      difficulty: { type: 'STRING' },
+      serving_unit: { type: 'STRING' },
+      servings: { type: 'NUMBER' },
+      calories: { type: 'NUMBER' },
+      protein_grams: { type: 'NUMBER' },
+      sodium_mg: { type: 'NUMBER' },
+      sugar_grams: { type: 'NUMBER' },
+      tags: { type: 'ARRAY', items: { type: 'STRING' } }
+    },
+    required: ['title', 'ingredients', 'instructions', 'serving_unit']
+  };
 
   const HEB_PREFIXES = 'והבלמשכ';
   const FISH = ['דג', 'דגים', 'דגי', 'סלמון', 'טונה', 'אמנון', 'לברק', 'דניס', 'בקלה', 'מוסר', 'סרדין', 'סרדינים', 'מקרל', 'פורל', 'הליבוט', 'נסיכת', 'salmon', 'tuna', 'fish', 'cod', 'trout', 'sardines', 'mackerel'];
@@ -220,6 +320,9 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
     if (ingredients.length === 0) return null;
 
     const nutrition = recipe.nutrition || {};
+    const yieldText = [].concat(recipe.recipeYield || []).map(decodeEntities).filter(Boolean)
+      .sort((a, b) => /[^\d\s]/.test(b) - /[^\d\s]/.test(a))[0] || ''; // "12 muffins" over a bare "12"
+    const yieldInfo = detectYield(yieldText, { lenient: true });
     const time = isoDurationMinutes(recipe.totalTime)
       || ((isoDurationMinutes(recipe.prepTime) || 0) + (isoDurationMinutes(recipe.cookTime) || 0)) || null;
     return {
@@ -235,7 +338,9 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
       // schema.org sugarContent is TOTAL sugar (natural + added), and the app tracks added sugar only,
       // so it isn't used: the AI estimates added sugar from the ingredients instead.
       sugar_grams: null,
-      servings: decodeEntities([].concat(recipe.recipeYield || [])[0] || '')
+      yield_text: yieldText,
+      servings: yieldInfo ? yieldInfo.servings : null,
+      serving_unit: yieldInfo && yieldInfo.serving_unit !== 'מנה' ? yieldInfo.serving_unit : ''
     };
   }
 
@@ -402,12 +507,19 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
     let prep = null;
     let section = body.some(e => e.header && e.header.kind === 'ing') ? 'desc' : 'auto';
     let seenStep = false;
+    let yieldInfo = null;
 
     const place = entry => {
       const { line } = entry;
       const time = line.match(PREP_TIME);
       if (time) {
         prep = Number(time[1]) * (/שע|hour/.test(time[2]) ? 60 : 1);
+        return;
+      }
+      // "ל-4 מנות" / "יוצאות 12 עוגיות": the yield, not an ingredient or a step.
+      const y = !yieldInfo && section !== 'inst' && !entry.numbered ? detectYield(line) : null;
+      if (y) {
+        yieldInfo = y;
         return;
       }
       if (section === 'ing') {
@@ -445,10 +557,30 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
       ingredients,
       instructions,
       prep_time_minutes: prep,
+      servings: yieldInfo ? yieldInfo.servings : null,
+      serving_unit: yieldInfo ? yieldInfo.serving_unit : '',
       calories: null,
       protein_grams: null,
       difficulty: 'בינוני'
     };
+  }
+
+  /**
+   * The AI's / site's servings and unit, cleaned: { servings: integer|null, serving_unit: '' | singular }.
+   * `fallbackText` (the pasted text) is searched for a stated yield when the AI gave no count.
+   */
+  function cleanServingFields(data, fallbackText = '') {
+    let servings = optionalNumber(data && data.servings, v => Math.round(parseFloat(v)));
+    let unit = normalizeServingUnit(data && data.serving_unit);
+    if (unit === 'מנה') unit = '';
+    if (!servings && fallbackText) {
+      const lines = String(fallbackText).split(/\r?\n/);
+      for (const l of lines) {
+        const y = detectYield(stripMarker(normalizeLine(l)));
+        if (y) { servings = y.servings; if (!unit) unit = y.serving_unit === 'מנה' ? '' : y.serving_unit; break; }
+      }
+    }
+    return { servings: servings || null, serving_unit: unit };
   }
 
   /**
@@ -489,8 +621,9 @@ tags (Array of strings - רק מתוך הרשימה הבאה ורק אם מתא�
   }
 
   root.RecipeTags = {
-    TAG, PREDEFINED, IMPORT_PROMPT, inferTags, canonicalTag, optionalNumber, sodiumMg,
+    TAG, PREDEFINED, IMPORT_PROMPT, IMPORT_SCHEMA, inferTags, canonicalTag, optionalNumber, sodiumMg,
     isBlockedPage, extractJsonLdRecipe, isoDurationMinutes, splitIngredient, parseRecipeText,
-    importUrlWithGemini
+    importUrlWithGemini, SERVING_UNITS, normalizeServingUnit, servingUnitInfo: unitInfo, oneServingLabel, servingCountLabel,
+    detectYield, cleanServingFields
   };
 })(typeof window !== 'undefined' ? window : globalThis);

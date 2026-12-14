@@ -75,6 +75,45 @@ console.log('Test I3: Heuristic (no-AI) import keeps only real text...');
 }
 console.log('✓ Heuristic import passed.');
 
+console.log('Test I3b: Serving unit and yield ("4 פרוסות", "ל-4 מנות")...');
+{
+  const T = globalThis.RecipeTags;
+  assert.strictEqual(T.normalizeServingUnit('פרוסות'), 'פרוסה');
+  assert.strictEqual(T.normalizeServingUnit('slices'), 'פרוסה');
+  assert.strictEqual(T.normalizeServingUnit('Tbsp'), 'כף');
+  assert.strictEqual(T.normalizeServingUnit('פיתה'), 'פיתה', 'Unknown units are kept');
+  assert.strictEqual(T.servingCountLabel(1, 'פרוסה'), 'פרוסה אחת');
+  assert.strictEqual(T.servingCountLabel(1, 'מאפין'), 'מאפין אחד');
+  assert.strictEqual(T.servingCountLabel(4, 'פרוסה'), '4 פרוסות');
+  assert.strictEqual(T.servingCountLabel(3, ''), '3 מנות');
+
+  assert.deepStrictEqual(T.detectYield('ל-4 מנות'), { servings: 4, serving_unit: 'מנה' });
+  assert.deepStrictEqual(T.detectYield('יוצאות 12 לחמניות'), { servings: 12, serving_unit: 'לחמנייה' });
+  assert.deepStrictEqual(T.detectYield('כמות: 8 פרוסות'), { servings: 8, serving_unit: 'פרוסה' });
+  assert.deepStrictEqual(T.detectYield('מנות: 6'), { servings: 6, serving_unit: 'מנה' });
+  assert.deepStrictEqual(T.detectYield('Serves 4'), { servings: 4, serving_unit: '' }, 'Empty unit = "מנה"');
+  assert.strictEqual(T.detectYield('4 פרוסות לחם'), null, 'An ingredient line is not the yield');
+  assert.strictEqual(T.detectYield('אופים 20 דקות עד שיוצא זהוב'), null, 'A step with a time is not the yield');
+  assert.deepStrictEqual(T.detectYield('12 muffins', { lenient: true }), { servings: 12, serving_unit: 'מאפין' });
+  assert.deepStrictEqual(T.detectYield('4', { lenient: true }), { servings: 4, serving_unit: '' });
+
+  const toast = T.parseRecipeText('פרנץ׳ טוסט\nל-4 מנות\nמצרכים:\n4 פרוסות לחם\n2 ביצים\nהכנה:\nטובלים ומטגנים');
+  assert.strictEqual(toast.servings, 4);
+  assert.deepStrictEqual(toast.ingredients, ['4 פרוסות לחם', '2 ביצים'], 'The yield line is not an ingredient');
+
+  const ai = sanitizeRecipeOutput({ title: 'פרנץ טוסט', ingredients: ['4 פרוסות לחם'], servings: 4, serving_unit: 'פרוסות', calories: 180 });
+  assert.strictEqual(ai.serving_unit, 'פרוסה');
+  assert.strictEqual(ai.servings, 4);
+
+  assert.deepStrictEqual(T.cleanServingFields({ serving_unit: 'כפות' }, 'טחינה\nיוצאות 16 כפות\nטחינה גולמית'), { servings: 16, serving_unit: 'כף' });
+
+  const html = '<script type="application/ld+json">' + JSON.stringify({ '@type': 'Recipe', name: 'Muffins', recipeIngredient: ['flour'], recipeYield: ['12', '12 muffins'] }) + '</script>';
+  const s = T.extractJsonLdRecipe(html);
+  assert.strictEqual(s.servings, 12);
+  assert.strictEqual(s.serving_unit, 'מאפין');
+}
+console.log('✓ Serving unit passed.');
+
 console.log('Test I4: Server blocks cross-site writes and bad titles...');
 {
   const { server } = createServer(getDatabase(':memory:'));

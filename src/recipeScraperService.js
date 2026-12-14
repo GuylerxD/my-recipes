@@ -268,7 +268,7 @@ function sanitizeRecipeOutput(parsed) {
   const protein_grams = optionalNumber(parsed.protein_grams);
   const sodium_mg = optionalNumber(parsed.sodium_mg, v => Math.round(parseFloat(v)));
   const sugar_grams = optionalNumber(parsed.sugar_grams);
-  const servings = optionalNumber(parsed.servings, v => Math.round(parseFloat(v)));
+  const { servings, serving_unit } = globalThis.RecipeTags.cleanServingFields(parsed);
 
   const tags = inferTags(
     { title, ingredients, instructions, protein_grams },
@@ -287,6 +287,7 @@ function sanitizeRecipeOutput(parsed) {
     sodium_mg,
     sugar_grams,
     servings,
+    serving_unit,
     difficulty: ['קל', 'בינוני', 'קשה'].includes(parsed.difficulty) ? parsed.difficulty : 'בינוני'
   };
 }
@@ -309,6 +310,8 @@ function heuristicFallbackParser(rawText) {
     ingredients,
     instructions,
     prep_time_minutes: parsed.prep_time_minutes,
+    servings: parsed.servings,
+    serving_unit: parsed.serving_unit,
     tags: inferTags({ title, ingredients, instructions }),
     description: parsed.description,
     calories: null,
@@ -373,6 +376,17 @@ export async function importRecipe(input, options = {}) {
 }
 
 /**
+ * Servings for a site recipe. The site's calories are per its own yield ("4 servings"), so when it
+ * gives calories its yield wins; otherwise the AI's natural unit ("פרוסה" × 8) does.
+ */
+export function structuredServings(s, ai = {}) {
+  const site = { servings: s.servings || null, serving_unit: s.serving_unit || '' };
+  if (s.calories) return site;
+  const fromAi = globalThis.RecipeTags.cleanServingFields(ai);
+  return fromAi.servings ? fromAi : site;
+}
+
+/**
  * Builds the recipe from the site's own schema.org data (exact ingredients and steps).
  * The AI, when available, only fills what sites rarely include: calorie/protein estimates,
  * difficulty and tags.
@@ -380,7 +394,7 @@ export async function importRecipe(input, options = {}) {
 export async function buildFromStructuredRecipe(s, { sourceUrl = '', ogImage = '', options = {} } = {}) {
   const summary = [
     `שם: ${s.title}`,
-    s.servings ? `כמות: ${s.servings}` : '',
+    s.yield_text ? `כמות: ${s.yield_text}` : '',
     'מצרכים:',
     ...s.ingredients.map(i => `- ${i}`),
     'אופן הכנה:',
@@ -406,6 +420,7 @@ export async function buildFromStructuredRecipe(s, { sourceUrl = '', ogImage = '
     protein_grams,
     sodium_mg: s.sodium_mg ?? ai.sodium_mg ?? null,
     sugar_grams: s.sugar_grams ?? ai.sugar_grams ?? null,
+    ...structuredServings(s, ai),
     difficulty: ai.difficulty || 'בינוני',
     tags: inferTags({ title, ingredients: s.ingredients, instructions: s.instructions, protein_grams }, ai.tags || []),
     image_url: s.image_url || ogImage || '',

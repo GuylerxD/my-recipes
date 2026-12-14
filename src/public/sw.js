@@ -1,16 +1,16 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v29`; // v29: the recipe builder uses Sonnet; v27: Claude's monthly limit is a reminder, not a block; v26: an empty or failed page falls back to the saved copy; v25: never cache empty files
+const CACHE_NAME = `${CACHE_PREFIX}v30`; // v30: serving units (see v28); v29: the recipe builder uses Sonnet; v28: serving units (slice, spoon, bowl) on import; v27: Claude's monthly limit is a reminder, not a block; v26: an empty or failed page falls back to the saved copy; v25: never cache empty files
 const CORE_ASSETS = [
   './',
   './index.html',
-  './recipe-tags.js?v=9',
+  './recipe-tags.js?v=10',
   './gemini-client.js?v=9',
   './claude-client.js?v=3',
   './ai-router.js?v=3',
   './recipe-finder.js?v=1',
-  './cook-mode.js?v=1',
+  './cook-mode.js?v=2',
   './cooking-tips.js?v=2',
   './food-log.js?v=2',
   './manifest.json',

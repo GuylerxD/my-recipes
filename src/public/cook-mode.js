@@ -488,6 +488,8 @@
   function servingsLabel() {
     if (session.baseServings) {
       const n = Math.round(session.baseServings * session.factor * 2) / 2;
+      const T = root.RecipeTags;
+      if (T && Number.isInteger(n)) return T.servingCountLabel(n, session.servingUnit);
       return n === 1 ? 'מנה אחת' : `${formatAmount(n)} מנות`;
     }
     return `כמות ×${formatAmount(session.factor)}`;
@@ -701,6 +703,7 @@
     session.steps = parseSteps(recipe.instructions);
     session.ingredients = toList(recipe.ingredients).filter(i => i && (typeof i === 'string' || i.name));
     session.baseServings = Number(recipe.servings) > 0 ? Number(recipe.servings) : null;
+    session.servingUnit = recipe.serving_unit || '';
     session.factor = opts.factor || (sameRecipe ? session.factor : 1) || 1;
     session.onCooked = opts.onCooked || null;
     if (!sameRecipe) session.cookedReported = false;

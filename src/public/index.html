@@ -1504,8 +1504,19 @@
       .choose-row { flex-wrap: wrap; }
       .choose-row-actions { width: 100%; justify-content: flex-end; }
     }
-    .nutrition-fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-md); margin-inline: 0; }
-    .nutrition-fieldset legend { padding: 0 var(--space-xs); margin-bottom: 0; }
+    .nutrition-fieldset, .serving-picker { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-md); margin-inline: 0; }
+    .nutrition-fieldset legend, .serving-picker legend { padding: 0 var(--space-xs); margin-bottom: 0; }
+    /* "What is one serving": one tap on a chip (slice, spoon, bowl...) */
+    .unit-chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+    .unit-chips .tag-chip { min-height: 38px; padding: var(--space-xs) var(--space-md); }
+    .serving-picker .unit-other-input { margin-top: var(--space-sm); max-width: 14em; }
+    .serving-count-row { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-sm); font-size: var(--text-sm); font-weight: 600; }
+    .serving-count-row .form-control { width: 6em; }
+    .serving-picker .form-hint { display: block; margin-top: var(--space-xs); }
+    .serving-picker .form-hint:empty { display: none; }
+    .ff-unit-ask .unit-chips .tag-chip { min-height: 36px; }
+    .ff-unit-other summary { display: inline-block; cursor: pointer; font-size: var(--text-sm); padding: 0; }
+    .ff-unit-other[open] summary { margin-bottom: var(--space-xs); }
     .nutrition-estimate-row { display: flex; gap: var(--space-sm); align-items: center; flex-wrap: wrap; margin-top: var(--space-sm); }
     .form-hint { font-size: var(--text-sm); color: var(--text-muted); }
     .sheets-steps { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md); margin-bottom: var(--space-md); background: var(--card-bg); }
@@ -2791,18 +2802,21 @@
               <option value="מאתגר">מאתגר</option>
             </select>
           </div>
-          <div>
-            <label class="form-label" for="formServings">מספר מנות</label>
-            <input type="number" id="formServings" class="form-control" min="1" step="1" placeholder="לא ידוע">
-          </div>
-          <div>
-            <label class="form-label" for="formServingUnit">מנה אחת היא</label>
-            <input type="text" id="formServingUnit" class="form-control" list="servingUnitOptions" maxlength="30" placeholder="מנה">
-          </div>
         </div>
 
+        <fieldset class="form-group serving-picker">
+          <legend class="form-label">איך סופרים מנה אחת?</legend>
+          <div id="formUnitChips" class="unit-chips" role="radiogroup" aria-label="מנה אחת היא"></div>
+          <input type="text" id="formServingUnit" class="form-control unit-other-input" maxlength="30" placeholder="למשל: פיתה, חטיף" aria-label="יחידה אחרת" hidden oninput="onFormUnitTyped()">
+          <div class="serving-count-row">
+            <label for="formServings" id="formServingsLabel">כמה מנות יוצאות מכל המתכון?</label>
+            <input type="number" id="formServings" class="form-control" min="1" step="1" inputmode="numeric" placeholder="?" onchange="onFormServingsChanged()">
+          </div>
+          <span id="formServingHint" class="form-hint" aria-live="polite"></span>
+        </fieldset>
+
         <fieldset class="form-group nutrition-fieldset">
-          <legend class="form-label">ערכים תזונתיים למנה אחת</legend>
+          <legend class="form-label" id="formNutritionLegend">ערכים תזונתיים למנה אחת</legend>
           <div class="form-row">
             <div>
               <label class="form-label" for="formCalories">קלוריות</label>
@@ -3304,12 +3318,12 @@
   <datalist id="ingSuggestions"></datalist>
 
   <!-- Bump ?v= when these change: the service worker serves cached JS first. -->
-  <script src="recipe-tags.js?v=9"></script>
+  <script src="recipe-tags.js?v=10"></script>
   <script src="gemini-client.js?v=9"></script>
   <script src="claude-client.js?v=3"></script>
   <script src="ai-router.js?v=3"></script>
   <script src="recipe-finder.js?v=1"></script>
-  <script src="cook-mode.js?v=1"></script>
+  <script src="cook-mode.js?v=2"></script>
   <script src="cooking-tips.js?v=2"></script>
   <script src="food-log.js?v=2"></script>
   <script>
@@ -5246,13 +5260,14 @@
             type: 'OBJECT',
             properties: {
               id: { type: 'STRING' },
+              serving_unit: { type: 'STRING' },
               servings: { type: 'INTEGER' },
               calories: { type: 'INTEGER' },
               protein_grams: { type: 'NUMBER' },
               sodium_mg: { type: 'INTEGER' },
               sugar_grams: { type: 'NUMBER' }
             },
-            required: ['id', 'servings', 'calories', 'protein_grams', 'sodium_mg', 'sugar_grams']
+            required: ['id', 'serving_unit', 'servings', 'calories', 'protein_grams', 'sodium_mg', 'sugar_grams']
           }
         }
       },
@@ -5264,6 +5279,7 @@
 
     const RECIPE_NUTRITION_SYSTEM = `אתה תזונאי שמחשב ערכים תזונתיים של מתכונים ביתיים לפי המצרכים והכמויות. המשתמשת גרה בישראל: מוצרים לפי הגרסה הישראלית (תנובה, שטראוס, אסם וכו').
 לכל מתכון ברשימה החזר אובייקט עם ה-id המדויק שלו:
+0. serving_unit: היחידה שכתובה במתכון, בדיוק כפי שהיא. רק אם כתוב "יחידה: בחר" — בחר את היחידה הטבעית, ביחיד: מאכל בפריטים נפרדים → הפריט (פרוסה, לחמנייה, עוגייה, מאפין, קציצה, פנקייק, כדור); עוגה, פשטידה או לחם → "פרוסה"; ממרח, רוטב או טחינה → "כף"; מרק או דייסה → "קערה"; שייק → "כוס"; תבשיל → "מנה".
 1. servings: כמה יחידות (מסוג "יחידה" שכתוב במתכון) יוצאות מכל הכמויות. אם כתוב "יחידות במתכון" — החזר בדיוק את המספר הזה. אחרת הערך מספר סביר.
 2. calories, protein_grams, sodium_mg, sugar_grams: לכל יחידה אחת (כל המתכון חלקי servings). מספר אחד סביר, לא טווח.
 3. sodium_mg: נתרן במיליגרם — כולל מלח שהוסף (כפית מלח ≈ 2300 מ״ג נתרן, קורט ≈ 150), גבינות, רטבים, ציר, רוטב סויה, לחם ומוצרים מעובדים. אם לא כתובה כמות מלח אבל כתוב "מלח" — הנח כמות ביתית רגילה.
@@ -5277,7 +5293,7 @@
       return [
         `id: ${r.id}`,
         `שם: ${r.title || ''}`,
-        `יחידה: ${servingUnitOf(r)}`,
+        `יחידה: ${r.pickUnit ? 'בחר' : servingUnitOf(r)}`,
         servings ? `יחידות במתכון: ${servings}` : 'יחידות במתכון: לא ידוע',
         `מצרכים: ${ings.join('; ') || 'לא פורטו'}`
       ].join('\n');
@@ -5298,7 +5314,11 @@
       (Array.isArray(data?.recipes) ? data.recipes : []).forEach(v => {
         if (!v || v.id === undefined) return;
         const servings = Math.round(FoodLog.optNum(v.servings) || 0);
-        out.set(String(v.id), { ...FoodLog.pickNutrients(v), servings: servings > 0 ? servings : null });
+        out.set(String(v.id), {
+          ...FoodLog.pickNutrients(v),
+          servings: servings > 0 ? servings : null,
+          serving_unit: window.RecipeTags.normalizeServingUnit(v.serving_unit)
+        });
       });
       return out;
     }
@@ -5322,12 +5342,15 @@
         return;
       }
       const servingsRaw = parseInt(document.getElementById('formServings').value, 10);
+      const unitRaw = document.getElementById('formServingUnit').value.trim();
       const draft = {
         id: 'form',
         title,
         ingredients,
         servings: servingsRaw > 0 ? servingsRaw : null,
-        serving_unit: document.getElementById('formServingUnit').value.trim()
+        serving_unit: unitRaw,
+        // Nothing chosen yet: the chef picks the natural unit (slice, spoon, bowl...)
+        pickUnit: !unitRaw && !(servingsRaw > 0)
       };
       btn.disabled = true;
       status.textContent = 'השף מחשב...';
@@ -5338,13 +5361,104 @@
         document.getElementById('formProtein').value = v.protein_grams;
         document.getElementById('formSodium').value = v.sodium_mg ?? '';
         document.getElementById('formSugar').value = v.sugar_grams ?? '';
+        if (draft.pickUnit && v.serving_unit) setFormServingUnit(v.serving_unit);
         if (!draft.servings && v.servings) document.getElementById('formServings').value = v.servings;
-        status.textContent = `מילאתי הערכה ל${servingUnitOf(draft)} אחת. אפשר לתקן לפני השמירה.`;
+        formServingsPrev = parseInt(document.getElementById('formServings').value, 10) || null;
+        renderFormUnitChips();
+        status.textContent = `מילאתי הערכה ל${window.RecipeTags.oneServingLabel(formUnit())}. אפשר לתקן לפני השמירה.`;
       } catch (err) {
         status.textContent = err.message || 'השף לא ענה. נסי שוב בעוד רגע.';
       } finally {
         btn.disabled = false;
       }
+    }
+
+    // ---------- Recipe form: "how do you count one serving?" ----------
+    // One tap on a chip; the count says how many of them the whole recipe makes. Changing the count
+    // re-divides the nutrition values (they are always for one unit).
+    const QUICK_SERVING_UNITS = ['מנה', 'פרוסה', 'כף', 'קערה', 'כוס', 'יחידה', 'חתיכה', 'עוגייה', 'מאפין', 'לחמנייה'];
+    let formServingsPrev = null; // the count the form's nutrition values were computed for
+    let formUnitOtherOpen = false;
+
+    function formUnit() {
+      return window.RecipeTags.normalizeServingUnit(document.getElementById('formServingUnit').value) || 'מנה';
+    }
+
+    /** Stores the unit ("מנה" is stored as empty, the app's default). */
+    function setFormServingUnit(unit) {
+      const u = window.RecipeTags.normalizeServingUnit(unit);
+      document.getElementById('formServingUnit').value = u === 'מנה' ? '' : u;
+      formUnitOtherOpen = !!u && !QUICK_SERVING_UNITS.includes(u);
+    }
+
+    function unitChipsHtml(current, onPick, { other = true, otherOpen = false, plural = false } = {}) {
+      const custom = !QUICK_SERVING_UNITS.includes(current);
+      const label = u => escapeHtml(plural ? window.RecipeTags.servingUnitInfo(u).many : u);
+      const chip = (u, text, on) => `<button type="button" role="radio" aria-checked="${on}" class="tag-chip form-chip${on ? ' selected' : ''}" onclick="${onPick(u)}">${text}</button>`;
+      return QUICK_SERVING_UNITS.map(u => chip(u, label(u), u === current && !otherOpen)).join('')
+        + (other ? chip('', custom ? label(current) : 'אחר…', custom || otherOpen) : '');
+    }
+
+    function renderFormUnitChips() {
+      const box = document.getElementById('formUnitChips');
+      if (!box) return;
+      const unit = formUnit();
+      box.innerHTML = unitChipsHtml(unit, u => `pickFormUnit('${u}')`, { otherOpen: formUnitOtherOpen });
+      document.getElementById('formServingUnit').hidden = !(formUnitOtherOpen || !QUICK_SERVING_UNITS.includes(unit));
+      const info = window.RecipeTags.servingUnitInfo(unit);
+      document.getElementById('formServingsLabel').textContent = `כמה ${info.many} ${info.feminine ? 'יוצאות' : 'יוצאים'} מכל המתכון?`;
+      document.getElementById('formNutritionLegend').textContent = `ערכים תזונתיים ל${window.RecipeTags.oneServingLabel(unit)}`;
+    }
+
+    function pickFormUnit(unit) {
+      const before = formUnit();
+      const input = document.getElementById('formServingUnit');
+      if (!unit) {
+        formUnitOtherOpen = true;
+        if (QUICK_SERVING_UNITS.includes(before)) input.value = '';
+        renderFormUnitChips();
+        input.focus();
+        return;
+      }
+      setFormServingUnit(unit);
+      renderFormUnitChips();
+      if (formUnit() !== before) {
+        const info = window.RecipeTags.servingUnitInfo(formUnit());
+        document.getElementById('formServingHint').textContent = document.getElementById('formServings').value
+          ? `כמה ${info.many} יש בכל המתכון? אם המספר השתנה, עדכני אותו והערכים יתחלקו מחדש לבד.`
+          : `כמה ${info.many} יש בכל המתכון? אפשר גם ללחוץ ״השף יחשב״.`;
+      }
+    }
+
+    function onFormUnitTyped() {
+      formUnitOtherOpen = true;
+      renderFormUnitChips();
+    }
+
+    /** New count → the values become per new unit (old count 1 recipe ÷ 1 → ÷ 4: each value ÷ 4). */
+    function onFormServingsChanged() {
+      const n = parseInt(document.getElementById('formServings').value, 10);
+      const prev = formServingsPrev;
+      const hint = document.getElementById('formServingHint');
+      if (prev > 0 && n > 0 && prev !== n) {
+        const factor = prev / n;
+        const fields = [['formCalories', 0], ['formProtein', 1], ['formSodium', 0], ['formSugar', 1]];
+        let changed = false;
+        fields.forEach(([id, digits]) => {
+          const el = document.getElementById(id);
+          const v = parseFloat(el.value);
+          if (!(v > 0)) return;
+          const p = 10 ** digits;
+          el.value = Math.round(v * factor * p) / p;
+          changed = true;
+        });
+        hint.textContent = changed
+          ? `חילקתי את הערכים מחדש: עכשיו הם ל${window.RecipeTags.oneServingLabel(formUnit())} (כל המתכון חלקי ${n}).`
+          : '';
+      } else {
+        hint.textContent = '';
+      }
+      formServingsPrev = n > 0 ? n : null;
     }
 
     /** Recipes still missing sodium or sugar (or with no calories at all). */
@@ -6882,6 +6996,17 @@
       await pending;
     }
 
+    /** A unit chip in the one-time question: saves at once, with the count typed beside it. */
+    async function ffPickUnit(host, index, unit) {
+      const it = ffState[host]?.entry?.items?.[index];
+      if (!it || !it.recipeId) return;
+      const countInput = document.getElementById(`ffUnitCount_${host}_${index}`);
+      const count = Math.round(FoodLog.optNum(countInput?.value) || 0);
+      const pending = applyServingUnit(it.recipeId, unit, count > 0 ? count : null);
+      refreshOpenFreeformEntries();
+      await pending;
+    }
+
     function ffSkipUnit(host, index) {
       const it = ffState[host]?.entry?.items?.[index];
       if (!it || !it.recipeId) return;
@@ -7038,15 +7163,19 @@
       const servings = recipe ? FoodLog.optNum(recipe.servings) : null;
       const unitAsk = askUnit ? `
         <div class="ff-unit-ask">
-          <div class="ff-section-label">פעם אחת: מה זו מנה אחת מ״${name}״?</div>
+          <div class="ff-section-label">פעם אחת: איך סופרים את ״${name}״? בכל המתכון יש</div>
           <div class="ff-unit-row">
-            <input id="ffUnit_${host}_${i}" class="form-control" type="text" list="servingUnitOptions" maxlength="30" placeholder="מנה" aria-label="מנה אחת היא">
-            <span>בכל המתכון יש</span>
             <input id="ffUnitCount_${host}_${i}" class="form-control ff-unit-count" type="number" inputmode="numeric" min="1" step="1" value="${servings || ''}" placeholder="כמה" aria-label="כמה יש בכל המתכון">
-            <button type="button" class="btn btn-primary btn-sm" onclick="ffSaveUnit('${host}', ${i})">שמירה</button>
-            <button type="button" class="link-btn" onclick="ffSkipUnit('${host}', ${i})">מנה רגילה</button>
+            <div class="unit-chips" role="group" aria-label="יחידה">${unitChipsHtml(null, u => `ffPickUnit('${host}', ${i}, '${u}')`, { other: false, plural: true })}</div>
           </div>
-          <p class="ff-hint">למשל ״לחמנייה״ ו-8: אז לחמנייה אחת היא שמינית מהמתכון. האפליקציה תזכור את זה.</p>
+          <details class="ff-unit-other">
+            <summary class="link-btn">יחידה אחרת</summary>
+            <div class="ff-unit-row">
+              <input id="ffUnit_${host}_${i}" class="form-control" type="text" maxlength="30" placeholder="למשל: פיתה" aria-label="מנה אחת היא">
+              <button type="button" class="btn btn-primary btn-sm" onclick="ffSaveUnit('${host}', ${i})">שמירה</button>
+            </div>
+          </details>
+          <p class="ff-hint">הקשה אחת שומרת. למשל 4 ו״פרוסות״: פרוסה אחת היא רבע מהמתכון, והאפליקציה תזכור את זה.</p>
         </div>` : '';
       return `
         <div class="ff-item ff-item-recipe">
@@ -8146,7 +8275,7 @@ ${FREEFORM_RULES}
       if (!box || !r) return;
       const base = detailBaseServings(r);
       const n = base ? Math.round(base * detailFactor) : 0;
-      const label = base ? (n === 1 ? 'מנה אחת' : `${n} מנות`) : `כמות ×${window.CookMode.formatAmount(detailFactor)}`;
+      const label = base ? window.RecipeTags.servingCountLabel(n, r.serving_unit) : `כמות ×${window.CookMode.formatAmount(detailFactor)}`;
       const atMin = base ? n <= 1 : detailFactor <= FACTOR_STEPS[0];
       const atMax = !base && detailFactor >= FACTOR_STEPS[FACTOR_STEPS.length - 1];
       box.innerHTML = `
@@ -8777,6 +8906,10 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       document.getElementById('importStatus').textContent = '';
       document.getElementById('smartPasteStatus').textContent = '';
       document.getElementById('formNutritionStatus').textContent = '';
+      document.getElementById('formServingHint').textContent = '';
+      formServingsPrev = null;
+      formUnitOtherOpen = false;
+      renderFormUnitChips();
       selectedFormTags.clear();
       selectedFormCategories.clear();
       preservedFormTags = [];
@@ -8916,7 +9049,10 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       document.getElementById('formServings').value = Number(data.servings) > 0 ? Number(data.servings) : '';
       document.getElementById('formSodium').value = FoodLog.optNum(data.sodium_mg) ?? '';
       document.getElementById('formSugar').value = FoodLog.optNum(data.sugar_grams) ?? '';
-      document.getElementById('formServingUnit').value = data.serving_unit || '';
+      setFormServingUnit(data.serving_unit || '');
+      formServingsPrev = Number(data.servings) > 0 ? Number(data.servings) : null;
+      document.getElementById('formServingHint').textContent = '';
+      renderFormUnitChips();
       const nutritionStatus = document.getElementById('formNutritionStatus');
       if (nutritionStatus) nutritionStatus.textContent = '';
       document.getElementById('formImageUrl').value = data.image_url || '';
@@ -8981,34 +9117,28 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       status.style.color = 'var(--text-muted)';
 
       let data = null;
-      const apiKey = localStorage.getItem('gemini_api_key') || '';
+      let aiFailed = false;
 
-      // 1. Try smart-import API
-      try {
-        const res = await fetch('/api/recipes/smart-import', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ input: text, apiKey, provider: 'gemini' })
-        });
-        if (res.ok) {
-          data = await res.json();
-        }
-      } catch (e) {}
-
-      // 2. Direct Gemini fallback in browser if API key is stored and backend not reachable
-      if (!data && apiKey) {
+      // 1. The AI (Claude, Gemini as backup): understands the recipe and what one serving is
+      if (hasAiKey()) {
         try {
-          const gText = await window.GeminiClient.generate(apiKey, {
-            systemInstruction: window.RecipeTags.IMPORT_PROMPT,
-            contents: [{ role: 'user', parts: [{ text: `הטקסט לניתוח:\n${text}` }] }],
-            json: true,
-            temperature: 0.1
-          });
-          data = window.GeminiClient.parseJson(gText);
+          data = await askAiToParse(`הטקסט לניתוח:\n${text}`);
         } catch (e) {
-          console.warn('Gemini parse failed:', e);
-          status.textContent = 'השף לא זמין כרגע, אז מילאתי לפי הטקסט בלבד. כדאי לעבור על הערכים.';
+          console.warn('AI parse failed:', e);
+          aiFailed = true;
         }
+      }
+
+      // 2. Local server (when running on the computer)
+      if (!data && backendAvailable) {
+        try {
+          const res = await fetch('/api/recipes/smart-import', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ input: text, apiKey: localStorage.getItem('gemini_api_key') || '', provider: 'gemini' })
+          });
+          if (res.ok) data = await res.json();
+        } catch (e) {}
       }
 
       // 3. Client-side heuristic parser fallback
@@ -9016,8 +9146,13 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
         data = parseClientTextHeuristic(text);
       }
 
+      // "ל-4 מנות" written in the text counts even when the AI missed it
+      if (data) Object.assign(data, window.RecipeTags.cleanServingFields(data, text));
+
       if (data && populateRecipeForm(data)) {
-        status.textContent = 'מילאתי את הטופס. כדאי לעבור על המצרכים והערכים לפני השמירה.';
+        status.textContent = aiFailed
+          ? 'השף לא זמין כרגע, אז מילאתי לפי הטקסט בלבד. כדאי לעבור על הערכים.'
+          : `מילאתי את הטופס${data.servings ? ` (${window.RecipeTags.servingCountLabel(data.servings, data.serving_unit)}, הערכים ל${window.RecipeTags.oneServingLabel(data.serving_unit)})` : ''}. כדאי לעבור לפני השמירה.`;
         status.style.color = 'var(--primary)';
       } else {
         status.textContent = 'לא הצלחנו לפענח את הטקסט, נסי לחדד את המצרכים וההוראות.';
@@ -9033,14 +9168,17 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
         .split('\n').map(l => l.trim()).filter(Boolean).join('\n').slice(0, 12000);
     }
 
-    async function askGeminiToParse(apiKey, text) {
-      const gText = await window.GeminiClient.generate(apiKey, {
-        systemInstruction: window.RecipeTags.IMPORT_PROMPT,
+    /** Recipe text → recipe fields (with serving_unit / servings), via Claude or Gemini. */
+    async function askAiToParse(text) {
+      const { data } = await aiJson({
+        system: window.RecipeTags.IMPORT_PROMPT,
         contents: [{ role: 'user', parts: [{ text }] }],
-        json: true,
-        temperature: 0.1
+        schema: window.RecipeTags.IMPORT_SCHEMA,
+        maxTokens: 6000,
+        gemini: { temperature: 0.1, rounds: 2, timeoutMs: 40000, deadlineMs: 70000 }
       });
-      return window.GeminiClient.parseJson(gText);
+      if (!data || typeof data !== 'object') throw new Error('השף לא החזיר מתכון');
+      return { ...data, ...window.RecipeTags.cleanServingFields(data) };
     }
 
     /**
@@ -9086,11 +9224,14 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       const s = window.RecipeTags.extractJsonLdRecipe(html);
       if (s) {
         let ai = {};
-        if (apiKey) {
-          const summary = [`שם: ${s.title}`, s.servings ? `כמות: ${s.servings}` : '', 'מצרכים:', ...s.ingredients.map(i => `- ${i}`),
+        if (hasAiKey()) {
+          const summary = [`שם: ${s.title}`, s.yield_text ? `כמות: ${s.yield_text}` : '', 'מצרכים:', ...s.ingredients.map(i => `- ${i}`),
             'אופן הכנה:', ...s.instructions.map((step, n) => `${n + 1}. ${step}`)].filter(Boolean).join('\n');
-          try { ai = await askGeminiToParse(apiKey, summary); } catch {}
+          try { ai = await askAiToParse(summary); } catch {}
         }
+        // The site's calories are per its own yield; without them, the AI's natural unit wins.
+        const aiServings = window.RecipeTags.cleanServingFields(ai);
+        const serving = !s.calories && aiServings.servings ? aiServings : { servings: s.servings, serving_unit: s.serving_unit };
         return {
           title: s.title || ai.title || '',
           description: s.description || ai.description || '',
@@ -9101,6 +9242,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
           protein_grams: s.protein_grams ?? window.RecipeTags.optionalNumber(ai.protein_grams),
           sodium_mg: s.sodium_mg ?? window.RecipeTags.optionalNumber(ai.sodium_mg),
           sugar_grams: s.sugar_grams ?? window.RecipeTags.optionalNumber(ai.sugar_grams),
+          ...serving,
           difficulty: ai.difficulty || 'בינוני',
           tags: Array.isArray(ai.tags) ? ai.tags : [],
           image_url: s.image_url || ogImage,
@@ -9110,8 +9252,8 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       }
 
       const text = pageTextFromHtml(html);
-      if (apiKey) {
-        const ai = await askGeminiToParse(apiKey, `כתובת מקור: ${rawUrl}\n\nטקסט עמוד:\n${text}`);
+      if (hasAiKey()) {
+        const ai = await askAiToParse(`כתובת מקור: ${rawUrl}\n\nטקסט עמוד:\n${text}`);
         return { ...ai, image_url: ai.image_url || ogImage, source_url: rawUrl };
       }
       return parseClientScrapedMarkdown(text, '', rawUrl);
@@ -9280,7 +9422,8 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       const sugarRaw = FoodLog.optNum(document.getElementById('formSugar').value);
       const sodium_mg = sodiumRaw === null ? null : Math.round(sodiumRaw);
       const sugar_grams = sugarRaw === null ? null : round1(sugarRaw);
-      const serving_unit = document.getElementById('formServingUnit').value.trim().slice(0, 30);
+      // Saved from the form = decided (even "מנה"), so adding it to a meal won't ask again.
+      const serving_unit = formUnit();
       const image_url = document.getElementById('formImageUrl').value.trim();
       const source_url = document.getElementById('formSourceUrl').value.trim();
       const is_base_prep = document.getElementById('formIsBasePrep') ? document.getElementById('formIsBasePrep').checked : false;
