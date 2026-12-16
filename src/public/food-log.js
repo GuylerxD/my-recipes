@@ -215,8 +215,28 @@
   const getMeta = () => readJson(SYNC_META_KEY, {});
   const setMeta = patch => writeJson(SYNC_META_KEY, { ...getMeta(), ...patch });
 
+  /** "שקית אחת (כ-40 ג׳)" → "שקית אחת, כ-40 ג׳"; "פרוסה × 1" → "פרוסה"; a bare "מנה" says nothing. */
+  function compactQuantity(quantity) {
+    const q = String(quantity || '').trim()
+      .replace(/\s*\(([^()]*)\)/g, ', $1')
+      .replace(/\s*[×x]\s*1$/, '')
+      .trim();
+    return q === 'מנה' || q === 'מנה אחת' ? '' : q;
+  }
+
+  /** All items of a meal in one cell: "אצבע מוצרלה (יחידה אחת) + קרמבו (שקית אחת, כ-40 ג׳)". */
+  function itemsSummary(items) {
+    return items.map(i => {
+      const name = String(i.name || '').trim();
+      const q = compactQuantity(i.quantity);
+      return q ? `${name} (${q})` : name;
+    }).filter(Boolean).join(' + ').slice(0, 500);
+  }
+
   /**
-   * One meal as the sheet stores it. `entry` is an eaten-log entry
+   * One meal as the sheet stores it: a single row, all items in one cell, nutrient totals.
+   * (The sheet writes a row per item; sending one combined item keeps the meal on one row
+   * without changing the Apps Script.) `entry` is an eaten-log entry
    * ({ title, meal, at, items: [{ name, quantity, ...nutrients }], ...nutrients }), or null to delete.
    */
   function buildRecord(date, slotKey, day, entry) {
@@ -231,8 +251,9 @@
       sodium_mg: entry.sodium_mg ?? entry.sodium,
       sugar_grams: entry.sugar_grams ?? entry.sugar
     };
-    const items = (Array.isArray(entry.items) && entry.items.length ? entry.items : [fallback])
-      .map(i => ({ name: String(i.name || '').slice(0, 120), quantity: String(i.quantity || '').slice(0, 60), ...pickNutrients(i) }));
+    const list = Array.isArray(entry.items) && entry.items.length ? entry.items : [fallback];
+    const { missing, ...totals } = sumNutrients(list.map(pickNutrients));
+    const items = [{ name: itemsSummary(list) || String(entry.title || '').slice(0, 160), quantity: '', ...totals }];
     return {
       key,
       op: 'upsert',
@@ -348,7 +369,7 @@
     stepAmount, formatAmount, amountLabel,
     getTargets, saveTargets, isOverTarget,
     normalizeSheetsUrl, getSheetsUrl, setSheetsUrl,
-    buildRecord, queue, flush, scheduleFlush, ping, syncStatus,
+    compactQuantity, itemsSummary, buildRecord, queue, flush, scheduleFlush, ping, syncStatus,
     _keys: { TARGETS_KEY, SHEETS_URL_KEY, OUTBOX_KEY, SYNC_META_KEY }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

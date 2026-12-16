@@ -88,12 +88,21 @@ console.log('--- Food log tests ---');
   const rec = F.buildRecord('2026-12-12', 'שבת_בוקר', 'שבת', entry);
   assert.strictEqual(rec.key, '2026-12-12|שבת_בוקר');
   assert.strictEqual(rec.op, 'upsert');
-  assert.strictEqual(rec.items.length, 2);
-  assert.strictEqual(rec.items[1].sodium_mg, null);
+  assert.deepStrictEqual(rec.items, [{
+    name: 'לחמניות קוטג׳ (לחמנייה × 2) + ציזיקי (כף)',
+    quantity: '', calories: 385, protein_grams: 21.2, sodium_mg: 540, sugar_grams: 2.8
+  }], 'one row per meal: every item in one cell, nutrient totals (unknown sodium counts as missing, not 0)');
 
   const old = F.buildRecord('2026-12-01', 'שני_צהריים', 'שני', { title: 'שקשוקה', calories: 400, protein: 19, meal: 'צהריים', at: 1 });
   assert.deepStrictEqual(old.items, [{ name: 'שקשוקה', quantity: '', calories: 400, protein_grams: 19, sodium_mg: null, sugar_grams: null }],
     'entries saved before items existed still send their totals');
+
+  assert.strictEqual(F.compactQuantity('שקית אחת (כ-40 ג׳)'), 'שקית אחת, כ-40 ג׳');
+  assert.strictEqual(F.compactQuantity('פרוסה × 1'), 'פרוסה');
+  assert.strictEqual(F.compactQuantity('מנה × 1'), '');
+  assert.strictEqual(F.compactQuantity(''), '');
+  assert.strictEqual(F.itemsSummary([{ name: 'תה ללא סוכר', quantity: 'כוס אחת' }, { name: 'פריכונים עם דבש', quantity: '' }]),
+    'תה ללא סוכר (כוס אחת) + פריכונים עם דבש');
 
   assert.deepStrictEqual(F.buildRecord('2026-12-12', 'שבת_בוקר', 'שבת', null), { key: '2026-12-12|שבת_בוקר', op: 'delete', date: '2026-12-12' });
 }
