@@ -3179,6 +3179,26 @@
     </div>
   </div>
 
+  <!-- MODAL: MOVE AN EATEN MEAL TO ANOTHER DATE -->
+  <div id="mealDateModal" class="modal-overlay" onclick="if (event.target === this) closeMealDateModal()">
+    <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-header">
+        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-calendar></use></svg> באיזה יום אכלת?</h2>
+        <button class="close-btn" onclick="closeMealDateModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+      </div>
+      <p id="mealDateSummary" style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: var(--space-md);"></p>
+      <div id="mealDateQuick" style="display: flex; flex-direction: column; gap: var(--space-sm);"></div>
+      <form onsubmit="event.preventDefault(); confirmMealDate()" style="margin-top: var(--space-lg);">
+        <label class="form-label" for="mealDateInput">או תאריך אחר</label>
+        <div style="display: flex; gap: var(--space-sm);">
+          <input type="date" id="mealDateInput" class="form-control" required>
+          <button type="submit" class="btn btn-primary">העברה</button>
+        </div>
+      </form>
+      <p id="mealDateSheetNote" style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-md);">התאריך יתעדכן גם בגוגל שיטס.</p>
+    </div>
+  </div>
+
   <!-- MODAL: CHANGE RECIPE PHOTO (above the recipe details) -->
   <div id="imageModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 460px;">
@@ -4983,7 +5003,8 @@
       close: '<svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>',
       circle: '<svg class="icon" aria-hidden="true"><use href="#i-circle"></use></svg>',
       check: '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>',
-      edit: '<svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>'
+      edit: '<svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>',
+      calendar: '<svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>'
     };
     // =========================================================
     // TIP / FACT BUBBLES (content lives in cooking-tips.js)
@@ -5836,6 +5857,165 @@
       return count;
     }
 
+    // ---------------------------------------------------------
+    // MOVE AN EATEN MEAL TO ANOTHER DATE ("dinner logged at 00:03 belongs to yesterday").
+    // The log entry moves to the chosen date (its slot key follows that date's weekday), and the
+    // sheet gets a delete for the old key and an upsert for the new one, so no row is left behind.
+    // ---------------------------------------------------------
+    let mealDateState = null;
+
+    const dateKeyOffset = (days) => {
+      const now = new Date();
+      return localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+    };
+    const weekdayOfDateKey = (dateKey) => DAYS[new Date(`${dateKey}T12:00:00`).getDay()];
+    const longDateText = (dateKey) => new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })
+      .format(new Date(`${dateKey}T12:00:00`));
+    const shortDateText = (dateKey) => `${dateKey.slice(8, 10)}.${dateKey.slice(5, 7)}`;
+
+    /** An entry's items; entries saved before items existed have only totals. */
+    function eatenItemsOf(entry) {
+      if (Array.isArray(entry.items) && entry.items.length) return entry.items;
+      return [{
+        name: entry.title || '',
+        quantity: '',
+        calories: entry.calories,
+        protein_grams: entry.protein_grams ?? entry.protein,
+        sodium_mg: entry.sodium_mg ?? entry.sodium,
+        sugar_grams: entry.sugar_grams ?? entry.sugar
+      }];
+    }
+
+    /** The same meal already logged on the target date: one entry with both items lists. */
+    function mergeEatenEntries(existing, added) {
+      const items = [...eatenItemsOf(existing), ...eatenItemsOf(added)]
+        .map(i => ({ name: i.name || '', quantity: i.quantity || '', ...FoodLog.pickNutrients(i) }));
+      const t = FoodLog.sumNutrients(items);
+      return {
+        ...existing,
+        title: `${existing.title || ''} + ${added.title || ''}`.slice(0, 160),
+        calories: Math.round(t.calories),
+        protein: t.protein_grams,
+        sodium: t.sodium_mg,
+        sugar: t.sugar_grams,
+        items
+      };
+    }
+
+    function queueEatenChange(dateKey, slotKey, entry) {
+      FoodLog.queue(FoodLog.buildRecord(dateKey, slotKey, slotKey.split('_')[0], entry || null));
+    }
+
+    /**
+     * Moves today's eaten `${day}_${meal}` to `targetDate`. Returns an undo function, or null.
+     * A free-text meal also leaves today's planner slot (it was what she ate, now on another day);
+     * a planned recipe stays planned for today, just no longer marked as eaten.
+     */
+    function moveEatenMeal(day, meal, targetDate) {
+      const today = localDateKey();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate) || targetDate === today || targetDate > today) return null;
+      const fromKey = `${day}_${meal}`;
+      const log = getEatenLog();
+      const entry = log[today] && log[today][fromKey];
+      if (!entry) return null;
+
+      const toKey = `${weekdayOfDateKey(targetDate)}_${meal}`;
+      const prevTo = (log[targetDate] && log[targetDate][toKey]) || null;
+      const planKey = `${day}_${meal}`;
+      const prevSlot = weeklyPlan[planKey];
+
+      delete log[today][fromKey];
+      if (Object.keys(log[today]).length === 0) delete log[today];
+      log[targetDate] = { ...(log[targetDate] || {}), [toKey]: prevTo ? mergeEatenEntries(prevTo, entry) : entry };
+      if (!saveEatenLog(log)) return null;
+      queueEatenChange(today, fromKey, null);
+      queueEatenChange(targetDate, toKey, log[targetDate][toKey]);
+
+      if (isFreeformSlot(prevSlot)) {
+        delete weeklyPlan[planKey];
+        saveStoredPlan(weeklyPlan);
+      }
+
+      const undo = () => {
+        const l = getEatenLog();
+        l[today] = { ...(l[today] || {}), [fromKey]: entry };
+        if (prevTo) l[targetDate] = { ...(l[targetDate] || {}), [toKey]: prevTo };
+        else if (l[targetDate]) {
+          delete l[targetDate][toKey];
+          if (Object.keys(l[targetDate]).length === 0) delete l[targetDate];
+        }
+        if (!saveEatenLog(l)) return false;
+        queueEatenChange(today, fromKey, entry);
+        queueEatenChange(targetDate, toKey, prevTo);
+        if (isFreeformSlot(prevSlot) && !weeklyPlan[planKey]) {
+          weeklyPlan[planKey] = prevSlot;
+          saveStoredPlan(weeklyPlan);
+        }
+        return true;
+      };
+      return { undo, merged: !!prevTo };
+    }
+
+    function openMealDateModal(day, meal) {
+      if (!isEaten(day, meal)) return;
+      const recipe = resolveSlotRecipe(day, meal);
+      const today = localDateKey();
+      mealDateState = { day, meal };
+      document.getElementById('mealDateSummary').textContent =
+        `${meal}${recipe && recipe.title ? `: ${recipe.title}` : ''}. כרגע רשומה ל${longDateText(today)}.`;
+      const quick = [[-1, 'אתמול'], [-2, 'שלשום']].map(([offset, label]) => {
+        const d = dateKeyOffset(offset);
+        return `<button type="button" class="btn btn-outline" onclick="confirmMealDate('${d}')">${label} · ${escapeHtml(longDateText(d))}</button>`;
+      }).join('');
+      document.getElementById('mealDateQuick').innerHTML = quick;
+      const input = document.getElementById('mealDateInput');
+      input.min = dateKeyOffset(-(EATEN_KEEP_DAYS - 1));
+      input.max = dateKeyOffset(-1);
+      input.value = dateKeyOffset(-1);
+      document.getElementById('mealDateSheetNote').style.display = FoodLog.getSheetsUrl() ? '' : 'none';
+      document.getElementById('mealDateModal').classList.add('open');
+    }
+
+    function closeMealDateModal() {
+      document.getElementById('mealDateModal').classList.remove('open');
+      mealDateState = null;
+    }
+
+    function confirmMealDate(dateKey) {
+      const st = mealDateState;
+      if (!st) return;
+      const target = dateKey || document.getElementById('mealDateInput').value;
+      const input = document.getElementById('mealDateInput');
+      if (!target || target < input.min || target > input.max) {
+        showToast(`אפשר לבחור תאריך מ-${shortDateText(input.min)} ועד אתמול`, { type: 'warn' });
+        return;
+      }
+      const res = moveEatenMeal(st.day, st.meal, target);
+      if (!res) {
+        showToast('לא הצלחתי להעביר את הארוחה', { type: 'error' });
+        return;
+      }
+      closeMealDateModal();
+      renderWeeklyPlanner();
+      const where = `ל${longDateText(target)}`;
+      const sheet = FoodLog.getSheetsUrl() ? ', גם בגיליון' : '';
+      showToast(res.merged ? `צורף ל${st.meal} שכבר נרשמה ${where}${sheet}` : `הארוחה הועברה ${where}${sheet}`, {
+        duration: 8000,
+        action: {
+          label: 'ביטול',
+          onClick: () => {
+            if (res.undo()) { renderWeeklyPlanner(); showToast('ההעברה בוטלה'); }
+            else showToast('לא הצלחתי לבטל', { type: 'error' });
+          }
+        }
+      });
+    }
+
+    function plannerDateButton(day, meal, mealTitle) {
+      if (!isTodayDay(day) || !isEaten(day, meal)) return '';
+      return `<button type="button" class="icon-btn" aria-label="שינוי התאריך של ${escapeHtml(mealTitle)}" title="שינוי תאריך" onclick="event.stopPropagation(); openMealDateModal('${escapeHtml(day)}', '${escapeHtml(meal)}')">${PLANNER_ICONS.calendar}</button>`;
+    }
+
     function plannerEatButton(day, meal, mealTitle, { hero = false } = {}) {
       if (!isTodayDay(day)) return '';
       const eaten = isEaten(day, meal);
@@ -5855,6 +6035,7 @@
       return `
         <div class="meal-actions">
           ${plannerEatButton(day, meal, mealTitle)}
+          ${plannerDateButton(day, meal, mealTitle)}
           ${swap}
           <button type="button" class="icon-btn danger" aria-label="הסרת ${safeTitle}" title="הסרה" onclick="event.stopPropagation(); removeSlot('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.close}</button>
         </div>
@@ -6003,6 +6184,7 @@
             <div class="hero-meal-buttons">
               <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); openRecipeDetails('${safeId}')">להתחיל לבשל</button>
               ${plannerEatButton(day, hero.meal, r.title, { hero: true })}
+              ${plannerDateButton(day, hero.meal, r.title)}
               <button type="button" class="btn btn-outline" onclick="event.stopPropagation(); openRecipeChooser('${escapeHtml(day)}', '${escapeHtml(hero.meal)}')">החלפה</button>
               <button type="button" class="icon-btn danger" aria-label="הסרת ${escapeHtml(r.title)}" title="הסרה" onclick="event.stopPropagation(); removeSlot('${escapeHtml(day)}', '${escapeHtml(hero.meal)}')">${PLANNER_ICONS.close}</button>
             </div>
