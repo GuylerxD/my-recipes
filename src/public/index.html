@@ -6623,8 +6623,13 @@
 
     function removeSlot(day, meal) {
       const key = `${day}_${meal}`;
+      const wasEaten = isEaten(day, meal);
       delete weeklyPlan[key];
       saveStoredPlan(weeklyPlan);
+      // An eaten meal leaves the food log (and the sheet) with it; otherwise its rows stayed in the
+      // sheet, and logging it again in another slot showed it twice.
+      refreshEatenEntry(day, meal);
+      if (wasEaten) showToast(FoodLog.getSheetsUrl() ? 'הארוחה הוסרה גם מיומן האכילה ומהגיליון' : 'הארוחה הוסרה גם מיומן האכילה');
 
       fetch('/api/weekly-plan', {
         method: 'DELETE',
