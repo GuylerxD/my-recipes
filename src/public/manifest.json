@@ -12,7 +12,7 @@
   "background_color": "#EDE6DC",
   "theme_color": "#EDE6DC",
   "share_target": {
-    "action": "./add-recipe",
+    "action": "./index.html",
     "method": "GET",
     "params": {
       "title": "title",

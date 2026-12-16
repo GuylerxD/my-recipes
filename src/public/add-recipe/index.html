@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <title>MY RECIPES - ייבוא שיתוף</title>
   <script>
+    // Works with or without the trailing slash (../ from /add-recipe would leave the app's folder)
     const search = window.location.search || '';
-    window.location.replace('../index.html' + search);
+    const base = window.location.pathname.replace(/\/add-recipe(\/.*)?$/, '/');
+    window.location.replace(base + 'index.html' + search + window.location.hash);
   </script>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center; padding: 40px; background: #181412; color: #F5EFE6;">

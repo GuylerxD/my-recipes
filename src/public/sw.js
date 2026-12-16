@@ -1,7 +1,7 @@
 // The Healing Cabin shares this origin (guylerxd.github.io) and the Cache Storage with us,
 // so only caches with our own prefix may be cleaned up.
 const CACHE_PREFIX = 'my-recipes-';
-const CACHE_NAME = `${CACHE_PREFIX}v30`; // v30: serving units (see v28); v29: the recipe builder uses Sonnet; v28: serving units (slice, spoon, bowl) on import; v27: Claude's monthly limit is a reminder, not a block; v26: an empty or failed page falls back to the saved copy; v25: never cache empty files
+const CACHE_NAME = `${CACHE_PREFIX}v31`; // v31: shares go straight to index.html, add-recipe is no longer cached; v30: serving units (see v28); v29: the recipe builder uses Sonnet; v28: serving units (slice, spoon, bowl) on import; v27: Claude's monthly limit is a reminder, not a block; v26: an empty or failed page falls back to the saved copy; v25: never cache empty files
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,6 @@ const CORE_ASSETS = [
   './cooking-tips.js?v=2',
   './food-log.js?v=2',
   './manifest.json',
-  './add-recipe',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon.svg'
@@ -88,6 +87,13 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (event.request.method !== 'GET') return;
+
+  // Shares from installs whose manifest still points at ./add-recipe: send them straight to the app.
+  // GitHub Pages answers /add-recipe with a 301 to /add-recipe/, which a navigation cannot use from here.
+  if (/\/add-recipe\/?(index\.html)?$/.test(url.pathname)) {
+    event.respondWith(Response.redirect(new URL('index.html' + url.search, self.registration.scope).href, 303));
+    return;
+  }
 
   // Daily pantry snapshot must always be fresh: let the page's own fetch hit the network.
   if (url.pathname.endsWith('/pantry.json')) return;
