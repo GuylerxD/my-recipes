@@ -2682,7 +2682,7 @@
         <p style="color: var(--text-muted); font-size: var(--text-sm); margin-top: var(--space-xs);">מה האפליקציה מקבלת ושולחת, ולאן</p>
         <div style="margin-top: var(--space-lg); display: grid; gap: var(--space-md);">
           <div style="background: var(--card-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
-            <strong>1. סנכרון Listi:</strong> <code>https://guyler.tail904df6.ts.net</code><br>
+            <strong>1. סנכרון Listi:</strong> <code>https://listi.guylerxd.com</code><br>
             שליפת מזווה פעיל (<code>/api/pantry</code>), רשימת קניות (<code>/api/shopping-list</code>), והוספה לעגלה (<code>/api/cabin/shopping</code>).
           </div>
           <div style="background: var(--olive-bg); padding: var(--space-md); border-radius: var(--radius-sm); border: 1px solid var(--olive-border); color: var(--olive-text);">
@@ -9718,7 +9718,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
     // Read-only access to Listi: what's at home (stock_qty > 0) and what's on the shopping list.
     // Listi runs on the home machine, exposed publicly via Tailscale Funnel. The PIN goes in a header
     // (the server rejects ?pin= in the query string).
-    const LISTI_READ_BASE = 'https://guyler.tail904df6.ts.net';
+    const LISTI_READ_BASE = 'https://listi.guylerxd.com';
     const LISTI_PIN_HEADERS = { 'x-pin': '1201' };
     const NON_FOOD_CATEGORY = /ניקיון|פארם/;
     const PANTRY_CACHE_KEY = 'recipes_pantry_cache';

@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LISTI_BASE = process.env.LISTI_BASE_URL || 'https://guyler.tail904df6.ts.net';
+const LISTI_BASE = process.env.LISTI_BASE_URL || 'https://listi.guylerxd.com';
 const LISTI_PIN = process.env.LISTI_PIN || '1201';
 const LIST_ID = process.env.LISTI_LIST_ID || '1';
 const DEPLOYED_SNAPSHOT = process.env.DEPLOYED_SNAPSHOT_URL || 'https://guylerxd.github.io/my-recipes/pantry.json';
