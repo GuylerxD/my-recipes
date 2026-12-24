@@ -58,6 +58,62 @@ console.log('--- Food log tests ---');
     '450 קל׳ · 20 ג׳ חלבון · 8 ג׳ סוכר מוסף');
 }
 
+// My foods
+{
+  F.seedFoods();
+  assert.strictEqual(F.getFoods().length, 3, 'the first foods are there');
+  const stick = F.findFoodByName(' אצבע  מוצרלה עמק ');
+  const roll = F.findFoodByName("לחמניית קוטג'");
+  assert.ok(roll, 'the kind of geresh does not matter');
+  assert.strictEqual(F.foodMealItem(stick, 2).sodium_mg, 301, '150.5 × 2: rounded only after multiplying');
+
+  // Her dinner: tea + mozzarella stick + cottage roll
+  const dinner = [F.findFoodByName('תה בלי סוכר'), stick, roll].map(f => F.foodMealItem(f, 1));
+  const sum = F.sumNutrients(dinner);
+  assert.strictEqual(sum.calories, 212);
+  assert.strictEqual(sum.protein_grams, 11.7);
+  assert.strictEqual(sum.sugar_grams, 0);
+  assert.strictEqual(F.itemsSummary(dinner), 'תה בלי סוכר (כוס) + אצבע מוצרלה עמק (יחידה) + לחמניית קוטג׳ (לחמנייה)');
+
+  // Down to a quarter and back: no drift
+  let it = F.foodMealItem(roll, 1);
+  for (const a of [0.25, 3, 1]) it = F.scaleFoodItem(it, a);
+  assert.deepStrictEqual(it, F.foodMealItem(roll, 1));
+
+  // Editing changes new entries only; an item without a snapshot derives one
+  const saved = F.foodMealItem(roll, 2);
+  assert.strictEqual(F.saveFood({ ...roll, calories: 160 }).food.id, roll.id);
+  assert.strictEqual(F.scaleFoodItem(saved, 1).calories, 153);
+  assert.strictEqual(F.refreshFoodItems([saved])[0].calories, 320);
+  assert.strictEqual(F.scaleFoodItem({ ...saved, per: undefined }, 1).calories, 153);
+
+  // Names are unique, unknown stays unknown
+  assert.strictEqual(F.saveFood({ name: 'תה בלי סוכר', calories: 9 }).error, 'exists');
+  assert.strictEqual(F.saveFood({ ...roll, name: 'תה בלי סוכר' }).error, 'exists');
+  assert.strictEqual(F.saveFood({ name: '  ' }).error, 'name');
+  const pop = F.saveFood({ name: 'דניאלה', unit: 'גביע', calories: '120', protein_grams: 3, sodium_mg: '' }).food;
+  assert.strictEqual(F.foodMealItem(pop, 2).sodium_mg, null);
+
+  // Used foods come first; deleted foods stay deleted, and saved items survive
+  F.touchFood(pop.id);
+  assert.strictEqual(F.getFoods()[0].id, pop.id);
+  F.deleteFood(roll.id);
+  F.seedFoods();
+  assert.strictEqual(F.getFood(roll.id), null);
+  assert.strictEqual(F.findFoodByName('לחמניית קוטג׳'), null);
+  assert.deepStrictEqual(F.refreshFoodItems([saved]), [saved]);
+
+  // A full storage is reported, not hidden
+  const setItem = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = () => { throw new Error('quota'); };
+  assert.strictEqual(F.saveFood({ name: 'חדש' }).error, 'storage');
+  globalThis.localStorage.setItem = setItem;
+
+  for (const [q, n] of [['3 עוגיות', 3], ['2', 2], ['½ כוס', 0.5], ['1½ כוסות', 1.5], ['1/2 כוס', 0.5], ['1.5 כוסות', 1.5],
+    ['150 גרם', 1], ['40 ג׳', 1], ['200 מ״ל', 1], ['30g', 1], ['כוס', 1], ['', 1], ['שקית אחת (כ-40 ג׳)', 1], ['2 גביעים', 2], ['2 לחמניות', 2], ['2-3 עוגיות', 1]]) {
+    assert.strictEqual(F.quantityCount(q), n, `quantity "${q}"`);
+  }
+}
 // Targets
 {
   F.saveTargets({ sodium_mg: '2300', sugar_grams: '', calories: 0 });

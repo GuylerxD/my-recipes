@@ -159,6 +159,136 @@
   }
 
   // ---------------------------------------------------------------------------
+  // My foods: single foods she eats often (tea, a mozzarella stick), values per ONE unit.
+  // In a meal, a food is an item { foodId, amount, unit, per, name, quantity, ...scaled values }.
+  // `per` is a snapshot, so editing or deleting a food never changes a meal already saved.
+  // ---------------------------------------------------------------------------
+  const FOODS_KEY = 'my_recipes_my_foods';
+  const FOODS_SEEDED_KEY = 'my_recipes_my_foods_seeded';
+  const SEED_FOODS = [
+    { name: 'אצבע מוצרלה עמק', unit: 'יחידה', calories: 59, protein_grams: 5.2, sodium_mg: 150.5, sugar_grams: 0 },
+    { name: 'לחמניית קוטג׳', unit: 'לחמנייה', calories: 153, protein_grams: 6.5, sodium_mg: 300, sugar_grams: 0 },
+    { name: 'תה בלי סוכר', unit: 'כוס', calories: 0, protein_grams: 0, sodium_mg: 0, sugar_grams: 0 }
+  ];
+
+  /** Per-unit values, kept precise (3 decimals): rounding happens only after multiplying by the amount. */
+  function pickPerUnit(src) {
+    const out = {};
+    NUTRIENT_KEYS.forEach(key => {
+      const n = optNum(src && src[key]);
+      out[key] = n === null ? (OPTIONAL_KEYS.includes(key) ? null : 0) : round(n, 3);
+    });
+    return out;
+  }
+
+  /** For comparing names: spaces, case and the kinds of geresh / quotes don't matter. */
+  function foodNameKey(name) {
+    return String(name || '').trim().replace(/\s+/g, ' ').replace(/[׳’‘`´]/g, "'").replace(/[״“”]/g, '"').toLowerCase();
+  }
+
+  function cleanFood(food) {
+    const name = String((food && food.name) || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (!name) return null;
+    return {
+      id: String(food.id || `food_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`),
+      name,
+      unit: String(food.unit || '').trim().slice(0, 30) || 'יחידה',
+      ...pickPerUnit(food),
+      usedAt: Number(food.usedAt) || 0
+    };
+  }
+
+  /** Every saved food, most recently used first. */
+  function getFoods() {
+    const raw = readJson(FOODS_KEY, []);
+    return (Array.isArray(raw) ? raw : []).filter(f => f && f.id).map(cleanFood).filter(Boolean)
+      .sort((a, b) => b.usedAt - a.usedAt || a.name.localeCompare(b.name, 'he'));
+  }
+
+  const getFood = id => getFoods().find(f => f.id === String(id)) || null;
+
+  function findFoodByName(name) {
+    const key = foodNameKey(name);
+    return key ? getFoods().find(f => foodNameKey(f.name) === key) || null : null;
+  }
+
+  /** Adds a food, or updates the one with the same id. → { food } or { error: 'name' | 'exists' | 'storage' }. */
+  function saveFood(food) {
+    const clean = cleanFood(food);
+    if (!clean) return { error: 'name' };
+    const same = findFoodByName(clean.name);
+    if (same && same.id !== clean.id) return { error: 'exists', food: same };
+    const rest = getFoods().filter(f => f.id !== clean.id);
+    return writeJson(FOODS_KEY, [clean, ...rest]) ? { food: clean } : { error: 'storage' };
+  }
+
+  function deleteFood(id) {
+    return writeJson(FOODS_KEY, getFoods().filter(f => f.id !== String(id)));
+  }
+
+  /** Marks a food as just used, so it moves to the front. */
+  function touchFood(id) {
+    writeJson(FOODS_KEY, getFoods().map(f => (f.id === String(id) ? { ...f, usedAt: Date.now() } : f)));
+  }
+
+  /** The first foods, added once per device; one she deletes stays deleted. */
+  function seedFoods() {
+    try { if (store().getItem(FOODS_SEEDED_KEY)) return; } catch { return; }
+    const ok = SEED_FOODS.every(f => saveFood(f).error !== 'storage');
+    if (ok) { try { store().setItem(FOODS_SEEDED_KEY, '1'); } catch {} }
+  }
+
+  function scalePerUnit(per, amount) {
+    const out = {};
+    NUTRIENTS.forEach(({ key, decimals }) => { out[key] = per[key] === null ? null : round(per[key] * amount, decimals); });
+    return out;
+  }
+
+  function foodMealItem(food, amount = 1) {
+    return scaleFoodItem({ foodId: String(food.id), name: food.name, unit: food.unit, per: pickPerUnit(food) }, amount);
+  }
+
+  /** The same meal item with another amount, computed from its own per-unit snapshot. */
+  function scaleFoodItem(item, amount) {
+    const a = optNum(amount) || 1;
+    const unit = String(item.unit || '').trim() || 'יחידה';
+    const old = optNum(item.amount) || 1;
+    const per = pickPerUnit(item.per || Object.fromEntries(NUTRIENT_KEYS.map(k => {
+      const n = optNum(item[k]);
+      return [k, n === null ? null : n / old];
+    })));
+    return {
+      foodId: String(item.foodId), amount: a, unit, per,
+      name: String(item.name || '').slice(0, 80),
+      quantity: amountLabel(unit, a),
+      ...scalePerUnit(per, a)
+    };
+  }
+
+  /** Foods in a meal with their current values (deleted foods keep their snapshot). For new log entries only. */
+  function refreshFoodItems(items) {
+    const foods = getFoods();
+    return (items || []).map(it => {
+      const food = it && it.foodId && foods.find(f => f.id === String(it.foodId));
+      return food ? foodMealItem(food, it.amount) : it;
+    });
+  }
+
+  /**
+   * How many units a written quantity holds: "3 עוגיות" → 3, "½ כוס" → 0.5, "2 יחידות" → 2.
+   * Weights, volumes and anything unclear are one unit ("150 גרם" is one portion of 150 g).
+   */
+  function quantityCount(quantity) {
+    const q = String(quantity || '').trim();
+    const FR = { '¼': 0.25, '½': 0.5, '¾': 0.75 };
+    const m = q.match(/^(\d+(?:\.\d+)?)?\s*([¼½¾])?(?:\s*\/\s*(\d+))?\s*(.*)$/);
+    if (!m || (!m[1] && !m[2])) return 1;
+    let n = (Number(m[1]) || 0) + (FR[m[2]] || 0);
+    if (m[3]) n = Number(m[3]) ? n / Number(m[3]) : 0;
+    if (/^[-–%]/.test(m[4]) || /^(גרם|גר|ג['׳]?|ק["״]?ג|קילו|מ["״]?ל|מיליליטר|ליטר|ל['׳]|g|kg|ml|l)(?=$|[\s,.)(])/i.test(m[4])) return 1;
+    return n > 0 && n <= 50 ? round(n, 3) : 1;
+  }
+  // ---------------------------------------------------------------------------
   // Daily targets (optional; set with the dietitian)
   // ---------------------------------------------------------------------------
   function getTargets() {
@@ -367,6 +497,8 @@
     optNum, pickNutrients, scaleNutrients, sumNutrients,
     formatValue, formatNutrient, nutrientLine,
     stepAmount, formatAmount, amountLabel,
+    getFoods, getFood, findFoodByName, saveFood, deleteFood, touchFood, seedFoods,
+    foodMealItem, scaleFoodItem, refreshFoodItems, quantityCount, foodNameKey,
     getTargets, saveTargets, isOverTarget,
     normalizeSheetsUrl, getSheetsUrl, setSheetsUrl,
     compactQuantity, itemsSummary, buildRecord, queue, flush, scheduleFlush, ping, syncStatus,
