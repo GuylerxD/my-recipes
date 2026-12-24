@@ -1446,6 +1446,18 @@
       background: none; border: 0; color: var(--text-muted); cursor: pointer; width: 36px; height: 40px; flex-shrink: 0; font-size: 1.1rem;
     }
     .ff-chip-x:hover { color: var(--danger); }
+    .ff-foods-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+    .ff-foods-head .link-btn { min-height: 40px; padding: var(--space-xs) var(--space-sm); flex-shrink: 0; font-size: var(--text-sm); }
+    .ff-chip-food .ff-chip-main { padding: var(--space-sm) var(--space-md); min-height: 40px; display: inline-flex; align-items: center; gap: var(--space-xs); }
+    .ff-chip-dashed { border-style: dashed; background: transparent; color: var(--primary-text); border-color: var(--slot-empty-border); }
+    .ff-chip-dashed:hover { border-style: solid; }
+    .ff-chip-main:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ff-item-star-row { grid-column: 1 / -1; display: flex; }
+    .ff-item-star { min-height: 40px; padding: var(--space-xs) 0; font-size: var(--text-sm); display: inline-flex; align-items: center; gap: var(--space-xs); }
+    .ff-item-star:disabled { opacity: 0.55; cursor: not-allowed; }
+    .food-nums label { display: flex; flex-direction: column; gap: var(--space-2xs); font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); }
+    .food-nums .form-control { min-height: 40px; padding: var(--space-sm); }
+    #foodModal .unit-chips .tag-chip { min-height: 40px; }
     .ff-card {
       background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md);
       padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md);
@@ -2895,7 +2907,7 @@
       <div class="modal-header">
         <div>
           <h2 id="chooseModalTitle" class="modal-title">שיבוץ מתכון</h2>
-          <p id="chooseModalSubtitle" style="color: var(--text-muted); font-size: var(--text-sm);">בחרי מתכון מהמאגר, או כתבי מה אכלת</p>
+          <p id="chooseModalSubtitle" style="color: var(--text-muted); font-size: var(--text-sm);">בחרי מתכון או מאכל, או כתבי מה אכלת</p>
         </div>
         <button class="close-btn" onclick="closeChooseRecipeModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
@@ -2911,6 +2923,42 @@
       <div id="chooseModalRecipeList" style="display: grid; gap: var(--space-md); max-height: 55vh; overflow-y: auto;">
         <!-- Recipes list items -->
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MY FOOD (add / edit a single saved food) -->
+  <div id="foodModal" class="modal-overlay" style="z-index: 2100;" onclick="if (event.target === this) closeFoodModal()">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 id="foodModalTitle" class="modal-title">מאכל חדש</h2>
+        <button type="button" class="close-btn" onclick="closeFoodModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+      </div>
+      <form id="foodModalForm" onsubmit="event.preventDefault(); saveFoodForm();" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="foodNameInput">שם המאכל</label>
+          <input type="text" id="foodNameInput" class="form-control" maxlength="80" autocomplete="off" placeholder="למשל: אצבע מוצרלה עמק">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="foodUnitInput">מהי יחידה אחת?</label>
+          <div id="foodUnitChips" class="unit-chips" role="radiogroup" aria-label="יחידת מידה"></div>
+          <input type="text" id="foodUnitInput" class="form-control" maxlength="30" autocomplete="off" placeholder="או כתבי יחידה אחרת (למשל: לחמנייה)" style="margin-top: var(--space-sm);" oninput="renderFoodUnitChips()">
+        </div>
+        <div class="form-group">
+          <div class="ff-nums food-nums">
+            <label>קל׳<input id="foodCalInput" class="form-control" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></label>
+            <label>חלבון (ג׳)<input id="foodProtInput" class="form-control" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"></label>
+            <label>נתרן (מ״ג)<input id="foodSodInput" class="form-control" type="number" inputmode="decimal" min="0" step="0.1" placeholder="?"></label>
+            <label>סוכר מוסף (ג׳)<input id="foodSugInput" class="form-control" type="number" inputmode="decimal" min="0" step="0.1" placeholder="?"></label>
+          </div>
+          <p class="form-hint" style="margin-top: var(--space-sm);">הערכים הם ליחידה אחת, כמו שכתוב על האריזה. מה שלא ידוע אפשר להשאיר ריק.</p>
+        </div>
+        <div id="foodFormError" class="ff-error" aria-live="polite" style="margin-bottom: var(--space-md);"></div>
+        <div class="ff-actions">
+          <button type="submit" class="btn btn-primary btn-sm">שמירה</button>
+          <button type="button" id="foodDeleteBtn" class="btn btn-danger btn-sm" onclick="deleteFoodFromForm()" hidden><svg class=icon aria-hidden=true><use href=#i-trash-2></use></svg> מחיקה</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeFoodModal()">ביטול</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3343,7 +3391,7 @@
   <script src="recipe-finder.js?v=1"></script>
   <script src="cook-mode.js?v=2"></script>
   <script src="cooking-tips.js?v=2"></script>
-  <script src="food-log.js?v=3"></script>
+  <script src="food-log.js?v=4"></script>
   <script>
     // =========================================================
     // CORE CONSTANTS & SEEDS
@@ -5720,6 +5768,7 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') FoodLog.scheduleFlush(1000);
     });
+    FoodLog.seedFoods();
     FoodLog.scheduleFlush(3000);
 
     /** Recipe items in open meal cards follow recipe edits. */
@@ -6522,8 +6571,8 @@
       const input = document.getElementById('chooseSearchInput');
       document.getElementById('chooseModalTitle').textContent = `${meal} · יום ${day}`;
       document.getElementById('chooseModalSubtitle').textContent = current && !isFreeformSlot(current)
-        ? `כרגע: ${current.title}. אפשר לבחור מתכון אחר, או לכתוב מה אכלת במקום`
-        : 'בחרי מתכון מהמאגר, או כתבי מה אכלת והשף יחשב קלוריות וחלבון';
+        ? `כרגע: ${current.title}. אפשר לבחור מתכון, מאכל, או לכתוב מה אכלת במקום`
+        : 'בחרי מתכון או מאכל, או כתבי מה אכלת והשף יחשב';
       input.placeholder = CHOOSER_PLACEHOLDER;
       input.value = '';
       ffState.modal = { day, meal };
@@ -6531,6 +6580,8 @@
         // Editing an existing free-text entry: open its card (the search field then adds to it)
         const entry = cloneFreeform(current);
         entry.items = refreshRecipeItems(entry.items);
+        const joined = (entry.items || []).map(i => i.name).filter(Boolean).join(' + ');
+        if (entry.title && entry.title === joined) entry.title = '';
         ffState.modal.entry = entry;
         ffState.modal.editing = true;
         ffState.modal.text = current.text || (isComboEntry(current) ? '' : current.title);
@@ -6704,9 +6755,15 @@
       return `סה״כ ${parts.join(' · ')}`;
     }
 
-    const isComboEntry = entry => (entry?.items || []).some(i => i && i.recipeId);
+    const isLibraryItem = i => !!(i && (i.recipeId || i.foodId));
+    const isFoodsOnly = entry => {
+      const items = entry?.items || [];
+      return items.length > 0 && items.every(i => i && i.foodId);
+    };
+    const isComboEntry = entry => (entry?.items || []).some(isLibraryItem);
 
     function freeformBadge(entry) {
+      if (isFoodsOnly(entry)) return 'מהמאכלים שלי';
       if (isComboEntry(entry)) return 'ארוחה משולבת';
       return entry.source === 'manual' ? 'רשום ידנית' : 'חישוב השף';
     }
@@ -6738,6 +6795,9 @@
     }
 
     function cleanFreeformItem(i) {
+      if (i && i.foodId !== undefined && i.foodId !== null && i.foodId !== '') {
+        return FoodLog.scaleFoodItem(i, i.amount);
+      }
       const out = {
         name: String(i?.name || '').trim().slice(0, 80),
         quantity: String(i?.quantity || '').trim().slice(0, 40),
@@ -6800,8 +6860,8 @@
       const quick = getQuickMeals()[index];
       if (!st || !quick) return;
       const { day, meal } = st;
-      // Recipe items take the recipe's current values (it may have been edited since).
-      const items = refreshRecipeItems(quick.items.map(cleanFreeformItem));
+      // Recipe and food items take their current library values (they may have been edited since).
+      const items = FoodLog.refreshFoodItems(refreshRecipeItems(quick.items.map(cleanFreeformItem)));
       const res = saveFreeformToSlot(day, meal, { ...quick, items });
       if (!res) return;
       closeChooseRecipeModal();
@@ -6855,7 +6915,10 @@
       saveStoredPlan(weeklyPlan);
       clearBackendSlot(day, meal);
       refreshEatenEntry(day, meal);
-      rememberQuickMeal({ title: ownTitle, text: draft.text, items: ownItems, source: slot.source });
+      ownItems.forEach(i => { if (i.foodId) FoodLog.touchFood(i.foodId); });
+      if (!(ownItems.length === 1 && ownItems[0].foodId)) {
+        rememberQuickMeal({ title: ownTitle, text: draft.text, items: ownItems, source: slot.source });
+      }
       return { slot, previous };
     }
 
@@ -6925,8 +6988,22 @@
 7. note: משפט קצר אחד לכל היותר, או ריק. בלי מוסר ובלי הטפה.
 8. אם הטקסט לא מתאר אוכל או שתייה — items ריק ו-note שמסביר בקצרה.`;
 
+    /** Lists her saved single foods for the AI prompts so mentioned foods use exact per-unit values. */
+    function myFoodsPrompt() {
+      const foods = FoodLog.getFoods().slice(0, 60);
+      if (foods.length === 0) return '';
+      const fmt = (key, val) => (FoodLog.optNum(val) === null
+        ? `${FoodLog.NUTRIENTS.find(n => n.key === key).label}: לא ידוע`
+        : FoodLog.formatNutrient(key, val));
+      const lines = foods.map(f => {
+        const vals = FoodLog.NUTRIENT_KEYS.map(k => fmt(k, f[k])).join(', ');
+        return `- ${f.name} | ${f.unit} | ${vals}`;
+      }).join('\n');
+      return `\n\nהמאכלים השמורים של המשתמשת (ערכים ליחידה אחת):\n${lines}\nכלל: כשהיא מזכירה אחד מהמאכלים האלה, השתמש בדיוק בערכים שברשימה כפול הכמות, בשם בדיוק כפי שמופיע ברשימה, ואל תוסיף עליו assumption. אם ערך מסומן "לא ידוע" — הערך אותו כרגיל.`;
+    }
+
     function freeformSystemInstruction(web) {
-      const base = `אתה תזונאי שמעריך ערכים תזונתיים של מה שהמשתמשת אכלה, מתוך תיאור חופשי. ענה בעברית.\n${FREEFORM_RULES}`;
+      const base = `אתה תזונאי שמעריך ערכים תזונתיים של מה שהמשתמשת אכלה, מתוך תיאור חופשי. ענה בעברית.\n${FREEFORM_RULES}${myFoodsPrompt()}`;
       if (!web) return base;
       return `${base}
 חפש בגוגל את הערכים התזונתיים הרשמיים (אתר הרשת או היצרן, תווית המוצר, טבלאות ערכים מוכרות) והשתמש בהם; confidence=high רק אם מצאת ערכים רשמיים למוצר עצמו.
@@ -7030,11 +7107,11 @@
         return;
       }
       const base = st.entry;
-      const recipeItems = (base?.items || []).filter(i => i.recipeId);
+      const recipeItems = (base?.items || []).filter(isLibraryItem);
       const priorText = st.text || '';
       if (!append) st.text = text;
       // A smart recompute starts over from the text; corrections and web checks build on the last answer.
-      const previous = !append && (web || correction) && base ? { ...base, items: base.items.filter(i => !i.recipeId) } : null;
+      const previous = !append && (web || correction) && base ? { ...base, items: base.items.filter(i => !isLibraryItem(i)) } : null;
       const keepEntry = append || previous || tier === 'smart';
       const token = st.token = (st.token || 0) + 1;
       Object.assign(st, { busy: web ? 'web' : tier === 'smart' ? 'smart' : 'estimate', error: '', needsKey: false });
@@ -7082,6 +7159,12 @@
       if (!st || !activeSlotTarget || activeSlotTarget.isWeekendPrep || st.busy) return;
       const input = document.getElementById('chooseSearchInput');
       const text = input.value.trim();
+      if (!text) return;
+      const matchedFood = FoodLog.findFoodByName(text);
+      if (matchedFood) {
+        ffAddFood(matchedFood.id);
+        return;
+      }
       if (text.length < 2) return;
       if (st.entry && (st.entry.items || []).length > 0) {
         // Building a meal: the chef estimates this part and adds it
@@ -7128,6 +7211,7 @@
       const st = ffState.modal;
       if (!st || !st.entry || st.busy) return;
       st.picking = true;
+      st.manageFoods = false;
       const input = document.getElementById('chooseSearchInput');
       input.value = '';
       input.placeholder = 'חיפוש מנה להוספה, או מה עוד אכלת (למשל: כוס כוסמת)';
@@ -7152,12 +7236,17 @@
       ffStopPicking();
     }
 
-    /** − / + on a recipe in a meal: ¼, ½, ¾, 1, 1½, 2... servings. */
+    /** − / + on a recipe or saved food in a meal: ¼, ½, ¾, 1, 1½, 2... units. */
     function ffStepAmount(host, index, direction) {
       const st = ffState[host];
       const it = st?.entry?.items?.[index];
-      if (!it || !it.recipeId) return;
+      if (!it || !isLibraryItem(it)) return;
       const amount = FoodLog.stepAmount(it.amount, direction);
+      if (it.foodId) {
+        st.entry.items[index] = FoodLog.scaleFoodItem(it, amount);
+        rerenderFreeform(host);
+        return;
+      }
       const recipe = allRecipes.find(r => String(r.id) === String(it.recipeId));
       if (recipe) {
         st.entry.items[index] = recipeMealItem(recipe, amount);
@@ -7201,6 +7290,285 @@
       refreshOpenFreeformEntries();
     }
 
+    // ---------- My foods: quick strip + add/edit modal ----------
+    const FOOD_QUICK_UNITS = ['יחידה', 'כוס', 'עוגייה', 'שקית', 'פרוסה', 'גביע', 'מקל', 'כף', 'מנה'];
+    let foodForm = { id: null, host: null, itemIndex: null, amount: 1 };
+
+    /** Adds a saved food to the meal in the chooser modal (increments amount if already in the meal). */
+    function ffAddFood(id) {
+      const st = ffState.modal;
+      if (!st || st.busy || (activeSlotTarget && activeSlotTarget.isWeekendPrep)) return;
+      const food = FoodLog.getFood(id);
+      if (!food) return;
+      if (!st.entry) {
+        Object.assign(st, {
+          entry: { kind: 'freeform', title: '', text: '', items: [FoodLog.foodMealItem(food, 1)], assumptions: [], confidence: '', note: '', source: 'recipes', sources: [] },
+          editing: false,
+          text: '',
+          needsKey: false
+        });
+      } else {
+        const idx = (st.entry.items || []).findIndex(it => it && String(it.foodId) === String(food.id));
+        if (idx >= 0) {
+          const existing = st.entry.items[idx];
+          st.entry.items[idx] = FoodLog.scaleFoodItem(existing, (FoodLog.optNum(existing.amount) || 1) + 1);
+        } else {
+          st.entry.items.push(FoodLog.foodMealItem(food, 1));
+        }
+      }
+      st.picking = false;
+      st.manageFoods = false;
+      st.error = '';
+      document.getElementById('chooseSearchInput').value = '';
+      resetChooserPlaceholder();
+      filterChooseRecipes();
+    }
+
+    function ffToggleManageFoods() {
+      const st = ffState.modal;
+      if (!st || st.busy) return;
+      st.manageFoods = !st.manageFoods;
+      renderChooserFreeform();
+    }
+
+    function ffShowAllFoods() {
+      const st = ffState.modal;
+      if (!st || st.busy) return;
+      st.allFoods = true;
+      renderChooserFreeform();
+    }
+
+    /** Renders the "My foods" chip strip at the top of the chooser freeform area. */
+    function renderFoodChips() {
+      const st = ffState.modal;
+      if (!st) return '';
+      const raw = (document.getElementById('chooseSearchInput')?.value || '').trim();
+      const q = FoodLog.foodNameKey(raw);
+      const all = FoodLog.getFoods();
+      if (st.manageFoods && all.length === 0) st.manageFoods = false;
+      const manage = !!st.manageFoods;
+      const dis = st.busy ? 'disabled' : '';
+      const filtered = q ? all.filter(f => FoodLog.foodNameKey(f.name).includes(q)) : all;
+      const showLimit = !q && !st.allFoods && filtered.length > 10;
+      const visible = showLimit ? filtered.slice(0, 10) : filtered;
+      const moreCount = showLimit ? filtered.length - 10 : 0;
+
+      const foodChips = visible.map(f => {
+        const safeId = escapeHtml(f.id);
+        const cal = escapeHtml(FoodLog.formatValue('calories', f.calories));
+        const action = manage ? `openFoodModal('${safeId}')` : `ffAddFood('${safeId}')`;
+        const prefix = manage ? `${icon('pencil')} ` : '';
+        return `<span class="ff-chip ff-chip-food"><button type="button" class="ff-chip-main" ${dis} title="${escapeHtml(f.name)}" onclick="${action}">${prefix}${escapeHtml(f.name)} <small>· ${cal} קל׳</small></button></span>`;
+      }).join('');
+
+      const moreChip = moreCount > 0
+        ? `<span class="ff-chip ff-chip-food"><button type="button" class="ff-chip-main" ${dis} onclick="ffShowAllFoods()">עוד ${moreCount}</button></span>`
+        : '';
+
+      const newChip = `<span class="ff-chip ff-chip-food ff-chip-dashed"><button type="button" class="ff-chip-main" ${dis} onclick="openFoodModal(null)">${icon('plus')} מאכל חדש</button></span>`;
+
+      const manageBtn = all.length > 0
+        ? `<button type="button" class="link-btn" ${dis} onclick="ffToggleManageFoods()">${manage ? 'סיום' : 'עריכה'}</button>`
+        : '';
+
+      return `
+        <div class="ff-foods-head">
+          <div class="ff-section-label">המאכלים שלי · הקשה מוסיפה לארוחה</div>
+          ${manageBtn}
+        </div>
+        <div class="ff-chips">${foodChips}${moreChip}${newChip}</div>`;
+    }
+
+    function renderFoodUnitChips() {
+      const box = document.getElementById('foodUnitChips');
+      if (!box) return;
+      const current = (document.getElementById('foodUnitInput').value || '').trim();
+      box.innerHTML = FOOD_QUICK_UNITS.map(u => {
+        const on = u === current;
+        return `<button type="button" role="radio" aria-checked="${on}" class="tag-chip form-chip${on ? ' selected' : ''}" onclick="pickFoodUnit('${escapeHtml(u)}')">${escapeHtml(u)}</button>`;
+      }).join('');
+    }
+
+    function pickFoodUnit(unit) {
+      document.getElementById('foodUnitInput').value = unit;
+      renderFoodUnitChips();
+    }
+
+    /** Opens the add/edit modal for a single food (from the strip or by starring an item). */
+    function openFoodModal(id = null, opts = {}) {
+      const errEl = document.getElementById('foodFormError');
+      if (errEl) errEl.textContent = '';
+      const nameEl = document.getElementById('foodNameInput');
+      const unitEl = document.getElementById('foodUnitInput');
+      const calEl = document.getElementById('foodCalInput');
+      const protEl = document.getElementById('foodProtInput');
+      const sodEl = document.getElementById('foodSodInput');
+      const sugEl = document.getElementById('foodSugInput');
+      const delBtn = document.getElementById('foodDeleteBtn');
+
+      if (id) {
+        const food = FoodLog.getFood(id);
+        if (!food) return;
+        foodForm = { id: food.id, host: null, itemIndex: null, amount: 1 };
+        document.getElementById('foodModalTitle').textContent = 'עריכת מאכל';
+        nameEl.value = food.name;
+        unitEl.value = food.unit || 'יחידה';
+        calEl.value = food.calories;
+        protEl.value = food.protein_grams;
+        sodEl.value = food.sodium_mg === null ? '' : food.sodium_mg;
+        sugEl.value = food.sugar_grams === null ? '' : food.sugar_grams;
+        delBtn.hidden = false;
+      } else {
+        foodForm = { id: null, host: opts.host || null, itemIndex: opts.itemIndex ?? null, amount: opts.amount || 1 };
+        document.getElementById('foodModalTitle').textContent = 'מאכל חדש';
+        const stripQuery = !opts.host ? (document.getElementById('chooseSearchInput')?.value || '').trim() : '';
+        nameEl.value = opts.name !== undefined ? opts.name : stripQuery;
+        unitEl.value = opts.unit || 'יחידה';
+        calEl.value = opts.calories !== undefined && opts.calories !== null ? opts.calories : '';
+        protEl.value = opts.protein_grams !== undefined && opts.protein_grams !== null ? opts.protein_grams : '';
+        sodEl.value = opts.sodium_mg !== undefined && opts.sodium_mg !== null ? opts.sodium_mg : '';
+        sugEl.value = opts.sugar_grams !== undefined && opts.sugar_grams !== null ? opts.sugar_grams : '';
+        delBtn.hidden = true;
+      }
+
+      renderFoodUnitChips();
+      document.getElementById('foodModal').classList.add('open');
+      (nameEl.value.trim() ? calEl : nameEl).focus();
+    }
+
+    function closeFoodModal() {
+      document.getElementById('foodModal').classList.remove('open');
+      foodForm = { id: null, host: null, itemIndex: null, amount: 1 };
+    }
+
+    function saveFoodForm() {
+      const errEl = document.getElementById('foodFormError');
+      errEl.textContent = '';
+      const name = document.getElementById('foodNameInput').value.trim();
+      const unit = document.getElementById('foodUnitInput').value.trim() || 'יחידה';
+      const calRaw = document.getElementById('foodCalInput').value.trim();
+      const protRaw = document.getElementById('foodProtInput').value.trim();
+      const sodRaw = document.getElementById('foodSodInput').value.trim();
+      const sugRaw = document.getElementById('foodSugInput').value.trim();
+
+      if (!name) {
+        errEl.textContent = 'צריך לכתוב שם למאכל.';
+        document.getElementById('foodNameInput').focus();
+        return;
+      }
+      if (calRaw === '' || FoodLog.optNum(calRaw) === null) {
+        errEl.textContent = 'צריך למלא קלוריות ליחידה אחת (גם 0 זה בסדר).';
+        document.getElementById('foodCalInput').focus();
+        return;
+      }
+
+      const existing = foodForm.id ? FoodLog.getFood(foodForm.id) : null;
+      const res = FoodLog.saveFood({
+        id: foodForm.id || undefined,
+        name,
+        unit,
+        calories: Number(calRaw),
+        protein_grams: protRaw === '' ? 0 : Number(protRaw),
+        sodium_mg: sodRaw === '' ? null : Number(sodRaw),
+        sugar_grams: sugRaw === '' ? null : Number(sugRaw),
+        usedAt: existing ? existing.usedAt : 0
+      });
+
+      if (res.error) {
+        errEl.textContent = res.error === 'exists'
+          ? 'כבר יש מאכל בשם הזה. אפשר לשנות את השם, או לערוך את הקיים.'
+          : res.error === 'storage'
+            ? 'לא הצלחתי לשמור. האחסון של הדפדפן מלא.'
+            : 'צריך לכתוב שם למאכל.';
+        return;
+      }
+
+      const food = res.food;
+      const { id, host, itemIndex, amount } = foodForm;
+      closeFoodModal();
+
+      if (host && itemIndex !== null) {
+        const st = ffState[host];
+        if (st && st.entry && st.entry.items && st.entry.items[itemIndex]) {
+          st.entry.items[itemIndex] = FoodLog.foodMealItem(food, amount);
+          const hasTextItems = st.entry.items.some(i => !isLibraryItem(i));
+          if (!hasTextItems) {
+            st.text = '';
+            st.fix = '';
+            st.entry.text = '';
+            st.entry.assumptions = [];
+            st.entry.note = '';
+            st.entry.sources = [];
+            st.entry.confidence = '';
+            st.entry.source = 'recipes';
+          } else {
+            st.text = '';
+            st.entry.text = '';
+            st.entry.assumptions = [];
+          }
+          rerenderFreeform(host);
+        }
+        showToast(`״${food.name}״ נשמר במאכלים שלי`);
+      } else if (id) {
+        if (ffState.modal) renderChooserFreeform();
+        showToast(`״${food.name}״ עודכן`);
+      } else {
+        ffAddFood(food.id);
+        showToast(`״${food.name}״ נשמר ונוסף לארוחה`);
+      }
+    }
+
+    function deleteFoodFromForm() {
+      if (!foodForm.id) return;
+      const food = FoodLog.getFood(foodForm.id);
+      if (!food) { closeFoodModal(); return; }
+      if (!FoodLog.deleteFood(food.id)) {
+        document.getElementById('foodFormError').textContent = 'לא הצלחתי למחוק. האחסון של הדפדפן מלא.';
+        return;
+      }
+      closeFoodModal();
+      if (ffState.modal) renderChooserFreeform();
+      showToast(`״${food.name}״ נמחק מהמאכלים שלי`, {
+        action: {
+          label: 'ביטול',
+          onClick: () => {
+            FoodLog.saveFood(food);
+            if (ffState.modal) renderChooserFreeform();
+          }
+        }
+      });
+    }
+
+    /** Opens foodModal prefilled from an AI/manual meal item so she can save it to "My foods". */
+    function ffStarItem(host, index) {
+      const st = ffState[host];
+      const it = st?.entry?.items?.[index];
+      if (!st || !it || st.busy) return;
+      const name = String(it.name || '').trim();
+      if (!name) {
+        showToast('כתבי שם לפריט לפני השמירה למאכלים שלי', { type: 'warn' });
+        return;
+      }
+      const n = FoodLog.quantityCount(it.quantity);
+      const perVal = v => {
+        const x = FoodLog.optNum(v);
+        return x === null ? '' : Math.round((x / n) * 1000) / 1000;
+      };
+      const qText = String(it.quantity || '').trim();
+      const unit = n === 1 && qText ? (qText.replace(/^1\s+/, '').trim().slice(0, 30) || 'יחידה') : 'יחידה';
+      openFoodModal(null, {
+        host,
+        itemIndex: index,
+        amount: n,
+        name,
+        unit,
+        calories: perVal(it.calories),
+        protein_grams: perVal(it.protein_grams),
+        sodium_mg: perVal(it.sodium_mg),
+        sugar_grams: perVal(it.sugar_grams)
+      });
+    }
+
     function renderChooserFreeform() {
       const area = document.getElementById('chooseFreeformArea');
       const list = document.getElementById('chooseModalRecipeList');
@@ -7216,6 +7584,7 @@
         const names = st.entry.items.map(i => i.name).filter(Boolean).join(' + ');
         list.style.display = 'grid';
         area.innerHTML = `
+          ${renderFoodChips()}
           <div class="ff-picking">
             <span>מוסיפה ל: <b>${escapeHtml(names || 'הארוחה')}</b></span>
             <button type="button" class="btn btn-outline btn-sm" onclick="ffStopPicking()">חזרה לארוחה</button>
@@ -7225,7 +7594,7 @@
       }
       if (st.entry || st.busy || st.error) {
         list.style.display = 'none';
-        area.innerHTML = renderFreeformCard('modal');
+        area.innerHTML = `${st.entry ? renderFoodChips() : ''}${renderFreeformCard('modal')}`;
         return;
       }
       list.style.display = 'grid';
@@ -7236,7 +7605,7 @@
         .filter(({ m }) => !q || quickKey(m.title).includes(q) || quickKey(m.text).includes(q))
         .slice(0, 8);
 
-      let html = '';
+      let html = renderFoodChips();
       if (raw.length >= 2) {
         html += `<button type="button" class="ff-ask" onclick="askChefFromChooser()"><span><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף יחשב: ״${escapeHtml(raw)}״</span></button>`;
       }
@@ -7245,16 +7614,19 @@
         html += `
           <div class="ff-section-label">${anyPinned ? 'ארוחות קבועות ואחרונות' : 'אכלת לאחרונה'} · הקשה אחת לרישום · ${icon('star')} שומר כארוחה קבועה</div>
           <div class="ff-chips">
-            ${quick.map(({ m, i }) => `
+            ${quick.map(({ m, i }) => {
+              const cal = freeformTotals(FoodLog.refreshFoodItems(refreshRecipeItems(m.items))).calories;
+              return `
               <span class="ff-chip${m.pinned ? ' pinned' : ''}">
                 <button type="button" class="ff-chip-star" aria-pressed="${!!m.pinned}" aria-label="${m.pinned ? 'ביטול ארוחה קבועה' : 'שמירה כארוחה קבועה'}: ${escapeHtml(m.title)}" title="${m.pinned ? 'ארוחה קבועה (הקשה מבטלת)' : 'שמירה כארוחה קבועה'}" onclick="toggleQuickMealPin(${i})">${icon('star')}</button>
-                <button type="button" class="ff-chip-main" title="${escapeHtml(m.title)}" onclick="useQuickMeal(${i})">${freeformIcon(m)} ${escapeHtml(m.title)} <small>· ${freeformTotals(m.items).calories} קל׳</small></button>
+                <button type="button" class="ff-chip-main" title="${escapeHtml(m.title)}" onclick="useQuickMeal(${i})">${freeformIcon(m)} ${escapeHtml(m.title)} <small>· ${cal} קל׳</small></button>
                 <button type="button" class="ff-chip-x" aria-label="הסרת ${escapeHtml(m.title)} מהרשימה" title="הסרה מהרשימה" onclick="forgetQuickMeal(${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
-              </span>`).join('')}
+              </span>`;
+            }).join('')}
           </div>`;
       }
       if (!raw) {
-        html += `<p class="ff-hint">אכלת כמה דברים? הקישי ״+ לארוחה״ ליד מתכון כדי לשלב כמה מנות עם כמויות. אכלת משהו שלא במאגר? כתבי אותו בשדה למעלה, למשל ״2 עוגיות אוסם וכוס תה״, והשף יחשב. <button type="button" class="link-btn" style="padding: 0;" onclick="startManualFreeform('modal')">או רישום ידני</button></p>`;
+        html += `<p class="ff-hint">הקישי על מאכל למעלה או ״+ לארוחה״ ליד מתכון לשילוב מנות. אכלת משהו אחר? כתבי בשדה למעלה והשף יחשב. <button type="button" class="link-btn" style="padding: 0;" onclick="startManualFreeform('modal')">או רישום ידני</button></p>`;
       }
       area.innerHTML = html;
     }
@@ -7309,6 +7681,7 @@
 
     /** A free-text item: name and the four values, all editable. */
     function ffTextItemHtml(host, it, i) {
+      const dis = ffState[host]?.busy ? 'disabled' : '';
       const num = (key, label, step, mode) => {
         const v = FoodLog.optNum(it[key]);
         const placeholder = FoodLog.OPTIONAL_KEYS.includes(key) ? ' placeholder="?"' : '';
@@ -7326,7 +7699,29 @@
             ${num('sodium_mg', 'נתרן (מ״ג)', 1, 'numeric')}
             ${num('sugar_grams', 'סוכר מוסף (ג׳)', 0.1, 'decimal')}
           </div>
+          <div class="ff-item-star-row">
+            <button type="button" class="link-btn ff-item-star" ${dis} onclick="ffStarItem('${host}', ${i})">${icon('star')} שמירה למאכלים שלי</button>
+          </div>
           <button type="button" class="ff-item-x" aria-label="הסרת ${escapeHtml(it.name || 'הפריט')}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+        </div>`;
+    }
+
+    /** A saved food from "My foods": amount stepper; values come from its per-unit snapshot × amount. */
+    function ffFoodItemHtml(host, it, i) {
+      const name = escapeHtml(it.name || 'מאכל');
+      const unit = escapeHtml(it.unit || 'יחידה');
+      return `
+        <div class="ff-item ff-item-recipe">
+          <div class="ff-item-name">
+            <div class="ff-item-title">${icon('utensils')} <span>${name}</span></div>
+            <div class="ff-item-qty">${escapeHtml(FoodLog.nutrientLine(it))}</div>
+          </div>
+          <div class="ff-amount" role="group" aria-label="כמות: ${name}">
+            <button type="button" class="ff-amount-btn" aria-label="פחות ${name}" onclick="ffStepAmount('${host}', ${i}, -1)">${icon('minus')}</button>
+            <span class="ff-amount-val" aria-live="polite">${escapeHtml(FoodLog.formatAmount(it.amount))} <small>${unit}</small></span>
+            <button type="button" class="ff-amount-btn" aria-label="יותר ${name}" onclick="ffStepAmount('${host}', ${i}, 1)">${icon('plus')}</button>
+          </div>
+          <button type="button" class="ff-item-x" aria-label="הסרת ${name}" title="הסרה" onclick="ffRemoveItem('${host}', ${i})"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
         </div>`;
     }
 
@@ -7369,6 +7764,13 @@
         </div>`;
     }
 
+    /** The free-text prompt eligible for AI recompute; never falls back to a title with library items. */
+    function ffAiText(st) {
+      if (!st || !st.entry) return '';
+      if (st.text) return st.text;
+      return isComboEntry(st.entry) ? '' : String(st.entry.title || '').trim();
+    }
+
     function renderFreeformCard(host) {
       const st = ffState[host];
       if (!st) return '';
@@ -7394,12 +7796,15 @@
       const e = st.entry;
       const dis = st.busy ? 'disabled' : '';
       const isManual = e.source === 'manual' || e.source === 'recipes';
+      const foodsOnly = isFoodsOnly(e);
       const isCombo = isComboEntry(e);
-      const hasAiItems = e.items.some(i => !i.recipeId) && !isManual;
+      const hasAiItems = e.items.some(i => !isLibraryItem(i)) && !isManual;
       const aiLabel = e.source === 'ai-web' ? 'השף בדק ברשת' : e.tier === 'smart' ? 'השף חישב במודל החכם' : 'השף חישב';
-      const label = isCombo
-        ? (hasAiItems ? `ארוחה משולבת · ${aiLabel} חלק מהפריטים` : 'ארוחה משולבת')
-        : (isManual ? 'רישום ידני' : aiLabel);
+      const label = foodsOnly
+        ? 'מהמאכלים שלי'
+        : isCombo
+          ? (hasAiItems ? `ארוחה משולבת · ${aiLabel} חלק מהפריטים` : 'ארוחה משולבת')
+          : (isManual ? 'רישום ידני' : aiLabel);
       const conf = hasAiItems && e.confidence
         ? `<span class="ff-conf ${escapeHtml(e.confidence)}">${escapeHtml(CONFIDENCE_LABEL[e.confidence] || 'הערכה')}</span>` : '';
       const busyLine = st.busy
@@ -7407,9 +7812,9 @@
           : st.busy === 'smart' ? '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> מחשבת מחדש במודל החכם...'
           : '<svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> השף מחשב מחדש...'}</div>` : '';
 
-      const items = e.items.map((it, i) => (it.recipeId ? ffRecipeItemHtml(host, it, i) : ffTextItemHtml(host, it, i))).join('');
+      const items = e.items.map((it, i) => (it.foodId ? ffFoodItemHtml(host, it, i) : it.recipeId ? ffRecipeItemHtml(host, it, i) : ffTextItemHtml(host, it, i))).join('');
 
-      const assumptions = (e.assumptions || []).length > 0 ? `
+      const assumptions = hasAiItems && (e.assumptions || []).length > 0 ? `
         <div class="ff-assume">
           <div class="ff-section-label">השף הניח · אפשר לתקן בהקשה</div>
           ${e.assumptions.map((a, ai) => `
@@ -7419,21 +7824,21 @@
             </div>`).join('')}
         </div>` : '';
 
-      const sources = (e.sources || []).length > 0
+      const sources = hasAiItems && (e.sources || []).length > 0
         ? `<div class="ff-sources">מקורות: ${e.sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a>`).join('')}</div>` : '';
 
-      const fix = !hasAiItems ? '' : `
+      // Web checks, smart recomputes and fixes re-estimate the free text; never run when there is none.
+      const aiText = ffAiText(st);
+      const fix = !hasAiItems || !aiText ? '' : `
         <div class="ff-fix">
           <input id="ffFix_${host}" class="form-control" type="text" autocomplete="off" value="${escapeHtml(st.fix || '')}" placeholder="משהו לא מדויק? למשל: זה היה בצק דק" aria-label="תיקון לשף"
                  oninput="ffState['${host}'] && (ffState['${host}'].fix = this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); ffApplyFix('${host}'); }">
           <button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffApplyFix('${host}')">תיקון</button>
         </div>`;
 
-      // Web checks and smart recomputes re-estimate the free text; a meal made only of recipes has none.
-      const aiText = st.text || (isCombo ? '' : e.title);
-      const canWeb = e.items.some(i => !i.recipeId) && !!getChefApiKey() && e.source !== 'ai-web' && aiText;
+      const canWeb = e.items.some(i => !isLibraryItem(i)) && !!getChefApiKey() && e.source !== 'ai-web' && !!aiText;
       const webBtn = canWeb ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffWebCheck('${host}')"><svg class=icon aria-hidden=true><use href=#i-search></use></svg> בדיקה מדויקת ברשת</button>` : '';
-      const canSmart = hasAiItems && e.source !== 'ai-web' && e.tier !== 'smart' && hasClaudeKey() && aiText;
+      const canSmart = hasAiItems && e.source !== 'ai-web' && e.tier !== 'smart' && hasClaudeKey() && !!aiText;
       const smartBtn = canSmart ? `<button type="button" class="btn btn-outline btn-sm" ${dis} onclick="ffSmartRecompute('${host}')"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg> חישוב מחדש במודל חכם</button>` : '';
 
       let addBar = '';
@@ -7454,7 +7859,7 @@
           <div class="ff-card-head"><span class="ff-card-label">${label}</span>${conf}</div>
           ${busyLine}
           ${err}
-          <input class="form-control" type="text" value="${escapeHtml(e.title)}" aria-label="שם לארוחה" placeholder="${isCombo ? 'שם לארוחה (לא חובה)' : 'שם לארוחה'}" oninput="ffSetTitle('${host}', this.value)">
+          <input class="form-control" type="text" value="${escapeHtml(e.title)}" aria-label="שם לארוחה" placeholder="${!e.title || isCombo ? 'שם לארוחה (לא חובה)' : 'שם לארוחה'}" oninput="ffSetTitle('${host}', this.value)">
           <div class="ff-items">${items}</div>
           <div class="ff-totals">
             <span class="totals-chip" id="ffTotals_${host}">${escapeHtml(freeformTotalsText(e.items))}</span>
@@ -7462,7 +7867,7 @@
           </div>
           ${addBar}
           ${assumptions}
-          ${e.note ? `<div class="ff-note">${escapeHtml(e.note)}</div>` : ''}
+          ${hasAiItems && e.note ? `<div class="ff-note">${escapeHtml(e.note)}</div>` : ''}
           ${sources}
           ${fix}
           ${host === 'bar' ? ffMealPicker(host) : ''}
@@ -7511,27 +7916,31 @@
     function ffPickAlternative(host, ai, j) {
       const st = ffState[host];
       const a = st?.entry?.assumptions?.[ai];
-      if (!a || !a.alternatives[j] || st.busy) return;
-      runFreeformEstimate(host, st.text || st.entry.title, { correction: `${a.alternatives[j]} (ולא ${a.assumed})` });
+      const text = ffAiText(st);
+      if (!a || !a.alternatives[j] || !text || st.busy) return;
+      runFreeformEstimate(host, text, { correction: `${a.alternatives[j]} (ולא ${a.assumed})` });
     }
 
     function ffApplyFix(host) {
       const st = ffState[host];
       const fix = String(st?.fix || '').trim();
-      if (!st || !st.entry || !fix || st.busy) return;
-      runFreeformEstimate(host, st.text || st.entry.title, { correction: fix });
+      const text = ffAiText(st);
+      if (!st || !st.entry || !fix || !text || st.busy) return;
+      runFreeformEstimate(host, text, { correction: fix });
     }
 
     function ffSmartRecompute(host) {
       const st = ffState[host];
-      if (!st || !st.entry || st.busy) return;
-      runFreeformEstimate(host, st.text || st.entry.title, { tier: 'smart' });
+      const text = ffAiText(st);
+      if (!st || !st.entry || !text || st.busy) return;
+      runFreeformEstimate(host, text, { tier: 'smart' });
     }
 
     function ffWebCheck(host) {
       const st = ffState[host];
-      if (!st || !st.entry || st.busy) return;
-      runFreeformEstimate(host, st.text || st.entry.title, { web: true });
+      const text = ffAiText(st);
+      if (!st || !st.entry || !text || st.busy) return;
+      runFreeformEstimate(host, text, { web: true });
     }
 
     function ffPickMeal(host, index) {
@@ -7648,7 +8057,7 @@ ${library}
 
 קבע מה הבקשה, ומלא את השדות בהתאם:
 1. action="log" — היא מספרת מה אכלה או מה תאכל (למשל "בצהריים אכלתי 2 טוסטים", "אכלתי עכשיו יוגורט", "בערב אני אוכלת בחוץ סושי"). meal: הארוחה שהזכירה; אם לא הזכירה — ${isToday ? 'הארוחה של השעה הזאת' : 'הארוחה הריקה הראשונה ביום הזה'}. entry: לפי הכללים הבאים.
-${FREEFORM_RULES}
+${FREEFORM_RULES}${myFoodsPrompt()}
    reply: משפט או שניים — מה נרשם, ותמונת מצב קצרה של היום אחרי הרישום (קלוריות וחלבון), ואם מתאים, מה כדאי בהמשך היום.
 2. action="suggest" — היא שואלת מה לאכול או מה להכין. suggestions: עד 3 מתכונים מהרשימה השמורה בלבד, עם saved_recipe_id המדויק ו-why קצר (עד 8 מילים). העדף מה שמשלים את היום (למשל חלבון אם חסר). meal: הארוחה שהיא שואלת עליה (או ${isToday ? 'לפי השעה' : 'הארוחה הריקה הראשונה'}). reply: משפט או שניים.
 3. action="answer" — כל דבר אחר (שאלת תזונה, סיכום היום). reply בלבד, עד 4 משפטים קצרים.
