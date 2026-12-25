@@ -7379,6 +7379,15 @@
     function ffToggleFoodMenu() {
       const st = ffState.modal;
       if (!st || st.busy) return;
+      const input = document.getElementById('chooseSearchInput');
+      if (input && input.value.trim()) {
+        const wasOpen = !!document.getElementById('ffFoodPanel');
+        input.value = '';
+        st.foodsOpen = !wasOpen;
+        if (!st.foodsOpen) st.manageFoods = false;
+        filterChooseRecipes();
+        return;
+      }
       st.foodsOpen = !st.foodsOpen;
       if (!st.foodsOpen) st.manageFoods = false;
       renderChooserFreeform();
