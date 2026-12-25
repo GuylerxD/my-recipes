@@ -61,7 +61,22 @@ console.log('--- Food log tests ---');
 // My foods
 {
   F.seedFoods();
-  assert.strictEqual(F.getFoods().length, 3, 'the first foods are there');
+  assert.strictEqual(F.getFoods().length, 13, 'both batches are there');
+
+  // A device that had only the first batch gets the second one, and nothing of hers changes
+  const ls = globalThis.localStorage;
+  F.deleteFood(F.findFoodByName('תה בלי סוכר').id);
+  F.getFoods().filter(f => f.sodium_mg !== 150.5 && f.name !== 'לחמניית קוטג׳').forEach(f => F.deleteFood(f.id));
+  F.saveFood({ name: 'דובונים', unit: 'שקית', calories: 111 });
+  ls.setItem('my_recipes_my_foods_seeded', '1');
+  F.seedFoods();
+  assert.strictEqual(F.getFoods().length, 12);
+  assert.strictEqual(F.findFoodByName('תה בלי סוכר'), null, 'deleted stays deleted');
+  assert.strictEqual(F.findFoodByName('דובונים').calories, 111, 'her own values win');
+  assert.strictEqual(F.findFoodByName("עוגיות ג'אפה קייק").sugar_grams, null, 'added sugar was not given: unknown');
+  assert.strictEqual(F.findFoodByName('מונסטר ללא סוכר').sugar_grams, 0);
+  F.saveFood({ name: 'תה בלי סוכר', unit: 'כוס', calories: 0, protein_grams: 0, sodium_mg: 0, sugar_grams: 0 });
+
   const stick = F.findFoodByName(' אצבע  מוצרלה עמק ');
   const roll = F.findFoodByName("לחמניית קוטג'");
   assert.ok(roll, 'the kind of geresh does not matter');

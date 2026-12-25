@@ -165,10 +165,26 @@
   // ---------------------------------------------------------------------------
   const FOODS_KEY = 'my_recipes_my_foods';
   const FOODS_SEEDED_KEY = 'my_recipes_my_foods_seeded';
-  const SEED_FOODS = [
-    { name: 'אצבע מוצרלה עמק', unit: 'יחידה', calories: 59, protein_grams: 5.2, sodium_mg: 150.5, sugar_grams: 0 },
-    { name: 'לחמניית קוטג׳', unit: 'לחמנייה', calories: 153, protein_grams: 6.5, sodium_mg: 300, sugar_grams: 0 },
-    { name: 'תה בלי סוכר', unit: 'כוס', calories: 0, protein_grams: 0, sodium_mg: 0, sugar_grams: 0 }
+  // Foods she asked to have added, in batches: each device gets every batch once, so only ever append a batch.
+  // No sugar_grams = she gave no value for added sugar (unknown, not 0).
+  const SEED_BATCHES = [
+    [
+      { name: 'אצבע מוצרלה עמק', unit: 'יחידה', calories: 59, protein_grams: 5.2, sodium_mg: 150.5, sugar_grams: 0 },
+      { name: 'לחמניית קוטג׳', unit: 'לחמנייה', calories: 153, protein_grams: 6.5, sodium_mg: 300, sugar_grams: 0 },
+      { name: 'תה בלי סוכר', unit: 'כוס', calories: 0, protein_grams: 0, sodium_mg: 0, sugar_grams: 0 }
+    ],
+    [
+      { name: 'לחם מחמצת שיפון מלא', unit: 'פרוסה', calories: 90, protein_grams: 3, sodium_mg: 160 },
+      { name: 'לחם כוסמין מלא כפרי', unit: 'פרוסה', calories: 95, protein_grams: 3.8, sodium_mg: 170 },
+      { name: 'פריכונים מקמח מלא', unit: 'יחידה', calories: 19, protein_grams: 0.5, sodium_mg: 20 },
+      { name: 'דניאלה פירות יער', unit: 'גביע 100 ג׳', calories: 135, protein_grams: 6, sodium_mg: 40 },
+      { name: 'נקניקיות טבעול', unit: 'יחידה', calories: 105, protein_grams: 7.5, sodium_mg: 270 },
+      { name: 'עוגיות אוראו', unit: 'עוגייה', calories: 53, protein_grams: 0.5, sodium_mg: 40 },
+      { name: 'עוגיות ג׳אפה קייק', unit: 'עוגייה', calories: 46, protein_grams: 0.6, sodium_mg: 25 },
+      { name: 'דובונים', unit: 'שקית 40 ג׳', calories: 205, protein_grams: 2, sodium_mg: 280 },
+      { name: 'רדבול ללא סוכר', unit: 'פחית 250 מ״ל', calories: 8, protein_grams: 0, sodium_mg: 100, sugar_grams: 0 },
+      { name: 'מונסטר ללא סוכר', unit: 'פחית 500 מ״ל', calories: 12, protein_grams: 0, sodium_mg: 370, sugar_grams: 0 }
+    ]
   ];
 
   /** Per-unit values, kept precise (3 decimals): rounding happens only after multiplying by the amount. */
@@ -231,11 +247,17 @@
     writeJson(FOODS_KEY, getFoods().map(f => (f.id === String(id) ? { ...f, usedAt: Date.now() } : f)));
   }
 
-  /** The first foods, added once per device; one she deletes stays deleted. */
+  /**
+   * Adds the batches this device hasn't had yet (the key holds how many it had). A food she deleted stays deleted,
+   * and one she already saved under the same name keeps her values.
+   */
   function seedFoods() {
-    try { if (store().getItem(FOODS_SEEDED_KEY)) return; } catch { return; }
-    const ok = SEED_FOODS.every(f => saveFood(f).error !== 'storage');
-    if (ok) { try { store().setItem(FOODS_SEEDED_KEY, '1'); } catch {} }
+    let done;
+    try { done = Number(store().getItem(FOODS_SEEDED_KEY)) || 0; } catch { return; }
+    for (; done < SEED_BATCHES.length; done++) {
+      if (!SEED_BATCHES[done].every(f => saveFood(f).error !== 'storage')) return;
+      try { store().setItem(FOODS_SEEDED_KEY, String(done + 1)); } catch { return; }
+    }
   }
 
   function scalePerUnit(per, amount) {
