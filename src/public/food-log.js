@@ -184,6 +184,9 @@
       { name: 'דובונים', unit: 'שקית 40 ג׳', calories: 205, protein_grams: 2, sodium_mg: 280 },
       { name: 'רדבול ללא סוכר', unit: 'פחית 250 מ״ל', calories: 8, protein_grams: 0, sodium_mg: 100, sugar_grams: 0 },
       { name: 'מונסטר ללא סוכר', unit: 'פחית 500 מ״ל', calories: 12, protein_grams: 0, sodium_mg: 370, sugar_grams: 0 }
+    ],
+    [
+      { name: 'צ׳יטוס כאפה קטשופ', unit: 'שקית 55 ג׳', calories: 290, protein_grams: 3, sodium_mg: 218, sugar_grams: 2.9 }
     ]
   ];
 

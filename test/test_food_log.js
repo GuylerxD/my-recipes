@@ -61,7 +61,7 @@ console.log('--- Food log tests ---');
 // My foods
 {
   F.seedFoods();
-  assert.strictEqual(F.getFoods().length, 13, 'both batches are there');
+  assert.strictEqual(F.getFoods().length, 14, 'every batch is there');
 
   // A device that had only the first batch gets the second one, and nothing of hers changes
   const ls = globalThis.localStorage;
@@ -70,7 +70,15 @@ console.log('--- Food log tests ---');
   F.saveFood({ name: 'דובונים', unit: 'שקית', calories: 111 });
   ls.setItem('my_recipes_my_foods_seeded', '1');
   F.seedFoods();
-  assert.strictEqual(F.getFoods().length, 12);
+  assert.strictEqual(F.getFoods().length, 13);
+  // A device that had two batches gets only the third
+  F.deleteFood(F.findFoodByName("צ'יטוס כאפה קטשופ").id);
+  F.deleteFood(F.findFoodByName('עוגיות אוראו').id);
+  ls.setItem('my_recipes_my_foods_seeded', '2');
+  F.seedFoods();
+  assert.strictEqual(F.findFoodByName("צ'יטוס כאפה קטשופ").calories, 290);
+  assert.strictEqual(F.findFoodByName('עוגיות אוראו'), null);
+  assert.strictEqual(ls.getItem('my_recipes_my_foods_seeded'), '3');
   assert.strictEqual(F.findFoodByName('תה בלי סוכר'), null, 'deleted stays deleted');
   assert.strictEqual(F.findFoodByName('דובונים').calories, 111, 'her own values win');
   assert.strictEqual(F.findFoodByName("עוגיות ג'אפה קייק").sugar_grams, null, 'added sugar was not given: unknown');
