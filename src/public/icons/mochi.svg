@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- Mochi: a black and white chihuahua with a pink collar, wearing a small chef hat. Drawn from her photo. -->
+  <defs>
+    <clipPath id="mochi-head"><path d="M44 140C44 98 78 78 120 78s76 20 76 62c0 40-34 62-76 62s-76-22-76-62z"/></clipPath>
+    <clipPath id="mochi-neck"><path d="M84 182h72l12 52q-48 10-96 0z"/></clipPath>
+  </defs>
+  <g stroke="#2F2624" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Neck, white bib, collar with its ring -->
+    <path d="M84 182h72l12 52q-48 10-96 0z" fill="#423D40"/>
+    <path d="M98 190h44l8 50H90z" fill="#FFFDF9" stroke="none" clip-path="url(#mochi-neck)"/>
+    <path d="M84 182h72l12 52q-48 10-96 0z" fill="none"/>
+    <path d="M79 200q41 20 82 0l3 13q-44 21-88 0z" fill="#E58A9F"/>
+    <circle cx="120" cy="225" r="7" fill="none" stroke="#2F2624" stroke-width="8"/>
+    <circle cx="120" cy="225" r="7" fill="none" stroke="#D5D8DA" stroke-width="3.5"/>
+    <!-- Ears -->
+    <path d="M56 122C34 90 24 48 33 24c3-9 12-10 19-4 24 18 44 44 52 70z" fill="#423D40"/>
+    <path d="M184 122c22-32 32-74 23-98-3-9-12-10-19-4-24 18-44 44-52 70z" fill="#423D40"/>
+    <path d="M59 104C45 80 39 54 43 36c17 14 32 34 39 54z" fill="#F1BDB4" stroke="none"/>
+    <path d="M181 104c14-24 20-50 16-68-17 14-32 34-39 54z" fill="#F1BDB4" stroke="none"/>
+    <!-- Head: black cap, white face -->
+    <path d="M44 140C44 98 78 78 120 78s76 20 76 62c0 40-34 62-76 62s-76-22-76-62z" fill="#423D40"/>
+    <g clip-path="url(#mochi-head)" stroke="none">
+      <path d="M36 158c14-8 26-1 42 1 20 2 33-10 38-30q4-10 8 0c5 20 18 32 38 30 16-2 28-9 42-1v54H36z" fill="#FFFDF9"/>
+      <path d="M120 80q6 22 0 44-6-22 0-44z" fill="#FFFDF9"/>
+    </g>
+    <path d="M44 140C44 98 78 78 120 78s76 20 76 62c0 40-34 62-76 62s-76-22-76-62z" fill="none"/>
+    <!-- Pale brow spots -->
+    <ellipse cx="86" cy="119" rx="10" ry="6.5" transform="rotate(-18 86 119)" fill="#FBEBDC" stroke="none"/>
+    <ellipse cx="154" cy="119" rx="10" ry="6.5" transform="rotate(18 154 119)" fill="#FBEBDC" stroke="none"/>
+    <!-- Eyes -->
+    <g stroke="none">
+      <ellipse cx="82" cy="150" rx="15.5" ry="17" fill="#2A1A16"/>
+      <ellipse cx="158" cy="150" rx="15.5" ry="17" fill="#2A1A16"/>
+      <path d="M70 155a12 12 0 0 0 24 0q-12 7-24 0z" fill="#7A4A34"/>
+      <path d="M146 155a12 12 0 0 0 24 0q-12 7-24 0z" fill="#7A4A34"/>
+      <circle cx="87" cy="143" r="5.5" fill="#FFF"/>
+      <circle cx="163" cy="143" r="5.5" fill="#FFF"/>
+      <circle cx="77" cy="156" r="2.6" fill="#FFF"/>
+      <circle cx="153" cy="156" r="2.6" fill="#FFF"/>
+      <!-- Cheeks -->
+      <ellipse cx="66" cy="177" rx="11" ry="6.5" fill="#F3B5A6" opacity=".75"/>
+      <ellipse cx="174" cy="177" rx="11" ry="6.5" fill="#F3B5A6" opacity=".75"/>
+      <!-- Nose -->
+      <path d="M109 163q11-7 22 0c1 6-6 12-11 12s-12-6-11-12z" fill="#2A1A16"/>
+      <ellipse cx="116" cy="164.500" rx="3.500" ry="1.700" fill="#FFF" opacity=".55"/>
+    </g>
+    <path d="M106 180q7 8 14 0 7 8 14 0" fill="none" stroke-width="4"/>
+    <!-- Small chef hat between the ears -->
+    <path d="M97 80C95 70 93 66 91 62c-16-3-17-26 0-29 5-17 27-20 35-9 13-7 29 4 26 18 11 6 7 21-4 21-2 5-3 9-4 17-15 5-32 5-47 0z" fill="#FFF"/>
+    <path d="M96 70q24 7 50 0" fill="none" stroke-width="3.500"/>
+  </g>
+</svg>
