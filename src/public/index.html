@@ -1399,6 +1399,12 @@
       padding-bottom: 6px;
       border-bottom: 1px solid var(--card-rule);
     }
+    .meal-tile-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
     .meal-tile {
       width: 84px;
       height: 84px;
@@ -1408,6 +1414,33 @@
       background: var(--card-bg);
       display: block;
     }
+    .meal-tile-cam {
+      position: absolute;
+      bottom: -6px;
+      inset-inline-end: -6px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+    .meal-tile-cam-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meal-tile-cam-dot svg.icon { width: 16px; height: 16px; }
+    .meal-tile-cam:hover .meal-tile-cam-dot { background: var(--primary-soft); border-color: var(--primary-border); }
     .hero-meal-buttons {
       display: flex;
       gap: var(--space-sm);
@@ -1691,13 +1724,46 @@
       flex-shrink: 0;
     }
 
-    /* Free-text meals ("3 משולשי פיצה האט") — no recipe, no photo */
+    /* Free-text meals ("3 משולשי פיצה האט") — tappable tile opens photo modal */
     .meal-row-icon {
       width: 72px; height: 72px; border-radius: var(--radius-sm); flex-shrink: 0;
       background: var(--card-bg); border: 1px solid var(--card-border);
       color: var(--primary-text);
       display: inline-flex; align-items: center; justify-content: center;
     }
+    .meal-tile-btn {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--primary-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .meal-tile-btn:hover { border-color: var(--primary-border); }
+    .meal-tile-btn > svg.icon { width: var(--icon-size-lg); height: var(--icon-size-lg); }
+    .meal-tile-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: calc(var(--radius-sm) - 1px);
+      display: block;
+    }
+    .meal-tile-cam-badge {
+      position: absolute;
+      bottom: -5px;
+      inset-inline-end: -5px;
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+    }
+    .meal-tile-cam-badge svg.icon { width: 14px; height: 14px; }
     .slot-thumb.ff-thumb { display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--card-bg); }
     .meal-row-items { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ff-badge {
@@ -1904,12 +1970,26 @@
       border-radius: var(--radius-md);
     }
     .mochi-wrap {
+      position: relative;
       width: 64px;
       height: 64px;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.14s ease;
+    }
+    .mochi-wrap:active { transform: scale(0.94); }
+    @media (prefers-reduced-motion: reduce) {
+      .mochi-wrap { transition: none; }
+      .mochi-wrap:active { transform: none; }
     }
     .mochi-img {
       width: 64px;
@@ -1917,6 +1997,22 @@
       display: block;
       object-fit: contain;
     }
+    .mochi-badge {
+      position: absolute;
+      bottom: 0;
+      inset-inline-end: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 2px solid var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .mochi-badge svg.icon { width: 12px; height: 12px; }
     :root[data-theme="dark"] .mochi-wrap {
       background: #EEF3F0;
       border-radius: 50%;
@@ -1926,6 +2022,128 @@
       width: 100%;
       height: 100%;
     }
+
+    /* Mochi insights modal */
+    .mochi-body { display: flex; flex-direction: column; gap: var(--space-lg); }
+    .mochi-hero { display: flex; align-items: flex-start; gap: var(--space-md); }
+    .mochi-avatar {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .mochi-avatar img { width: 72px; height: 72px; display: block; object-fit: contain; }
+    :root[data-theme="dark"] .mochi-avatar { background: #EEF3F0; padding: 6px; }
+    :root[data-theme="dark"] .mochi-avatar img { width: 100%; height: 100%; }
+    .mochi-bubble {
+      flex: 1;
+      min-width: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      border-start-start-radius: 6px;
+      padding: var(--space-md) var(--space-lg);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .mochi-section { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .mochi-section-label { font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); }
+    .mochi-cards { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .mochi-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+    }
+    .mochi-card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mochi-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .mochi-card-title { font-size: var(--text-sm); font-weight: 700; color: var(--text); line-height: 1.35; }
+    .mochi-card-text { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.5; }
+    .mochi-suggest {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
+    }
+    .mochi-suggest-top { display: flex; align-items: center; gap: var(--space-md); min-width: 0; }
+    .mochi-suggest-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+    }
+    .mochi-suggest-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .mochi-suggest-title { font-size: var(--text-base); font-weight: 700; color: var(--text); line-height: 1.3; }
+    .mochi-suggest-why { font-size: var(--text-sm); color: var(--text-muted); }
+    .mochi-suggest-actions { display: flex; gap: var(--space-sm); }
+    .mochi-suggest-actions .btn-primary { flex: 1; min-height: 44px; }
+    .mochi-ai {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--border);
+    }
+    .mochi-ai-btn { width: 100%; min-height: 48px; font-size: var(--text-base); }
+    .mochi-ai-note { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.5; }
+    .mochi-ai-error { font-size: var(--text-sm); color: var(--danger); line-height: 1.5; }
+
+    /* Photo modal layering and controls */
+    #imageModal { z-index: 2200; }
+    #apiKeyModal { z-index: 2300; }
+    .image-modal-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .image-modal-actions .btn {
+      width: 100%;
+      min-height: 50px;
+      justify-content: center;
+      font-size: var(--text-base);
+      cursor: pointer;
+    }
+    .image-modal-placeholder {
+      height: 120px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--slot-empty-border);
+      background: var(--card-bg);
+      color: var(--primary-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-lg);
+      padding: var(--space-md);
+      text-align: center;
+    }
+    .image-modal-placeholder svg.icon { width: 28px; height: 28px; }
+    .image-modal-placeholder span { font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chef-bar-input {
       flex: 1;
       min-width: 0;
@@ -2768,6 +2986,12 @@
     .cook-done-icon { width: 72px; height: 72px; border-radius: 36px; background: var(--olive-bg); color: var(--olive-text); display: inline-flex; align-items: center; justify-content: center; }
     .cook-done-icon svg.icon { width: 32px; height: 32px; }
     .cook-done-actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); }
+    .cook-photo-btn {
+      display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 48px; padding: 0 var(--space-xl);
+      border-radius: 999px; border: 1px solid var(--primary-border); background: var(--primary-soft); color: var(--primary-text);
+      font-size: var(--text-base); font-weight: 700; cursor: pointer;
+    }
+    .cook-photo-btn:hover { background: var(--card-bg); }
     .cook-link { background: none; border: 0; color: var(--primary-text); font-weight: 600; font-size: var(--text-sm); cursor: pointer; min-height: 44px; }
     .cook-nav {
       display: flex; align-items: center; justify-content: space-between; gap: var(--space-md);
@@ -2884,6 +3108,8 @@
     <symbol id="i-ice-cream-bowl" viewBox="0 0 24 24"><path d="M12 17c5 0 8-2.69 8-6H4c0 3.31 3 6 8 6m-4 4h8m-4-3v3M5.14 11a3.5 3.5 0 1 1 6.71 0" /><path d="M12.14 11a3.5 3.5 0 1 1 6.71 0" /><path d="M15.5 6.5a3.5 3.5 0 1 0-7 0" /></symbol>
     <symbol id="i-ice-cream-cone" viewBox="0 0 24 24"><path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11" /><path d="M17 7A5 5 0 0 0 7 7" /><path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4" /></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+    <symbol id="i-trending-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></symbol>
     <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
     <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
@@ -2972,9 +3198,10 @@
 
         <!-- Chef bar with Mochi inside #plannerChefBar so week mode hides both together -->
         <form id="plannerChefBar" class="chef-bar" onsubmit="event.preventDefault(); sendPlannerChef();">
-          <span class="mochi-wrap" aria-hidden="true">
+          <button type="button" class="mochi-wrap" aria-label="מוצ'י: טיפים ותובנות על האוכל שלך" onclick="openMochi()">
             <img src="icons/mochi.svg" alt="" class="mochi-img" width="64" height="64">
-          </span>
+            <span class="mochi-badge" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+          </button>
           <input type="text" id="plannerChefInput" class="chef-bar-input" autocomplete="off" enterkeyhint="send"
                  aria-label="ספרי לשף מה אכלת, או שאלי מה לאכול"
                  placeholder="מה אכלת?">
@@ -3515,7 +3742,7 @@
       <div class="detail-scroll">
         <div class="detail-photo-wrap">
           <img id="detailImg" src="" alt="">
-          <button type="button" class="btn btn-sm photo-change-btn" onclick="openImageModal()"><svg class=icon aria-hidden=true><use href=#i-camera></use></svg> שינוי תמונה</button>
+          <button type="button" class="btn btn-sm photo-change-btn" onclick="openImageModal()"><svg class=icon aria-hidden=true><use href=#i-camera></use></svg> תמונה שלי</button>
         </div>
 
         <p id="detailDesc" class="detail-desc"></p>
@@ -3779,22 +4006,29 @@
     </div>
   </div>
 
-  <!-- MODAL: CHANGE RECIPE PHOTO (above the recipe details) -->
-  <div id="imageModal" class="modal-overlay">
+  <!-- MODAL: CHANGE DISH PHOTO (recipe or free-text meal) -->
+  <div id="imageModal" class="modal-overlay" onclick="if (event.target === this) closeImageModal()">
     <div class="modal-content" style="max-width: 460px;">
       <div class="modal-header">
-        <h2 class="modal-title"><svg class=icon aria-hidden=true><use href=#i-camera></use></svg> שינוי תמונה</h2>
+        <h2 id="imageModalTitle" class="modal-title"><svg class=icon aria-hidden=true><use href=#i-camera></use></svg> תמונה שלי</h2>
         <button class="close-btn" onclick="closeImageModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
       <img id="imageModalPreview" src="" alt="" style="width: 100%; height: 180px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); display: block; margin-bottom: var(--space-lg);">
+      <div id="imageModalPlaceholder" class="image-modal-placeholder" hidden></div>
 
-      <label class="btn btn-primary" for="imageFileInput" style="width: 100%; justify-content: center; min-height: 50px; font-size: var(--text-base); cursor: pointer;">
-        <svg class=icon aria-hidden=true><use href=#i-camera></use></svg> צילום או בחירה מהגלריה
-      </label>
+      <div class="image-modal-actions">
+        <label class="btn btn-primary" for="imageCameraInput">
+          <svg class=icon aria-hidden=true><use href=#i-camera></use></svg> צילום
+        </label>
+        <label class="btn btn-outline" for="imageFileInput">
+          <svg class=icon aria-hidden=true><use href=#i-image></use></svg> מהגלריה
+        </label>
+      </div>
+      <input type="file" id="imageCameraInput" accept="image/*" capture="environment" style="position: absolute; width: 1px; height: 1px; opacity: 0;" onchange="onRecipePhotoChosen(event)">
       <input type="file" id="imageFileInput" accept="image/*" style="position: absolute; width: 1px; height: 1px; opacity: 0;" onchange="onRecipePhotoChosen(event)">
       <p style="font-size: var(--text-sm); color: var(--text-muted); margin: var(--space-sm) var(--space-2xs) var(--space-lg);">התמונה מוקטנת ונשמרת במכשיר הזה.</p>
 
-      <form onsubmit="saveRecipeImageUrl(event)" style="display: flex; gap: var(--space-sm);">
+      <form id="imageUrlForm" onsubmit="saveRecipeImageUrl(event)" style="display: flex; gap: var(--space-sm);">
         <label for="imageUrlInput" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);">קישור לתמונה</label>
         <input type="url" id="imageUrlInput" class="form-control" placeholder="או הדביקי קישור לתמונה (https://...)" autocomplete="off">
         <button type="submit" class="btn btn-outline">שמירה</button>
@@ -3803,7 +4037,7 @@
       <div id="imageModalStatus" style="font-size: var(--text-sm); min-height: 1.2em; margin-top: var(--space-sm);" aria-live="polite"></div>
 
       <div style="display: flex; justify-content: space-between; gap: var(--space-sm); margin-top: var(--space-md); flex-wrap: wrap;">
-        <button type="button" class="btn btn-outline" onclick="resetRecipeImage()">↺ חזרה לתמונה אוטומטית</button>
+        <button type="button" id="imageResetBtn" class="btn btn-outline" onclick="resetRecipeImage()">חזרה לתמונה אוטומטית</button>
         <button type="button" class="btn btn-outline" onclick="closeImageModal()">סגירה</button>
       </div>
     </div>
@@ -3914,6 +4148,17 @@
     </div>
   </div>
 
+  <!-- MODAL: MOCHI INSIGHTS (always about today) -->
+  <div id="mochiModal" class="modal-overlay" onclick="if (event.target === this) closeMochi()">
+    <div class="modal-content" style="max-width: 520px;">
+      <div class="modal-header" style="margin-bottom: var(--space-md);">
+        <h2 class="modal-title">מוצ׳י</h2>
+        <button type="button" class="close-btn" onclick="closeMochi()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
+      </div>
+      <div id="mochiBody" class="mochi-body"></div>
+    </div>
+  </div>
+
   <!-- Ingredient suggestions for every ingredient field: the pantry first, then saved recipes -->
   <datalist id="ingSuggestions"></datalist>
 
@@ -3923,9 +4168,10 @@
   <script src="claude-client.js?v=3"></script>
   <script src="ai-router.js?v=3"></script>
   <script src="recipe-finder.js?v=1"></script>
-  <script src="cook-mode.js?v=2"></script>
+  <script src="cook-mode.js?v=3"></script>
   <script src="cooking-tips.js?v=2"></script>
   <script src="food-log.js?v=6"></script>
+  <script src="mochi-insights.js?v=1"></script>
   <script>
     // =========================================================
     // CORE CONSTANTS & SEEDS
@@ -3960,7 +4206,7 @@
      * Non-blocking notification. type: 'success' | 'warn' | 'error'.
      * action: optional { label, onClick } button (e.g. open the saved recipe).
      */
-    function showToast(message, { type = 'success', action = null, duration = 4500 } = {}) {
+    function showToast(message, { type = 'success', action = null, duration = 4500, replaceKey = '' } = {}) {
       let stack = document.getElementById('toastStack');
       if (!stack) {
         stack = document.createElement('div');
@@ -3970,8 +4216,14 @@
         stack.setAttribute('aria-live', 'polite');
         document.body.appendChild(stack);
       }
+      if (replaceKey) {
+        stack.querySelectorAll('[data-toast-key]').forEach(el => {
+          if (el.dataset.toastKey === replaceKey) el.remove();
+        });
+      }
       const toast = document.createElement('div');
       toast.className = `toast${type === 'success' ? '' : ` toast-${type}`}`;
+      if (replaceKey) toast.dataset.toastKey = replaceKey;
       const text = document.createElement('span');
       text.className = 'toast-message';
       text.textContent = message;
@@ -4397,48 +4649,143 @@
       delete customImageUrls[key];
     }
 
-    /** Shrinks a photo to max 1000px and JPEG, so it stays around 100–200 KB. */
+    /** Shrinks a photo to max 800px and JPEG, so it stays light on the phone. */
     async function compressPhoto(file) {
-      const MAX = 1000;
+      const MAX = 800;
       let source;
+      let tempUrl = '';
       try {
         source = await createImageBitmap(file, { imageOrientation: 'from-image' });
       } catch {
+        tempUrl = URL.createObjectURL(file);
         source = await new Promise((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve(img);
           img.onerror = () => reject(new Error('לא ניתן לקרוא את התמונה'));
-          img.src = URL.createObjectURL(file);
+          img.src = tempUrl;
         });
       }
-      const w = source.width, h = source.height;
-      const scale = Math.min(1, MAX / Math.max(w, h));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
-      canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
-      return new Promise((resolve, reject) =>
-        canvas.toBlob(b => (b ? resolve(b) : reject(new Error('הכיווץ נכשל'))), 'image/jpeg', 0.82));
+      try {
+        const w = source.width, h = source.height;
+        const scale = Math.min(1, MAX / Math.max(w, h));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+        return await new Promise((resolve, reject) =>
+          canvas.toBlob(b => (b ? resolve(b) : reject(new Error('הכיווץ נכשל'))), 'image/jpeg', 0.75));
+      } finally {
+        if (source && typeof source.close === 'function') { try { source.close(); } catch {} }
+        if (tempUrl) URL.revokeObjectURL(tempUrl);
+      }
     }
 
-    /** Saves a recipe's image_url locally and, for server recipes, on the server. */
+    /** Canonical recipe id for a planned slot (or recipe object). */
+    function slotRecipeId(slot) {
+      if (!slot || typeof slot !== 'object' || isFreeformSlot(slot)) return '';
+      const id = slot.recipeId ?? slot.id;
+      return id != null ? String(id) : '';
+    }
+
+    function dishPhotoKey(title) {
+      const k = FoodLog.foodNameKey(title);
+      return k ? `dish:${k}` : '';
+    }
+
+    function getFreeformPhoto(entry) {
+      const key = entry && dishPhotoKey(entry.title);
+      return key && customImageUrls[key] ? customImageUrls[key] : '';
+    }
+
+    function hasOwnRecipePhoto(id) {
+      return id !== null && id !== undefined && id !== '' && !!customImageUrls[String(id)];
+    }
+
+    function hasOwnDishPhoto(target) {
+      if (!target) return false;
+      if (target.kind === 'recipe') return hasOwnRecipePhoto(target.id);
+      if (target.kind === 'meal') {
+        const key = dishPhotoKey(target.title);
+        return !!(key && customImageUrls[key]);
+      }
+      return false;
+    }
+
+    function findPlannedRecipeById(id) {
+      const want = String(id);
+      for (const k in weeklyPlan) {
+        const s = weeklyPlan[k];
+        if (s && !isFreeformSlot(s) && slotRecipeId(s) === want) return s;
+      }
+      return null;
+    }
+
+    /** Saves a recipe's image_url locally, in matching planner slots, and on the server. */
     async function setRecipeImageUrl(recipeId, imageUrl) {
-      const recipe = allRecipes.find(r => String(r.id) === String(recipeId));
+      const idStr = String(recipeId);
+      const recipe = allRecipes.find(r => String(r.id) === idStr);
       if (!recipe) return null;
       const updated = { ...recipe, image_url: imageUrl };
-      if (backendAvailable && /^\d+$/.test(String(recipeId))) {
+      if (backendAvailable && /^\d+$/.test(idStr)) {
         try {
-          await fetch(`/api/recipes/${encodeURIComponent(recipeId)}`, {
+          await fetch(`/api/recipes/${encodeURIComponent(idStr)}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ image_url: imageUrl })
           });
         } catch {}
       }
-      allRecipes = allRecipes.map(r => String(r.id) === String(recipeId) ? updated : r);
-      if (currentDetailRecipe && String(currentDetailRecipe.id) === String(recipeId)) currentDetailRecipe = updated;
+      allRecipes = allRecipes.map(r => String(r.id) === idStr ? updated : r);
+      if (currentDetailRecipe && String(currentDetailRecipe.id) === idStr) currentDetailRecipe = updated;
+      let planChanged = false;
+      for (const k in weeklyPlan) {
+        const s = weeklyPlan[k];
+        if (s && !isFreeformSlot(s) && slotRecipeId(s) === idStr) {
+          weeklyPlan[k] = { ...s, image_url: imageUrl };
+          planChanged = true;
+        }
+      }
+      if (planChanged) saveStoredPlan(weeklyPlan);
       saveStoredRecipes(allRecipes);
       return updated;
+    }
+
+    let photoTarget = null; // { kind: 'recipe', id } | { kind: 'meal', title }
+
+    function syncImageModalPreview() {
+      const preview = document.getElementById('imageModalPreview');
+      const placeholder = document.getElementById('imageModalPlaceholder');
+      const resetBtn = document.getElementById('imageResetBtn');
+      if (!photoTarget || !preview || !placeholder) return;
+      if (photoTarget.kind === 'recipe') {
+        const recipe = allRecipes.find(r => String(r.id) === String(photoTarget.id))
+          || findPlannedRecipeById(photoTarget.id)
+          || { id: photoTarget.id, title: '' };
+        preview.src = getSmartRecipeImage(recipe);
+        preview.hidden = false;
+        placeholder.hidden = true;
+        if (resetBtn) {
+          resetBtn.hidden = false;
+          resetBtn.textContent = 'חזרה לתמונה אוטומטית';
+        }
+      } else {
+        const photo = getFreeformPhoto({ title: photoTarget.title });
+        if (photo) {
+          preview.src = photo;
+          preview.hidden = false;
+          placeholder.hidden = true;
+          if (resetBtn) {
+            resetBtn.hidden = false;
+            resetBtn.textContent = 'הסרת התמונה';
+          }
+        } else {
+          preview.hidden = true;
+          preview.removeAttribute('src');
+          placeholder.innerHTML = `${freeformIcon({ title: photoTarget.title })}<span>${escapeHtml(photoTarget.title)}</span>`;
+          placeholder.hidden = false;
+          if (resetBtn) resetBtn.hidden = true;
+        }
+      }
     }
 
     function refreshRecipeImages() {
@@ -4446,12 +4793,15 @@
         const src = getSmartRecipeImage(currentDetailRecipe);
         const detailImg = document.getElementById('detailImg');
         if (detailImg) detailImg.src = src;
-        const preview = document.getElementById('imageModalPreview');
-        if (preview) preview.src = src;
+      }
+      if (photoTarget && document.getElementById('imageModal').classList.contains('open')) {
+        syncImageModalPreview();
       }
       applyGalleryFilters();
       applyWhatToCookFilters();
+      renderRecentCooked();
       renderWeeklyPlanner();
+      if (isMochiOpen()) renderMochiModal();
     }
 
     function setImageStatus(text, isError = false) {
@@ -4460,40 +4810,87 @@
       el.style.color = isError ? 'var(--danger)' : 'var(--primary-text)';
     }
 
-    function openImageModal() {
-      if (!currentDetailRecipe) return;
-      document.getElementById('imageModalPreview').src = getSmartRecipeImage(currentDetailRecipe);
-      const current = currentDetailRecipe.image_url;
-      document.getElementById('imageUrlInput').value = current && !isAutoImage(current) && !current.startsWith('data:') ? current : '';
-      document.getElementById('imageFileInput').value = '';
+    function openDishPhoto(target) {
+      if (!target || (target.kind !== 'recipe' && target.kind !== 'meal')) return;
+      if (target.kind === 'recipe') {
+        const id = String(target.id ?? '');
+        if (!id) return;
+        photoTarget = { kind: 'recipe', id };
+        const recipe = allRecipes.find(r => String(r.id) === id);
+        const urlForm = document.getElementById('imageUrlForm');
+        if (urlForm) urlForm.hidden = !recipe;
+        const current = recipe && recipe.image_url;
+        document.getElementById('imageUrlInput').value = current && !isAutoImage(current) && !current.startsWith('data:') ? current : '';
+        document.getElementById('imageModalTitle').innerHTML = `${icon('camera')} תמונה שלי`;
+      } else {
+        const title = String(target.title || '').trim();
+        if (!title) return;
+        photoTarget = { kind: 'meal', title };
+        const urlForm = document.getElementById('imageUrlForm');
+        if (urlForm) urlForm.hidden = true;
+        document.getElementById('imageUrlInput').value = '';
+        document.getElementById('imageModalTitle').innerHTML = `${icon('camera')} תמונה למנה`;
+      }
+      const camInput = document.getElementById('imageCameraInput');
+      const fileInput = document.getElementById('imageFileInput');
+      if (camInput) camInput.value = '';
+      if (fileInput) fileInput.value = '';
+      syncImageModalPreview();
       setImageStatus('');
       document.getElementById('imageModal').classList.add('open');
     }
 
+    function openPlannerSlotPhoto(day, meal) {
+      const slot = resolveSlotRecipe(day, meal);
+      if (!slot) return;
+      if (isFreeformSlot(slot)) {
+        openDishPhoto({ kind: 'meal', title: slot.title });
+      } else {
+        const id = slotRecipeId(slot);
+        if (id) openDishPhoto({ kind: 'recipe', id });
+      }
+    }
+
+    function openImageModal() {
+      if (!currentDetailRecipe) return;
+      openDishPhoto({ kind: 'recipe', id: String(currentDetailRecipe.id) });
+    }
+
     function closeImageModal() {
       document.getElementById('imageModal').classList.remove('open');
+      photoTarget = null;
     }
 
     async function onRecipePhotoChosen(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file || !currentDetailRecipe) return;
-      if (!file.type.startsWith('image/')) return setImageStatus('צריך לבחור קובץ תמונה.', true);
+      const input = event.target;
+      const file = input && input.files && input.files[0];
+      if (input) input.value = '';
+      if (!file || !photoTarget) return;
+      if (file.type && !file.type.startsWith('image/')) return setImageStatus('צריך לבחור קובץ תמונה.', true);
+      const target = { ...photoTarget };
+      const key = target.kind === 'recipe' ? String(target.id) : dishPhotoKey(target.title);
+      if (!key) return;
       setImageStatus('מכינה את התמונה…');
       try {
         const blob = await compressPhoto(file);
-        await setCustomPhoto(currentDetailRecipe.id, blob);
+        await setCustomPhoto(key, blob);
         refreshRecipeImages();
         setImageStatus('התמונה נשמרה');
-        showToast('התמונה של המתכון עודכנה', { duration: 2500 });
+        showToast('התמונה נשמרה', { duration: 2500 });
       } catch (err) {
-        console.error('Saving the recipe image failed:', err);
-        setImageStatus('לא הצלחתי לשמור את התמונה. נסי תמונה אחרת, או הדביקי קישור.', true);
+        console.error('Saving the dish photo failed:', err);
+        setImageStatus(
+          target.kind === 'recipe'
+            ? 'לא הצלחתי לשמור את התמונה. נסי תמונה אחרת, או הדביקי קישור.'
+            : 'לא הצלחתי לשמור את התמונה. נסי תמונה אחרת.',
+          true
+        );
       }
     }
 
     async function saveRecipeImageUrl(event) {
       event.preventDefault();
-      if (!currentDetailRecipe) return;
+      if (!photoTarget || photoTarget.kind !== 'recipe') return;
       const url = document.getElementById('imageUrlInput').value.trim();
       if (!/^https?:\/\//i.test(url)) return setImageStatus('צריך קישור שמתחיל ב-https://', true);
       // Check that the link really is a picture before saving it.
@@ -4504,16 +4901,23 @@
         probe.src = url;
       });
       if (!ok) return setImageStatus('הקישור לא נטען כתמונה. אפשר לנסות קישור אחר.', true);
-      await removeCustomPhoto(currentDetailRecipe.id); // a link replaces a photo from the phone
-      await setRecipeImageUrl(currentDetailRecipe.id, url);
+      await removeCustomPhoto(photoTarget.id); // a link replaces a photo from the phone
+      await setRecipeImageUrl(photoTarget.id, url);
       refreshRecipeImages();
       setImageStatus('הקישור נשמר');
     }
 
     async function resetRecipeImage() {
-      if (!currentDetailRecipe) return;
-      await removeCustomPhoto(currentDetailRecipe.id);
-      await setRecipeImageUrl(currentDetailRecipe.id, '');
+      if (!photoTarget) return;
+      if (photoTarget.kind === 'meal') {
+        const key = dishPhotoKey(photoTarget.title);
+        if (key) await removeCustomPhoto(key);
+        refreshRecipeImages();
+        setImageStatus('התמונה הוסרה');
+        return;
+      }
+      await removeCustomPhoto(photoTarget.id);
+      await setRecipeImageUrl(photoTarget.id, '');
       document.getElementById('imageUrlInput').value = '';
       refreshRecipeImages();
       setImageStatus('חזרה לתמונה האוטומטית');
@@ -4882,8 +5286,9 @@
     const customImageUrls = {};
 
     function getSmartRecipeImage(recipe, opts) {
-      if (recipe && recipe.id != null && customImageUrls[String(recipe.id)]) {
-        return customImageUrls[String(recipe.id)];
+      const id = recipe ? (recipe.recipeId ?? recipe.id) : null;
+      if (id != null && customImageUrls[String(id)]) {
+        return customImageUrls[String(id)];
       }
       if (recipe && !isAutoImage(recipe.image_url)) {
         return recipe.image_url;
@@ -5547,6 +5952,8 @@
 
       applyGalleryFilters();
       renderNinjaAirFryerCarousel();
+      renderRecentCooked();
+      renderWeeklyPlanner();
       loadWhatToCook();
       showToast(`שוחזרו מהגיבוי: ${recipesCount(valid.length)}${photoCount ? ` ו${photosCount(photoCount)}` : ''}`);
     }
@@ -5851,14 +6258,9 @@
       if (!slot) return null;
       // Free-text entries belong to one date; once that day has passed, the day name means next week.
       if (isFreeformSlot(slot)) return slot.date && slot.date !== upcomingDateKey(day) ? null : slot;
-      let recipe = null;
-      if (slot.title && slot.title !== 'undefined') {
-        recipe = slot;
-      } else if (slot.recipeId) {
-        recipe = allRecipes.find(r => String(r.id) === String(slot.recipeId));
-      } else {
-        recipe = allRecipes.find(r => String(r.id) === String(slot));
-      }
+      const id = slotRecipeId(slot) || (typeof slot !== 'object' ? String(slot) : '');
+      const live = id ? allRecipes.find(r => String(r.id) === id) : null;
+      const recipe = live || (slot && typeof slot === 'object' && slot.title && slot.title !== 'undefined' ? slot : null);
       return (recipe && recipe.title && recipe.title !== 'undefined') ? recipe : null;
     }
 
@@ -6531,15 +6933,39 @@
       return FoodLog.getSheetsUrl() ? 'נרשם ביומן ונשלח לגיליון' : 'נרשם ביומן האכילה';
     }
 
+    const photoPromptedToday = { date: '', keys: new Set() };
+
     function toggleEaten(day, meal) {
       if (!isTodayDay(day)) return;
-      if (!resolveSlotRecipe(day, meal)) return;
+      const recipe = resolveSlotRecipe(day, meal);
+      if (!recipe) return;
       const on = !isEaten(day, meal);
       if (!setEaten(day, meal, on)) {
         showToast('לא הצלחתי לשמור את הסימון', { type: 'error' });
         return;
       }
-      showToast(eatenToastText(on));
+      if (on) {
+        const target = isFreeformSlot(recipe)
+          ? { kind: 'meal', title: recipe.title }
+          : { kind: 'recipe', id: slotRecipeId(recipe) };
+        const dishKey = target.kind === 'recipe' ? (target.id ? `r:${target.id}` : '') : dishPhotoKey(target.title);
+        const today = localDateKey();
+        if (photoPromptedToday.date !== today) {
+          photoPromptedToday.date = today;
+          photoPromptedToday.keys.clear();
+        }
+        if (dishKey && !hasOwnDishPhoto(target) && !photoPromptedToday.keys.has(dishKey)) {
+          photoPromptedToday.keys.add(dishKey);
+          showToast(eatenToastText(true), {
+            replaceKey: 'eaten-photo',
+            action: { label: 'להוסיף תמונה', onClick: () => openDishPhoto(target) }
+          });
+        } else {
+          showToast(eatenToastText(true), { replaceKey: 'eaten-photo' });
+        }
+      } else {
+        showToast(eatenToastText(false), { replaceKey: 'eaten-photo' });
+      }
       renderWeeklyPlanner();
     }
 
@@ -6907,13 +7333,16 @@
 
         if (entry === hero) {
           const r = recipe;
-          const safeId = escapeHtml(r.id || r.recipeId || '');
+          const rid = slotRecipeId(r);
+          const safeId = escapeHtml(rid);
           const safeTitle = escapeHtml(r.title);
           const fallbackImg = escapeHtml(recipeTileImage(r, { square: true }));
           const heroBadge = eaten ? 'נאכל' : (plannerSelectedDay === todayIdx ? 'הבאה' : '');
           const heroDateBtn = (isTodayDay(day) && eaten)
             ? `<button type="button" class="hero-sub-btn" aria-label="שינוי התאריך של ${safeTitle}" onclick="event.stopPropagation(); openMealDateModal('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.calendar}<span>תאריך אחר</span></button>`
             : '';
+          const camBtn = hasOwnRecipePhoto(rid) ? ''
+            : `<button type="button" class="meal-tile-cam" aria-label="הוספת תמונה ל${safeTitle}" onclick="event.stopPropagation(); openPlannerSlotPhoto('${safeDay}', '${safeMeal}')"><span class="meal-tile-cam-dot" aria-hidden="true">${icon('camera')}</span></button>`;
           return `
             <article class="meal-card hero-meal ${eaten ? 'eaten' : ''}" data-tone="${tone}" onclick="openRecipeDetails('${safeId}')">
               <div class="card-tab">
@@ -6926,7 +7355,10 @@
                   <h3 class="hero-meal-title">${safeTitle}</h3>
                   <div class="meal-meta">${plannerMealMeta(r)}</div>
                 </div>
-                <img class="meal-tile" src="${escapeHtml(getSmartRecipeImage(r, { square: true }))}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                <div class="meal-tile-wrap">
+                  <img class="meal-tile" src="${escapeHtml(getSmartRecipeImage(r, { square: true }))}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                  ${camBtn}
+                </div>
               </div>
               ${tipBubbleHtml(recipeTip(r))}
               <div class="hero-meal-buttons">
@@ -6945,6 +7377,10 @@
         if (isFreeformSlot(recipe)) {
           const safeTitle = escapeHtml(recipe.title);
           const itemsText = freeformItemsSummary(recipe);
+          const ffPhoto = getFreeformPhoto(recipe);
+          const tileInner = ffPhoto
+            ? `<img class="meal-tile-photo" src="${escapeHtml(ffPhoto)}" alt="">`
+            : `${freeformIcon(recipe)}<span class="meal-tile-cam-dot meal-tile-cam-badge" aria-hidden="true">${icon('camera')}</span>`;
           return `
             <article class="meal-card meal-row ${eaten ? 'eaten' : ''}" data-tone="${tone}" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
               <div class="card-tab">
@@ -6959,16 +7395,19 @@
                   ${itemsText ? `<span class="meal-row-items" title="${escapeHtml(itemsText)}">${escapeHtml(itemsText)}</span>` : ''}
                   <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
                 </div>
-                <span class="meal-row-icon" aria-hidden="true">${freeformIcon(recipe)}</span>
+                <button type="button" class="meal-tile-btn" aria-label="${ffPhoto ? 'שינוי תמונה' : 'הוספת תמונה'} ל${safeTitle}" onclick="event.stopPropagation(); openPlannerSlotPhoto('${safeDay}', '${safeMeal}')">${tileInner}</button>
               </div>
               ${plannerMealActions(day, meal, recipe.title, { freeform: true })}
             </article>
           `;
         }
 
-        const safeId = escapeHtml(recipe.id || recipe.recipeId || '');
+        const rid = slotRecipeId(recipe);
+        const safeId = escapeHtml(rid);
         const safeTitle = escapeHtml(recipe.title);
         const fallbackImg = escapeHtml(recipeTileImage(recipe, { square: true }));
+        const camBtn = hasOwnRecipePhoto(rid) ? ''
+          : `<button type="button" class="meal-tile-cam" aria-label="הוספת תמונה ל${safeTitle}" onclick="event.stopPropagation(); openPlannerSlotPhoto('${safeDay}', '${safeMeal}')"><span class="meal-tile-cam-dot" aria-hidden="true">${icon('camera')}</span></button>`;
         return `
           <article class="meal-card meal-row ${eaten ? 'eaten' : ''}" data-tone="${tone}" onclick="openRecipeDetails('${safeId}')">
             <div class="card-tab">
@@ -6981,7 +7420,10 @@
                 <div class="meal-row-title" title="${safeTitle}">${safeTitle}</div>
                 <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
               </div>
-              <img class="meal-tile" src="${escapeHtml(getSmartRecipeImage(recipe, { square: true }))}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
+              <div class="meal-tile-wrap">
+                <img class="meal-tile" src="${escapeHtml(getSmartRecipeImage(recipe, { square: true }))}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                ${camBtn}
+              </div>
             </div>
             ${plannerMealActions(day, meal, recipe.title)}
           </article>
@@ -7125,10 +7567,13 @@
             const safeTitle = escapeHtml(recipe.title);
             const safeDay = escapeHtml(day);
             const safeMeal = escapeHtml(meal);
-            const safeId = escapeHtml(recipe.id || recipe.recipeId || '');
+            const safeId = escapeHtml(slotRecipeId(recipe));
             const openJs = freeform ? `openRecipeChooser('${safeDay}', '${safeMeal}')` : `openRecipeDetails('${safeId}')`;
+            const ffPhoto = freeform ? getFreeformPhoto(recipe) : '';
             const thumb = freeform
-              ? `<span class="slot-thumb ff-thumb" aria-hidden="true">${freeformIcon(recipe)}</span>`
+              ? (ffPhoto
+                ? `<img class="slot-thumb" src="${escapeHtml(ffPhoto)}" alt="">`
+                : `<span class="slot-thumb ff-thumb" aria-hidden="true">${freeformIcon(recipe)}</span>`)
               : `<img class="slot-thumb" src="${escapeHtml(getSmartRecipeImage(recipe, { square: true }))}" alt="" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(recipe, { square: true }))}'">`;
 
             return `
@@ -8938,6 +9383,365 @@ ${FREEFORM_RULES}${myFoodsPrompt()}
     }
 
     // =========================================================
+    // MOCHI MODAL: offline-first daily insights + opt-in AI insights
+    // Always about TODAY, regardless of which day is selected in the planner.
+    // =========================================================
+    const MOCHI_AI_SCHEMA = {
+      type: 'OBJECT',
+      properties: {
+        insights: {
+          type: 'ARRAY',
+          items: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              text: { type: 'STRING' }
+            },
+            required: ['title', 'text']
+          }
+        }
+      },
+      required: ['insights']
+    };
+
+    const mochiAiState = {
+      cache: new Map(), // signature -> [{ title, text }]
+      inFlightKey: null,
+      error: '',
+      errorKey: '',
+      needsKey: false
+    };
+    let mochiLastSuggestion = null;
+
+    function isMochiOpen() {
+      const m = document.getElementById('mochiModal');
+      return !!(m && m.classList.contains('open'));
+    }
+
+    function buildMochiContext() {
+      const now = new Date();
+      const todayKey = localDateKey(now);
+      const todayDay = DAYS[now.getDay()];
+      const mealIdx = currentMealIndex(now);
+      const log = getEatenLog();
+      const todayLogObj = (log && log[todayKey] && typeof log[todayKey] === 'object') ? log[todayKey] : {};
+      const todayEntries = Object.values(todayLogObj).filter(Boolean);
+      const eatenItems = todayEntries.flatMap(eatenItemsOf);
+
+      let fixableUnknown = false;
+      const planned = MEALS.map(meal => {
+        const slot = resolveSlotRecipe(todayDay, meal);
+        if (!slot) return null;
+        const eaten = isEaten(todayDay, meal);
+        const recipeIds = [];
+        if (isFreeformSlot(slot)) {
+          (slot.items || []).forEach(it => {
+            if (it && it.recipeId != null && it.recipeId !== '') recipeIds.push(String(it.recipeId));
+          });
+        } else {
+          const rid = slotRecipeId(slot);
+          if (rid) recipeIds.push(rid);
+        }
+        if (eaten && recipeIds.length) {
+          for (const rid of recipeIds) {
+            const lib = allRecipes.find(r => String(r.id) === rid);
+            if (lib && (FoodLog.optNum(lib.sodium_mg) === null || FoodLog.optNum(lib.sugar_grams) === null)) {
+              fixableUnknown = true;
+            }
+          }
+        }
+        const t = FoodLog.pickNutrients(slot);
+        return {
+          meal,
+          title: slot.title || '',
+          eaten,
+          calories: t.calories,
+          protein_grams: t.protein_grams,
+          sodium_mg: t.sodium_mg,
+          sugar_grams: t.sugar_grams,
+          recipeIds
+        };
+      }).filter(Boolean);
+
+      const targets = FoodLog.getTargets();
+      const recipes = allRecipes.map(r => ({
+        id: String(r.id),
+        title: r.title || '',
+        calories: r.calories,
+        protein_grams: r.protein_grams,
+        categories: getRecipeCategories(r),
+        isBasePrep: Boolean(r.is_base_prep)
+      }));
+      const tips = window.CookingTips
+        ? [CookingTips.generalTip(0, now), CookingTips.generalTip(1, now)]
+        : [];
+
+      return {
+        log, todayKey, todayDay, now, meals: MEALS, currentMealIndex: mealIdx,
+        planned, targets, recipes, fixableUnknown, tips, todayEntries, eatenItems
+      };
+    }
+
+    function mochiAiCacheKey(ctx) {
+      return JSON.stringify({
+        d: ctx.todayKey,
+        m: ctx.currentMealIndex,
+        e: ctx.eatenItems.map(i => [i.name || '', i.calories ?? null, i.protein_grams ?? null, i.sodium_mg ?? null, i.sugar_grams ?? null]),
+        p: ctx.planned.map(p => [p.meal, p.title, p.eaten, p.calories, p.protein_grams, p.sodium_mg, p.sugar_grams]),
+        t: ctx.targets
+      });
+    }
+
+    function openMochi() {
+      renderMochiModal();
+      document.getElementById('mochiModal').classList.add('open');
+    }
+
+    function closeMochi() {
+      document.getElementById('mochiModal').classList.remove('open');
+    }
+
+    function openAiSettingsFromMochi() {
+      closeMochi();
+      toggleApiKeyModal();
+    }
+
+    function mochiAssignSuggestion() {
+      const s = mochiLastSuggestion;
+      if (!s) return;
+      const recipe = allRecipes.find(r => String(r.id) === String(s.recipeId));
+      if (!recipe) return;
+      const todayDay = DAYS[new Date().getDay()];
+      const key = `${todayDay}_${s.meal}`;
+      const previous = weeklyPlan[key];
+      assignRecipeToSlot(todayDay, s.meal, recipe);
+      renderWeeklyPlanner();
+      if (isMochiOpen()) renderMochiModal();
+      showToast(`״${recipe.title}״ שובץ להיום ל${s.meal}`, {
+        action: {
+          label: 'ביטול',
+          onClick: () => {
+            restoreSlot(todayDay, s.meal, previous);
+            if (isMochiOpen()) renderMochiModal();
+          }
+        }
+      });
+    }
+
+    function renderMochiModal() {
+      const body = document.getElementById('mochiBody');
+      if (!body || !window.MochiInsights) return;
+      const ctx = buildMochiContext();
+      const result = MochiInsights.build(ctx);
+      mochiLastSuggestion = result.suggestion;
+      const aiKey = mochiAiCacheKey(ctx);
+      const cachedAi = mochiAiState.cache.get(aiKey);
+      const aiBusy = mochiAiState.inFlightKey === aiKey;
+      const aiErr = mochiAiState.errorKey === aiKey ? mochiAiState.error : '';
+
+      const totalsHtml = result.eatenCount > 0 ? `
+        <section class="mochi-section">
+          <h3 class="mochi-section-label">היום עד עכשיו</h3>
+          <div class="planner-day-totals" aria-label="סיכום מה שנאכל היום">${dayTotalsHtml(ctx.eatenItems, MEALS.length)}</div>
+        </section>` : '';
+
+      const cardsHtml = result.insights.length > 0 ? `
+        <div class="mochi-cards">
+          ${result.insights.map(ins => `
+            <div class="mochi-card">
+              <span class="mochi-card-icon" aria-hidden="true">${icon(ins.icon)}</span>
+              <div class="mochi-card-body">
+                <div class="mochi-card-title">${escapeHtml(ins.title)}</div>
+                <p class="mochi-card-text">${escapeHtml(ins.text)}</p>
+              </div>
+            </div>`).join('')}
+        </div>` : '';
+
+      let suggestHtml = '';
+      if (result.suggestion) {
+        const rec = allRecipes.find(r => String(r.id) === String(result.suggestion.recipeId));
+        if (rec) {
+          const img = getSmartRecipeImage(rec, { square: true });
+          const fallbackImg = escapeHtml(recipeTileImage(rec, { square: true }));
+          suggestHtml = `
+            <section class="mochi-section">
+              <h3 class="mochi-section-label">רעיון ל${escapeHtml(result.suggestion.meal)}</h3>
+              <div class="mochi-suggest">
+                <div class="mochi-suggest-top">
+                  <img class="mochi-suggest-thumb" src="${escapeHtml(img)}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
+                  <div class="mochi-suggest-info">
+                    <div class="mochi-suggest-title">${escapeHtml(rec.title)}</div>
+                    <div class="mochi-suggest-why">${escapeHtml(result.suggestion.why)}</div>
+                  </div>
+                </div>
+                <div class="mochi-suggest-actions">
+                  <button type="button" class="btn btn-primary" onclick="mochiAssignSuggestion()">לשבץ ל${escapeHtml(result.suggestion.meal)}</button>
+                </div>
+              </div>
+            </section>`;
+        }
+      }
+
+      let aiHtml = '';
+      if (cachedAi && cachedAi.length > 0) {
+        aiHtml = `
+          <section class="mochi-ai">
+            <h3 class="mochi-section-label">תובנה אישית ממוצ׳י</h3>
+            <div class="mochi-cards">
+              ${cachedAi.map(ins => `
+                <div class="mochi-card">
+                  <span class="mochi-card-icon" aria-hidden="true">${icon('sparkles')}</span>
+                  <div class="mochi-card-body">
+                    <div class="mochi-card-title">${escapeHtml(ins.title)}</div>
+                    <p class="mochi-card-text">${escapeHtml(ins.text)}</p>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+      } else if (!hasAiKey()) {
+        aiHtml = `
+          <section class="mochi-ai">
+            <p class="mochi-ai-note">רוצה תובנה אישית ממוצ׳י על היום שלך? צריך לחבר מפתח AI בהגדרות.</p>
+            <button type="button" class="btn btn-outline mochi-ai-btn" onclick="openAiSettingsFromMochi()">${icon('key-round')} הגדרות AI</button>
+          </section>`;
+      } else {
+        const errBlock = aiErr ? `
+          <p class="mochi-ai-error">${escapeHtml(aiErr)}</p>
+          ${mochiAiState.needsKey ? `<button type="button" class="btn btn-outline btn-sm" onclick="openAiSettingsFromMochi()">${icon('key-round')} הגדרות AI</button>` : ''}` : '';
+        aiHtml = `
+          <section class="mochi-ai">
+            <button type="button" class="btn btn-outline mochi-ai-btn" ${aiBusy ? 'disabled' : ''} onclick="askMochiAi()">
+              ${icon('sparkles')} ${aiBusy ? 'מוצ׳י חושבת על היום שלך...' : 'תובנה אישית ממוצ׳י'}
+            </button>
+            ${errBlock}
+          </section>`;
+      }
+
+      body.innerHTML = `
+        <div class="mochi-hero">
+          <span class="mochi-avatar" aria-hidden="true"><img src="icons/mochi.svg" alt="" width="72" height="72"></span>
+          <div class="mochi-bubble">${escapeHtml(result.opening)}</div>
+        </div>
+        ${totalsHtml}
+        ${cardsHtml}
+        ${suggestHtml}
+        ${aiHtml}
+      `;
+    }
+
+    function buildMochiAiSystem(ctx) {
+      const time = ctx.now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      const fmtVal = (v, unit) => (v === null || v === undefined ? 'לא ידוע' : `${v} ${unit}`);
+      const eatenLines = ctx.todayEntries.length > 0
+        ? ctx.todayEntries.map(e => {
+            const items = eatenItemsOf(e);
+            const sum = MochiInsights.sumItems(items);
+            const sod = sum.hasUnknownSodium
+              ? (sum.sodium_mg === null ? 'לא ידוע' : `${sum.sodium_mg}+ מ״ג (חלקי)`)
+              : fmtVal(sum.sodium_mg, 'מ״ג');
+            const sug = sum.hasUnknownSugar
+              ? (sum.sugar_grams === null ? 'לא ידוע' : `${sum.sugar_grams}+ ג׳ (חלקי)`)
+              : fmtVal(sum.sugar_grams, 'ג׳');
+            return `- ${e.meal || 'ארוחה'}: ${e.title} | ${sum.calories} קל׳, ${sum.protein_grams} ג׳ חלבון, נתרן: ${sod}, סוכר מוסף: ${sug}`;
+          }).join('\n')
+        : '(עוד לא סומנו ארוחות שנאכלו היום)';
+
+      const plannedLines = ctx.planned.filter(p => !p.eaten).map(p =>
+        `- ${p.meal}: ${p.title} (${p.calories} קל׳, ${p.protein_grams} ג׳ חלבון)`
+      ).join('\n') || '(אין מנות נוספות מתוכננות להיום)';
+
+      const t = ctx.targets;
+      const targetParts = [];
+      if (t.calories) targetParts.push(`קלוריות: ${t.calories}`);
+      if (t.protein_grams) targetParts.push(`חלבון: לפחות ${t.protein_grams} ג׳`);
+      if (t.sodium_mg) targetParts.push(`נתרן: עד ${t.sodium_mg} מ״ג`);
+      if (t.sugar_grams) targetParts.push(`סוכר מוסף: עד ${t.sugar_grams} ג׳`);
+      const targetsText = targetParts.length ? targetParts.join(', ') : '(לא הוגדרו יעדים יומיים)';
+
+      const avg = MochiInsights.recentAverage(ctx.log, ctx.todayKey);
+      const avgText = avg
+        ? `ב-${avg.days} הימים שסומנו בשבוע האחרון: ממוצע ${avg.avgProtein} ג׳ חלבון ו-${avg.avgCalories} קל׳ ליום.`
+        : '(אין מספיק ימים מסומנים לממוצע שבועי)';
+
+      const library = ctx.recipes.slice(0, 60).map(r =>
+        `- ${r.title} (${Number(r.calories) || 0} קל׳, ${Number(r.protein_grams) || 0} ג׳ חלבון${r.categories.length ? ', ' + r.categories.join('/') : ''})`
+      ).join('\n') || '(אין מתכונים שמורים)';
+
+      return `את מוצ׳י, כלבה קטנה, חמה, חכמה וידידותית שמלווה את המשתמשת באפליקציית התזונה שלה.
+דברי תמיד בעברית, בגוף ראשון נקבה, ופני למשתמשת בלשון נקבה.
+${CHEF_PROFILE}
+
+כללי טון חשובים:
+- טון חם, קצר, טבעי וקצת שובב, בלי להיות ילדותית.
+- בלי שיפוטיות, בלי אשמה, בלי להגדיר אוכל כ"טוב" או "רע".
+- אל תשבחי אכילה מועטה, ואל תמליצי לדלג על ארוחות או לפצות על אוכל.
+- בלי אבחנות או טענות רפואיות.
+- אם לא הוגדרו יעדים, לעולם אל תמציאי נורמה (כמו "צריך 100 ג׳ חלבון").
+- ערך שמסומן "לא ידוע" הוא לא ידוע, לעולם לא 0.
+- בלי אימוג׳י ובלי מקף ארוך (em dash).
+
+השעה עכשיו: ${time}. הארוחה של השעה הזו: ${MEALS[ctx.currentMealIndex]}.
+מה שסומן שנאכל היום:
+${eatenLines}
+
+מה שעוד מתוכנן להיום (עוד לא נאכל):
+${plannedLines}
+
+יעדים יומיים שקבעה: ${targetsText}
+ממוצע השבוע האחרון: ${avgText}
+
+מתכונים שמורים שלה (עד 60):
+${library}
+
+החזירי 2 עד 4 נקודות קצרות ואישיות ב-insights: לכל נקודה title קצר (2 עד 5 מילים) ו-text של משפט אחד או שניים.`;
+    }
+
+    async function askMochiAi() {
+      if (!hasAiKey()) { openAiSettingsFromMochi(); return; }
+      const ctx = buildMochiContext();
+      const key = mochiAiCacheKey(ctx);
+      if (mochiAiState.cache.has(key) || mochiAiState.inFlightKey === key) return;
+
+      mochiAiState.inFlightKey = key;
+      mochiAiState.error = '';
+      mochiAiState.errorKey = '';
+      mochiAiState.needsKey = false;
+      renderMochiModal();
+
+      try {
+        const { data } = await aiJson({
+          tier: 'fast',
+          system: buildMochiAiSystem(ctx),
+          contents: [{ role: 'user', parts: [{ text: 'תני לי 2 עד 4 תובנות קצרות ואישיות על היום שלי עד עכשיו.' }] }],
+          schema: MOCHI_AI_SCHEMA,
+          maxTokens: 2000
+        });
+        const items = (Array.isArray(data && data.insights) ? data.insights : [])
+          .map(x => ({
+            title: String((x && x.title) || '').trim(),
+            text: String((x && x.text) || '').trim()
+          }))
+          .filter(x => x.title && x.text)
+          .slice(0, 4);
+        if (items.length === 0) throw new Error('מוצ׳י לא הצליחה לנסח תובנה כרגע. נסי שוב בעוד רגע.');
+        if (mochiAiCacheKey(buildMochiContext()) === key) {
+          mochiAiState.cache.set(key, items);
+        }
+      } catch (err) {
+        if (mochiAiState.inFlightKey === key) {
+          mochiAiState.error = err.message || 'מוצ׳י לא ענתה כרגע. נסי שוב בעוד רגע.';
+          mochiAiState.errorKey = key;
+          mochiAiState.needsKey = isAiKeyProblem(err);
+        }
+      } finally {
+        if (mochiAiState.inFlightKey === key) mochiAiState.inFlightKey = null;
+        if (isMochiOpen() && mochiAiCacheKey(buildMochiContext()) === key) {
+          renderMochiModal();
+        }
+      }
+    }
+
+    // =========================================================
     // 3. FIND A RECIPE: search, smart search, categories, filters
     //    (the matching itself lives in recipe-finder.js)
     // =========================================================
@@ -9682,7 +10486,8 @@ ${FREEFORM_RULES}${myFoodsPrompt()}
         step: step || 0,
         factor: detailFactor,
         startTimer: step && timerIndex != null ? { step, index: timerIndex } : null,
-        onCooked: recordCooked
+        onCooked: recordCooked,
+        onPhoto: r => openDishPhoto({ kind: 'recipe', id: String(r.id) })
       });
     }
 
@@ -9974,7 +10779,12 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
 
     function cookSavedRecipe(id) {
       const recipe = allRecipes.find(r => String(r.id) === String(id));
-      if (recipe) window.CookMode.open(recipe, { onCooked: recordCooked });
+      if (recipe) {
+        window.CookMode.open(recipe, {
+          onCooked: recordCooked,
+          onPhoto: r => openDishPhoto({ kind: 'recipe', id: String(r.id) })
+        });
+      }
     }
 
     async function addBuilderMissingToListi(index, btn) {

@@ -7,7 +7,7 @@
  *   scaleIngredient(ing, f)    → display text with the amount multiplied
  *   stepIngredients(text, ings)→ the ingredients a step mentions
  * UI (browser only):
- *   CookMode.open(recipe, { step, factor, startTimer, onCooked })
+ *   CookMode.open(recipe, { step, factor, startTimer, onCooked, onPhoto })
  * Exposes globalThis.CookMode.
  */
 (function (root) {
@@ -259,6 +259,7 @@
     factor: 1,
     baseServings: null,
     onCooked: null,
+    onPhoto: null,
     cookedReported: false,
     pushedHistory: false
   };
@@ -476,7 +477,7 @@
       pill.type = 'button';
       pill.id = 'cookTimerPill';
       pill.className = 'cook-timer-pill';
-      pill.addEventListener('click', () => { if (session.recipe) open(session.recipe, { step: session.step, factor: session.factor, onCooked: session.onCooked, keepStep: true }); });
+      pill.addEventListener('click', () => { if (session.recipe) open(session.recipe, { step: session.step, factor: session.factor, onCooked: session.onCooked, onPhoto: session.onPhoto, keepStep: true }); });
       document.body.appendChild(pill);
     }
     const next = active.slice().sort((a, b) => timeLeft(a) - timeLeft(b))[0];
@@ -541,6 +542,14 @@
       else if (t.dataset.act === 'servings-down') changeServings(-1);
       else if (t.dataset.act === 'servings-up') changeServings(1);
       else if (t.dataset.act === 'restart') go(0);
+      else if (t.dataset.act === 'photo') {
+        const recipe = session.recipe;
+        const onPhoto = session.onPhoto;
+        close({ skipHistory: true });
+        if (typeof onPhoto === 'function' && recipe) {
+          try { onPhoto(recipe); } catch {}
+        }
+      }
       else if (t.dataset.timerToggle) toggleTimer(t.dataset.timerToggle);
       else if (t.dataset.timerReset) { const tm = timers.get(t.dataset.timerReset); if (tm) resetTimer(tm); }
       else if (t.dataset.startInline) {
@@ -635,12 +644,16 @@
   }
 
   function renderDone() {
+    const photoBtn = typeof session.onPhoto === 'function'
+      ? `<button type="button" class="cook-photo-btn" data-act="photo">${icon('camera')}<span>לצלם את המנה</span></button>`
+      : '';
     return `
       <div class="cook-done">
         <div class="cook-done-icon">${icon('party-popper')}</div>
         <h2 class="cook-title">בתיאבון!</h2>
         <p class="cook-meta">${esc(session.recipe.title)} מוכן.</p>
         <div class="cook-done-actions">
+          ${photoBtn}
           <button type="button" class="cook-timer-btn" data-act="close">${icon('check')}<span>סיום</span></button>
           <button type="button" class="cook-link" data-act="restart">חזרה להתחלה</button>
         </div>
@@ -693,7 +706,7 @@
 
   /**
    * @param {object} recipe
-   * @param {{ step?: number, factor?: number, startTimer?: { step: number, index: number }, onCooked?: Function, keepStep?: boolean }} opts
+   * @param {{ step?: number, factor?: number, startTimer?: { step: number, index: number }, onCooked?: Function, onPhoto?: Function, keepStep?: boolean }} opts
    */
   function open(recipe, opts = {}) {
     if (!isBrowser || !recipe) return;
@@ -706,6 +719,7 @@
     session.servingUnit = recipe.serving_unit || '';
     session.factor = opts.factor || (sameRecipe ? session.factor : 1) || 1;
     session.onCooked = opts.onCooked || null;
+    session.onPhoto = opts.onPhoto || null;
     if (!sameRecipe) session.cookedReported = false;
     const wanted = opts.keepStep ? session.step : (opts.step ?? 0);
     session.step = Math.max(0, Math.min(session.steps.length + (session.steps.length ? 1 : 0), wanted));
@@ -727,14 +741,19 @@
     setTimeout(() => { try { el.querySelector('.cook-stage').focus({ preventScroll: true }); } catch {} }, 30);
   }
 
-  function close() {
+  function close(opts = {}) {
     if (!el || el.hidden) return;
     el.hidden = true;
     document.documentElement.classList.remove('cook-open');
     letScreenSleep();
     if (session.pushedHistory) {
       session.pushedHistory = false;
-      try { if (history.state && history.state.cookMode) history.back(); } catch {}
+      try {
+        if (history.state && history.state.cookMode) {
+          if (opts.skipHistory) history.replaceState(null, '');
+          else history.back();
+        }
+      } catch {}
     }
     refreshTimers();
   }
