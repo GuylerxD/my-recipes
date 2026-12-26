@@ -7,8 +7,8 @@
   
   <!-- PWA Settings -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#EDE6DC">
-  <meta name="background-color" content="#EDE6DC">
+  <meta name="theme-color" content="#F3F6F4">
+  <meta name="background-color" content="#F3F6F4">
   <script>
     // Apply the saved theme (or the system preference) before first paint, to avoid a flash.
     (function () {
@@ -19,7 +19,7 @@
       }
       document.documentElement.setAttribute('data-theme', theme);
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#1E1B19' : '#EDE6DC');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#161917' : '#F3F6F4');
     })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -30,80 +30,94 @@
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gveret+Levin&family=Rubik:wght@400;500;700&family=Varela+Round&display=swap" rel="stylesheet">
 
   <style>
     /* =========================================================
-       WINTER "WOOL BLANKET" DESIGN — LIGHT (default) + DARK
-       - Oatmeal & charcoal, soft rounded shapes, Varela Round titles
-       - Primary actions: warm taupe (#B5A99F) with dark text
-       - Secondary blocks (shopping card, user avatar): brown-gray #6B5F55
-       - In-Stock / Completed: Olive
-       - Flat: no gradients, no heavy drop shadows (box-shadow: none)
+       CALM RECIPE CARDS DESIGN — LIGHT (default) + DARK
+       - White & calm neutral-green surfaces; colour lives in drawings & tiny category markers
+       - Quiet recipe-box card motif: small divider tab, soft brick-red header rule, faint ruled lines
+       - Flat: no drop shadows (box-shadow: none)
        - Theme is set on <html data-theme="light|dark"> (see head script)
-       - STRICT PROHIBITION: NO TURQUOISE, NO MINT, NO PINK, NO GOLD
        ========================================================= */
     :root,
     :root[data-theme="light"] {
       color-scheme: light;
-      --bg: #EDE6DC;
-      --surface: #F8F4EE;
-      --card-bg: #F1EBE3;
-      --card-border: #DDD2C4;
-      --text: #2E2A27;
-      --text-muted: #625A52;
-      --primary: #B5A99F;
-      --primary-hover: #A69A90;
-      --primary-active: #978B81;
-      --primary-text: #6B5F55;      /* accent used as text/links */
-      --on-primary: #2E2A27;        /* text on taupe fills (6:1) */
-      --olive: #4F6B3A;
-      --olive-hover: #435C31;
+      --bg: #F3F6F4;
+      --surface: #FFFFFF;
+      --card-bg: #EEF3F0;
+      --card-border: #DCE4DF;
+      --text: #1D2723;
+      --text-muted: #55635C;
+      --primary: #1F5F42;
+      --primary-hover: #194F37;
+      --primary-active: #143F2C;
+      --primary-soft: #E6F1EB;
+      --primary-border: #BDD5C7;
+      --primary-text: #1F5F42;
+      --on-primary: #FFFFFF;
+      --olive: #1F5F42;
+      --olive-hover: #194F37;
       --olive-on: #FFFFFF;
-      --olive-bg: #E4E8D9;
-      --olive-border: #C3CDB0;
-      --olive-text: #33472A;
-      --secondary: #6B5F55;
-      --secondary-text: #F8F4EE;
-      --secondary-bg: #F1EBE3;
-      --border: #DDD2C4;
-      --danger: #A33224;
-      --danger-bg: #F6E0DA;
-      --danger-border: #E8C0B6;
-      --danger-hover: #F0D2CA;
-      --warn: #8F5414;
-      --tag-bg: #F8F4EE;
-      --tag-border: #DDD2C4;
-      --tag-text: #2E2A27;
-      --tag-hover-bg: #F1EBE3;
-      --tag-hover-border: #CDBFAE;
-      --tag-active-bg: #2E2A27;
-      --tag-active-text: #F8F4EE;
-      --slot-empty-border: #CDBFAE;
-      --nav-bg: #2E2A27;
-      --nav-border: #2E2A27;
-      --nav-text: #BFB4A8;
-      --nav-active-text: #F8F4EE;
-      --nav-active-bg: transparent;
-      --knit: #CDBFAE;
-      --tip-bg: #F3E6D3;
-      --tip-border: #E2CFB4;
-      --tip-text: #4A3F37;
-      --tip-icon: #8F5414;
-      --overlay: rgba(46, 42, 39, 0.45);
-      --code-bg: #F1EBE3;
-      --code-text: #33472A;
-      --font-display: 'Varela Round', 'Heebo', sans-serif;
+      --olive-bg: #E6F1EB;
+      --olive-border: #BDD5C7;
+      --olive-text: #184D35;
+      --secondary: #1F5F42;
+      --secondary-text: #FFFFFF;
+      --secondary-bg: #EEF3F0;
+      --border: #DCE4DF;
+      --danger: #B33628;
+      --danger-bg: #FAEAE7;
+      --danger-border: #EBC9C2;
+      --danger-hover: #F5DDD8;
+      --danger-solid: #B33628;
+      --danger-on: #FFFFFF;
+      --warn: #9A4D10;
+      --tag-bg: #FFFFFF;
+      --tag-border: #DCE4DF;
+      --tag-text: #1D2723;
+      --tag-hover-bg: #EEF3F0;
+      --tag-hover-border: #BFCBC4;
+      --tag-active-bg: #1F5F42;
+      --tag-active-text: #FFFFFF;
+      --slot-empty-border: #C5D2CB;
+      --nav-bg: #FFFFFF;
+      --nav-border: #DCE4DF;
+      --nav-text: #55635C;
+      --nav-active-text: #1F5F42;
+      --nav-active-bg: #E6F1EB;
+      --tip-bg: #EEF4F0;
+      --tip-border: #D2DFD7;
+      --tip-text: #1D2723;
+      --tip-icon: #1F5F42;
+      --overlay: rgba(20, 31, 26, 0.45);
+      --code-bg: #EEF3F0;
+      --code-text: #184D35;
+      --card-rule: #D9A299;
+      --card-line: #DCE8EF;
+      --cat-lemon-bg: #F5EDBE;
+      --cat-lemon-ink: #6B5610;
+      --cat-tomato-bg: #F2DDD7;
+      --cat-tomato-ink: #8E3A2C;
+      --cat-aub-bg: #E8E1EE;
+      --cat-aub-ink: #5A416E;
+      --cat-sage-bg: #DDEAE0;
+      --cat-sage-ink: #24573D;
+      --cat-blue-bg: #DFE9F0;
+      --cat-blue-ink: #2E526B;
+      --font-body: 'Rubik', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Varela Round', 'Rubik', sans-serif;
+      --font-hand: 'Gveret Levin', 'Varela Round', cursive;
       /* Type scale. Every font-size uses one of these steps. */
       --text-xs: 0.75rem;    /* 12px: badges, tiny counters */
       --text-sm: 0.875rem;   /* 14px: meta, labels, secondary text */
       --text-base: 1rem;     /* 16px: body text, inputs, buttons */
       --text-md: 1.125rem;   /* 18px: item and card titles */
       --text-lg: 1.375rem;   /* 22px: section and modal titles */
-      --text-xl: 1.75rem;    /* 28px: recipe title in the recipe view */
-      --text-2xl: clamp(1.75rem, 7.5vw, 2.125rem); /* 28-34px: the title of each tab */
+      --text-xl: 1.625rem;   /* 26px: recipe title in the recipe view */
+      --text-2xl: clamp(1.5rem, 6vw, 2rem); /* 24-32px: the title of each tab */
       /* Spacing scale. Every padding, margin and gap uses one of these steps. */
-      --space-2xs: 2px;   /* hairline: tight chips */
+      --space-2xs: 2px;
       --space-xs: 4px;
       --space-sm: 8px;
       --space-md: 12px;
@@ -112,76 +126,99 @@
       --space-2xl: 32px;
       --space-3xl: 48px;
       --gutter: var(--space-xl); /* page edge, 16px on phones */
-      --icon-size: 18px;    /* every inline icon */
-      --icon-size-lg: 24px; /* bottom nav and meal thumbnails */
+      --icon-size: 18px;
+      --icon-size-lg: 22px;
       --radius-sm: 14px;
-      --radius-md: 20px;
-      --radius-lg: 26px;
-      --bottom-nav-height: 80px; /* floating bar (68px) + gap below it */
+      --radius-md: 22px;
+      --radius-lg: 28px;
+      --bottom-nav-height: 66px;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #1E1B19;
-      --surface: #292522;
-      --card-bg: #322D29;
-      --card-border: #443D37;
-      --text: #F3EDE6;
-      --text-muted: #B5A99F;
-      --primary: #B5A99F;
-      --primary-hover: #C4B9B0;
-      --primary-active: #A69A90;
-      --primary-text: #CDBFAE;
-      --on-primary: #1E1B19;
-      --olive: #5E7E46;
-      --olive-hover: #6B8E4E;
-      --olive-on: #FFFFFF;
-      --olive-bg: #262D1F;
-      --olive-border: #3F5432;
-      --olive-text: #C9E2B3;
-      --secondary: #6B5F55;
-      --secondary-text: #F8F4EE;
-      --secondary-bg: #322D29;
-      --border: #443D37;
-      --danger: #EE8B7E;
-      --danger-bg: #3A221E;
-      --danger-border: #5C2E27;
-      --danger-hover: #472823;
-      --warn: #E39A5A;
-      --tag-bg: #322D29;
-      --tag-border: #4A423B;
-      --tag-text: #EAE3DB;
-      --tag-hover-bg: #3A342F;
-      --tag-hover-border: #5A5048;
-      --tag-active-bg: #F3EDE6;
-      --tag-active-text: #1E1B19;
-      --slot-empty-border: #554C45;
-      --nav-bg: #332E2A;
-      --nav-border: #443D37;
-      --nav-text: #B5A99F;
-      --nav-active-text: #F3EDE6;
-      --nav-active-bg: transparent;
-      --knit: #3A332E;
-      --tip-bg: #3A3029;
-      --tip-border: #54463B;
-      --tip-text: #F0E6DA;
-      --tip-icon: #E3A86B;
-      --overlay: rgba(10, 8, 7, 0.78);
-      --code-bg: #161412;
-      --code-text: #C9E2B3;
+      --bg: #161917;
+      --surface: #1F2321;
+      --card-bg: #282D2A;
+      --card-border: #363D39;
+      --text: #ECF0ED;
+      --text-muted: #A9B4AE;
+      --primary: #8CC5A5;
+      --primary-hover: #9ED1B4;
+      --primary-active: #78B694;
+      --primary-soft: #203329;
+      --primary-border: #355444;
+      --primary-text: #9AD1B2;
+      --on-primary: #10241A;
+      --olive: #8CC5A5;
+      --olive-hover: #9ED1B4;
+      --olive-on: #10241A;
+      --olive-bg: #203329;
+      --olive-border: #355444;
+      --olive-text: #9AD1B2;
+      --secondary: #22372C;
+      --secondary-text: #ECF0ED;
+      --secondary-bg: #282D2A;
+      --border: #363D39;
+      --danger: #F09386;
+      --danger-bg: #36211E;
+      --danger-border: #5E342E;
+      --danger-hover: #442824;
+      --danger-solid: #B83A2C;
+      --danger-on: #FFFFFF;
+      --warn: #E8A86B;
+      --tag-bg: #282D2A;
+      --tag-border: #3A423D;
+      --tag-text: #ECF0ED;
+      --tag-hover-bg: #313734;
+      --tag-hover-border: #4A544E;
+      --tag-active-bg: #8CC5A5;
+      --tag-active-text: #10241A;
+      --slot-empty-border: #48524C;
+      --nav-bg: #1F2321;
+      --nav-border: #363D39;
+      --nav-text: #A9B4AE;
+      --nav-active-text: #9AD1B2;
+      --nav-active-bg: #203329;
+      --tip-bg: #222B26;
+      --tip-border: #34433B;
+      --tip-text: #ECF0ED;
+      --tip-icon: #9AD1B2;
+      --overlay: rgba(8, 11, 9, 0.78);
+      --code-bg: #161917;
+      --code-text: #9AD1B2;
+      --card-rule: #7A4F48;
+      --card-line: #2B3438;
+      --cat-lemon-bg: #363222;
+      --cat-lemon-ink: #E5D48B;
+      --cat-tomato-bg: #382623;
+      --cat-tomato-ink: #E3A396;
+      --cat-aub-bg: #2E2836;
+      --cat-aub-ink: #C9B5DC;
+      --cat-sage-bg: #223027;
+      --cat-sage-ink: #9AD1B2;
+      --cat-blue-bg: #232E36;
+      --cat-blue-ink: #9FC2D9;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       box-shadow: none !important;
       text-shadow: none !important;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Rounded display font (Varela Round, one weight) only for titles;
-       smaller headings stay in Heebo, which reads better at small sizes. */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Soften generated pastel food tiles slightly on dark surfaces without affecting real photos */
+    :root[data-theme="dark"] img[src^="data:image/svg+xml"] {
+      filter: brightness(0.84) saturate(0.92);
+    }
+
+    /* Rounded display font (Varela Round, one weight) for titles;
+       smaller headings stay in Rubik, which reads cleanly at small sizes. */
     h1, h2, .page-title, .modal-title, .planner-title, .planner-section-title, .hero-meal-title, #detailTitle {
       font-family: var(--font-display);
       font-weight: 400 !important; /* Varela Round has no bold; avoid faux-bold */
@@ -206,18 +243,9 @@
     svg.icon { display: inline-block; vertical-align: -0.2em; }
     .bottom-nav-icon svg, .meal-row-icon svg.icon, .ff-thumb svg.icon { width: var(--icon-size-lg); height: var(--icon-size-lg); }
 
-    /* Knitted stripe across the top of the screen */
-    .knit-band {
-      display: block;
-      width: calc(100% + 2 * var(--gutter));
-      height: 24px;
-      margin: calc(-1 * var(--gutter)) calc(-1 * var(--gutter)) var(--space-sm);
-      color: var(--knit);
-    }
-
     /* Numbers (calories, protein, minutes, dates) line up in columns */
-    .meal-meta, .meal-row-meta, .totals-chip, .wd-num, .recipe-meta, .carousel-meta,
-    .slot-meta, .day-totals, td, .badge, .match-badge {
+    .meal-meta, .meal-row-meta, .totals-chip, .day-stat-val, .day-stat-target, .recipe-meta, .carousel-meta,
+    .slot-meta, .day-totals, td, .badge, .match-badge, .tile-count, .planner-day-count {
       font-variant-numeric: tabular-nums;
     }
 
@@ -233,10 +261,11 @@
     }
 
     body {
+      font-family: var(--font-body);
       background-color: var(--bg);
       color: var(--text);
       transition: background-color 0.2s ease, color 0.2s ease;
-      padding: var(--gutter) var(--gutter) calc(var(--bottom-nav-height) + var(--space-2xl) + env(safe-area-inset-bottom, 0px)) var(--gutter);
+      padding: 0 var(--gutter) calc(var(--bottom-nav-height) + var(--space-2xl) + env(safe-area-inset-bottom, 0px)) var(--gutter);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       user-select: auto;
@@ -249,61 +278,61 @@
       margin: 0 auto;
     }
 
-    /* Header */
+    /* Header: compact single row (~52px), wordmark + 44px action buttons */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: var(--space-md);
-      margin-bottom: var(--space-lg);
-      background: transparent;
-      padding: var(--space-md) var(--space-xs);
-      border: none;
-      border-radius: 0;
+      gap: var(--space-sm);
+      min-height: 52px;
+      margin: 0 calc(-1 * var(--gutter)) var(--space-lg);
+      padding: var(--space-xs) var(--gutter);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
     }
     .app-brand {
       display: flex;
       align-items: center;
-      gap: var(--space-md);
       min-width: 0;
     }
-    .app-brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-    }
-    .app-title-group h1 {
-      font-size: var(--text-lg);
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.1;
+    .app-brand h1 {
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 700 !important;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      line-height: 1;
       white-space: nowrap;
     }
-    .theme-toggle {
-      width: 48px;
-      height: 48px;
+    .header-actions {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
       flex-shrink: 0;
-      border-radius: 24px;
+    }
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
       border: 0;
-      background: var(--surface);
-      color: var(--text);
+      background: transparent;
+      color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 0;
       cursor: pointer;
     }
-    .theme-toggle:hover { background: var(--card-bg); }
+    .theme-toggle:hover { background: var(--card-bg); color: var(--text); }
     /* Small reminder that Claude's monthly limit was passed; the app keeps working. */
     .ai-limit-indicator { position: relative; color: var(--warn); }
     .ai-limit-indicator[hidden] { display: none; }
     .ai-limit-indicator::after {
       content: '';
       position: absolute;
-      top: 11px;
-      inset-inline-end: 11px;
+      top: 9px;
+      inset-inline-end: 9px;
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -319,14 +348,6 @@
     .theme-toggle .icon-sun { display: none; }
     :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
     :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-    .app-title-group p {
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-      margin-top: var(--space-2xs);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -335,9 +356,9 @@
       color: var(--text);
       border: 1px solid var(--border);
       padding: var(--space-xs) var(--space-md);
-      border-radius: var(--radius-sm);
+      border-radius: 999px;
       font-size: var(--text-sm);
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
     }
     .badge-mint {
@@ -359,8 +380,8 @@
       padding: var(--space-md) var(--space-lg);
       border: 1px solid var(--border);
       background: var(--surface);
-      border-radius: var(--radius-md);
-      font-weight: 700;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
       font-size: var(--text-sm);
       cursor: pointer;
       color: var(--text-muted);
@@ -375,9 +396,9 @@
       color: var(--text);
     }
     .tab-btn.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: var(--primary-border);
     }
 
     /* Solid Blocks / Cards */
@@ -460,8 +481,9 @@
     /* Recipes screen: title, one search, one row of categories */
     .recipes-head { margin-bottom: var(--space-sm); }
     .recipes-find + #recipeGallery, .recipes-find ~ #noRecipesMsg { margin-top: var(--space-md); }
-    .recipes-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-md); }
-    .count-line { display: flex; align-items: center; gap: var(--space-sm); margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--text-muted); min-height: 24px; }
+    .recipes-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+    .recipes-title-row .btn-primary { flex-shrink: 0; white-space: nowrap; }
+    .count-line { display: flex; align-items: center; gap: var(--space-sm); margin-top: 2px; font-size: var(--text-sm); color: var(--text-muted); min-height: 24px; }
     .count-line .link-btn { padding: 0; min-height: 24px; font-size: var(--text-sm); }
     .recipes-find {
       position: sticky;
@@ -477,7 +499,7 @@
     .search-box { position: relative; }
     .search-box > svg.icon {
       position: absolute;
-      inset-inline-start: var(--space-lg);
+      inset-inline-start: 14px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
@@ -485,9 +507,9 @@
     }
     .search-box .search-input {
       width: 100%;
-      min-height: 52px;
-      padding-inline: calc(var(--space-lg) + var(--icon-size) + var(--space-sm)) 52px;
-      border-radius: 999px;
+      min-height: 48px;
+      padding-inline: calc(14px + var(--icon-size) + var(--space-sm)) 48px;
+      border-radius: 16px;
       background: var(--surface);
     }
     .search-box .search-input::-webkit-search-cancel-button { display: none; }
@@ -572,6 +594,57 @@
     .view-switch button svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .view-switch button[aria-pressed="true"] { background: var(--tag-active-bg); color: var(--tag-active-text); }
 
+    /* Shared recipe-box divider tab (planner filled meals + recipe cards) */
+    .card-tab {
+      position: absolute;
+      top: -23px;
+      inset-inline-start: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--text-muted);
+      max-width: calc(100% - 32px);
+      white-space: nowrap;
+    }
+    .card-tab > span:not(.card-tab-dot):not(.card-tab-badge):not(.ff-badge) {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: var(--primary);
+    }
+    .cat-marker[data-tone="lemon"] { background: var(--cat-lemon-bg); color: var(--cat-lemon-ink); }
+    .cat-marker[data-tone="tomato"] { background: var(--cat-tomato-bg); color: var(--cat-tomato-ink); }
+    .cat-marker[data-tone="aub"] { background: var(--cat-aub-bg); color: var(--cat-aub-ink); }
+    .cat-marker[data-tone="sage"] { background: var(--cat-sage-bg); color: var(--cat-sage-ink); }
+    .cat-marker[data-tone="blue"] { background: var(--cat-blue-bg); color: var(--cat-blue-ink); }
+    [data-tone="lemon"] .card-tab-dot { background: var(--cat-lemon-ink); }
+    [data-tone="tomato"] .card-tab-dot { background: var(--cat-tomato-ink); }
+    [data-tone="aub"] .card-tab-dot { background: var(--cat-aub-ink); }
+    [data-tone="sage"] .card-tab-dot { background: var(--cat-sage-ink); }
+    [data-tone="blue"] .card-tab-dot { background: var(--cat-blue-ink); }
+    .card-tab-badge {
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
     .grid.view-list,
     .grid.view-text {
       display: flex;
@@ -585,24 +658,25 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-    .view-list .recipe-card { flex-direction: row; }
+    .view-list .recipe-card-main {
+      flex-direction: row-reverse;
+      align-items: center;
+      padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-md);
+      gap: var(--space-md);
+    }
     .view-list .recipe-img {
-      width: 108px;
-      height: auto;
-      min-height: 108px;
+      width: 84px;
+      height: 84px;
       flex-shrink: 0;
-      align-self: stretch;
-      border-bottom: 0;
-      border-left: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      border: 0;
     }
     .view-text .recipe-img { display: none; }
-    .view-list .recipe-body,
+    .view-list .recipe-body { padding: 0; min-width: 0; }
     .view-text .recipe-body { padding: var(--space-md) var(--space-lg); min-width: 0; }
-    .view-list .recipe-desc, .view-text .recipe-desc,
-    .view-list .recipe-tags, .view-text .recipe-tags,
-    .view-list .recipe-actions, .view-text .recipe-actions { display: none !important; } /* card sets inline display:flex */
+    .view-list .recipe-desc, .view-text .recipe-desc { display: none; }
     .view-list .recipe-title,
-    .view-text .recipe-title { font-size: var(--text-base); margin-bottom: 0; }
+    .view-text .recipe-title { font-size: var(--text-base); margin-bottom: var(--space-xs); }
     .view-list .recipe-meta,
     .view-text .recipe-meta {
       background: none;
@@ -687,7 +761,7 @@
       border-color: var(--primary-text);
     }
 
-    /* Recipe Grid & Solid Full-width Cards */
+    /* Recipe Grid & Index Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -697,39 +771,51 @@
       .grid {
         display: flex;
         flex-direction: column;
-        gap: var(--space-lg);
+        gap: var(--space-md);
       }
     }
     .recipe-card {
+      position: relative;
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+      border-radius: var(--radius-md);
       background: var(--surface);
       display: flex;
       flex-direction: column;
       width: 100%;
     }
+    .recipe-card.has-tab {
+      margin-top: 22px;
+    }
+    .recipe-card-main {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      min-width: 0;
+    }
     .recipe-img {
       width: 100%;
-      height: 196px;
+      height: 184px;
       object-fit: cover;
       background: var(--card-bg);
+      border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
       border-bottom: 1px solid var(--border);
       display: block;
     }
     .recipe-body {
-      padding: var(--space-lg);
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
       flex-grow: 1;
       display: flex;
       flex-direction: column;
-      background: var(--surface);
+      min-width: 0;
     }
     .recipe-title {
       font-size: var(--text-md);
       font-weight: 700;
       color: var(--text);
+      padding-bottom: 6px;
       margin-bottom: var(--space-sm);
-      line-height: 1.35;
+      border-bottom: 1px solid var(--card-rule);
+      line-height: 1.3;
     }
     .recipe-desc {
       color: var(--text-muted);
@@ -744,10 +830,16 @@
     .recipe-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-xs) var(--space-lg);
+      gap: var(--space-xs) var(--space-md);
       margin-top: auto;
       font-size: var(--text-sm);
       color: var(--text-muted);
+    }
+    .recipe-card-pantry {
+      padding: 0 var(--space-lg) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
     }
     a.recipe-card, .recipe-card[role="link"] { color: inherit; text-decoration: none; cursor: pointer; }
     a.recipe-card:hover, .recipe-card[role="link"]:hover { border-color: var(--primary-text); }
@@ -755,7 +847,7 @@
       display: inline-flex;
       align-items: center;
       gap: var(--space-xs);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     /* Match Specific Solid Styles */
@@ -1075,33 +1167,48 @@
     }
 
     /* =========================================================
-       PLANNER — KITCHEN JOURNAL LAYOUT
-       Week strip → selected day (hero meal + rows) → weekend preps → ideas
+       PLANNER — CALM RECIPE CARDS LAYOUT
+       Greeting + new recipe → Chef bar with Mochi → week strip → day totals → 5 meals in order
        ========================================================= */
     .planner-wrap {
       max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-2xl); /* sections of the day get the most room */
+      gap: var(--space-lg);
     }
     .planner-wrap.week-mode { max-width: none; }
     .planner-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: var(--space-md);
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .planner-head-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .planner-title {
+      font-size: clamp(1.375rem, 5.5vw, 1.75rem);
+      line-height: 1.2;
+      color: var(--text);
     }
     .planner-date {
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--text-muted);
-      margin-top: var(--space-xs);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .planner-title {
-      font-size: var(--text-2xl);
-      line-height: 1.2;
-      color: var(--text);
+    .planner-new-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 16px;
+      font-size: var(--text-sm);
     }
     .icon-btn svg,
     .prep-chip svg {
@@ -1128,20 +1235,20 @@
       gap: var(--space-sm);
       height: 44px;
       padding: 0 var(--space-lg);
-      border-radius: 22px;
-      border: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: var(--text-base);
+      font-size: var(--text-sm);
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .week-day:hover { background: var(--card-bg); }
     .wd-dot { width: 6px; height: 6px; border-radius: 3px; background: var(--primary-text); flex-shrink: 0; }
     .wd-dot.empty { display: none; }
-    .week-day.selected { background: var(--tag-active-bg); color: var(--tag-active-text); font-weight: 600; }
-    .week-day.selected .wd-dot { background: var(--tag-active-text); }
+    .week-day.selected { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 600; }
+    .week-day.selected .wd-dot { background: var(--on-primary); }
 
     .planner-section { display: flex; flex-direction: column; gap: var(--space-md); }
     .planner-section-head {
@@ -1150,18 +1257,81 @@
       align-items: baseline;
       gap: var(--space-sm);
     }
+    .planner-day-title-grp {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
     .planner-section-title { font-size: var(--text-lg); font-weight: 700; color: var(--text); }
+    .planner-day-count { font-size: var(--text-sm); color: var(--text-muted); font-weight: 500; white-space: nowrap; }
     .planner-section-sub { font-size: var(--text-sm); color: var(--text-muted); margin-top: calc(-1 * var(--space-sm)); }
     .link-btn {
       background: none;
       border: 0;
       color: var(--primary-text);
       font-weight: 600;
-      font-size: var(--text-base);
-      padding: var(--space-md) var(--space-2xs);
+      font-size: var(--text-sm);
+      padding: var(--space-sm) var(--space-2xs);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       cursor: pointer;
     }
-    .planner-day-totals { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: calc(-1 * var(--space-xs)); }
+
+    /* Day totals: one calm 4-column row of equal cells */
+    .planner-day-totals {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .day-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 4px;
+      border-inline-end: 1px solid var(--border);
+      text-align: center;
+      min-width: 0;
+    }
+    .day-stat:last-child { border-inline-end: 0; }
+    .day-stat-val {
+      font-size: var(--text-base);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .day-stat-target {
+      font-size: var(--text-xs);
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text-muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .day-stat-label {
+      font-size: var(--text-xs);
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text-muted);
+      max-width: 100%;
+    }
+    .day-stat.muted .day-stat-val { color: var(--text-muted); font-weight: 500; }
+    .day-stat.over .day-stat-val,
+    .day-stat.over .day-stat-target { color: var(--warn); }
+
+    /* Kept for freeform meal totals card (.ff-totals) */
     .totals-chip {
       font-size: var(--text-sm);
       font-weight: 600;
@@ -1173,54 +1343,109 @@
     }
     .totals-chip.over { color: var(--warn); border-color: currentColor; }
     .totals-chip.muted { color: var(--text-muted); font-weight: 500; }
-    .planner-day-view { display: flex; flex-direction: column; gap: var(--space-md); }
 
-    .hero-meal {
+    .planner-day-view { display: flex; flex-direction: column; gap: var(--space-md); }
+    .planner-empty-note {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      padding: var(--space-xs) var(--space-xs);
+    }
+
+    /* Filled meals (hero + standard): quiet index card with top tab and red title rule */
+    .meal-card {
+      position: relative;
+      margin-top: 22px;
       background: var(--surface);
-      border-radius: 28px;
-      padding: var(--space-lg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: var(--space-md);
       cursor: pointer;
+      color: var(--text);
+      text-align: right;
     }
-    .hero-meal-img { position: relative; height: 180px; border-radius: 20px; overflow: hidden; background: var(--card-bg); }
-    .hero-meal-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hero-meal-buttons { display: flex; gap: var(--space-sm); align-items: center; }
-    .hero-meal-buttons .btn-primary { flex-grow: 1; min-height: 50px; font-size: var(--text-base); }
-    .hero-meal-buttons .btn-outline { min-height: 50px; background: transparent; border: 1.5px solid var(--slot-empty-border); }
+    .meal-card:hover { border-color: var(--primary-border); }
+    .meal-card.eaten { border-color: var(--primary); }
+    .meal-card.eaten .card-tab { border-color: var(--primary); }
+    .meal-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-width: 0;
+    }
+    .meal-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hero-meal {
+      padding: 16px;
+      border-radius: var(--radius-md);
+    }
+    .hero-meal-head {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: -6px;
+      margin-bottom: -4px;
+    }
+    .hero-meal-title {
+      font-size: var(--text-lg);
+      line-height: 1.25;
+      color: var(--text);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-rule);
+    }
+    .meal-tile {
+      width: 84px;
+      height: 84px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      display: block;
+    }
+    .hero-meal-buttons {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .hero-meal-buttons .btn-primary {
+      flex: 1;
+      min-height: 46px;
+      font-size: var(--text-base);
+    }
+    .hero-meal-buttons .btn-outline {
+      flex: 0 0 auto;
+      min-width: 96px;
+      min-height: 46px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
 
-    /* Tip / fact bubble */
+    /* Tip / fact strip (calm flat note, no speech-bubble tail) */
     .tip-bubble {
-      position: relative;
       display: flex;
       align-items: flex-start;
       gap: var(--space-md);
       padding: var(--space-md) var(--space-lg);
       background: var(--tip-bg);
       border: 1px solid var(--tip-border);
-      border-radius: 18px;
+      border-radius: var(--radius-md);
       color: var(--tip-text);
       text-align: right;
-    }
-    .tip-bubble.has-tail { margin-top: var(--space-sm); }
-    .tip-bubble.has-tail::before {
-      content: '';
-      position: absolute;
-      top: -7px;
-      right: 24px;
-      width: 12px;
-      height: 12px;
-      background: var(--tip-bg);
-      border-top: 1px solid var(--tip-border);
-      border-left: 1px solid var(--tip-border);
-      transform: rotate(45deg);
     }
     .tip-icon {
       width: 32px;
       height: 32px;
       flex-shrink: 0;
-      border-radius: 16px;
+      border-radius: 50%;
       background: var(--surface);
       color: var(--tip-icon);
       display: inline-flex;
@@ -1229,24 +1454,31 @@
     }
     .tip-icon svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
     .tip-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
-    .tip-label { font-size: var(--text-sm); font-weight: 700; color: var(--tip-icon); }
-    .tip-text { font-size: var(--text-base); line-height: 1.55; }
+    .tip-label {
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--tip-icon);
+    }
+    .tip-text { font-size: var(--text-sm); line-height: 1.55; }
     .tip-close {
       width: 44px;
       height: 44px;
-      margin: -10px -8px -10px -10px;
+      margin: -8px -8px -8px -10px;
       flex-shrink: 0;
       border: 0;
-      border-radius: 22px;
+      border-radius: 50%;
       background: transparent;
-      color: var(--tip-text);
+      color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
-    .tip-close:hover { background: var(--tip-border); }
+    .tip-close:hover { background: var(--tip-border); color: var(--text); }
     .tip-close svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
     /* Empty states: what shows before there's any data. Icon, what's missing, what to do. */
     .empty-state {
       display: flex;
@@ -1255,13 +1487,13 @@
       gap: var(--space-md);
       padding: var(--space-xl);
       border: 1px dashed var(--slot-empty-border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
       color: var(--text-muted);
     }
     .empty-state-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       background: var(--card-bg);
       color: var(--primary-text);
       display: inline-flex;
@@ -1288,33 +1520,34 @@
       padding: var(--space-lg);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
     }
-    .skeleton-img { height: 160px; border-radius: var(--radius-md); }
+    .skeleton-img { height: 150px; border-radius: var(--radius-sm); }
     .skeleton-line { height: 14px; width: 100%; }
     .skeleton-line.short { width: 40%; }
     .skeleton-line.mid { width: 70%; }
     .skeleton-line.title { height: 20px; width: 80%; }
-    .skeleton-row { height: 56px; border-radius: var(--radius-md); }
+    .skeleton-row { height: 54px; border-radius: var(--radius-md); }
     .carousel-scroll .skeleton-card { flex: 0 0 220px; }
 
-    /* Weekly shopping card (brown-gray block) */
+    /* Weekly shopping card (calm green accent surface) */
     .shop-card {
       background: var(--secondary);
       color: var(--secondary-text);
-      border-radius: 24px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-md);
       padding: var(--space-lg);
       display: flex;
       align-items: center;
-      gap: var(--space-lg);
+      gap: var(--space-md);
     }
     .shop-card-icon {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
-      border-radius: 24px;
-      background: var(--secondary-text);
-      color: var(--secondary);
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-text);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1326,37 +1559,34 @@
     .shop-card-btn {
       min-height: 44px;
       padding: 0 var(--space-lg);
-      border-radius: 22px;
+      border-radius: 16px;
       border: 0;
-      background: var(--secondary-text);
-      color: var(--secondary);
+      background: var(--surface);
+      color: var(--primary-text);
       font-weight: 700;
       font-size: var(--text-sm);
       cursor: pointer;
       flex-shrink: 0;
     }
-    .shop-card-btn:disabled { opacity: 0.7; cursor: default; }
-    .hero-meal-chip {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: var(--surface);
-      color: var(--text);
-      font-size: var(--text-sm);
-      font-weight: 600;
-      padding: var(--space-xs) var(--space-md);
-      border-radius: 999px;
+    :root[data-theme="dark"] .shop-card-btn {
+      background: var(--primary);
+      color: var(--on-primary);
     }
-    .hero-meal-body { padding: 0 var(--space-xs); display: flex; flex-direction: column; gap: var(--space-sm); }
-    .hero-meal-title { font-size: var(--text-lg); line-height: 1.3; color: var(--text); }
-    .hero-meal-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-top: var(--space-xs); }
-    .meal-meta { display: flex; gap: var(--space-lg); flex-wrap: wrap; font-size: var(--text-sm); font-weight: 500; color: var(--text-muted); }
+    .shop-card-btn:disabled { opacity: 0.7; cursor: default; }
+    .meal-meta { display: flex; gap: var(--space-xs) var(--space-md); flex-wrap: wrap; font-size: var(--text-sm); font-weight: 400; color: var(--text-muted); }
     .meal-meta span { display: inline-flex; align-items: center; gap: var(--space-xs); }
-    .meal-actions { display: flex; gap: var(--space-sm); flex-shrink: 0; }
+    .meal-actions {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--border);
+    }
     .icon-btn {
       width: 44px;
       height: 44px;
-      border-radius: 22px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
@@ -1365,55 +1595,65 @@
       justify-content: center;
       padding: 0;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--card-bg); color: var(--text); }
     .icon-btn.danger:hover { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
     /* "I ate it" — synced to The Healing Cabin */
-    .icon-btn.eat-btn.eaten, .hero-meal-buttons .btn.eat-btn.eaten { background: #2e9e6a; border-color: #2e9e6a; color: #fff; }
-    .hero-meal-buttons .btn.hero-eat { white-space: nowrap; }
-    .hero-meal-buttons .icon-btn { flex-shrink: 0; }
-    .hero-meal-buttons .btn-outline { padding-inline: var(--space-lg); }
-    .meal-row.eaten, .hero-meal.eaten { border-color: #2e9e6a; box-shadow: 0 0 0 1px #2e9e6a inset; }
-    .meal-row.eaten .meal-row-title::after {
-      content: ''; display: inline-block; width: var(--icon-size); height: var(--icon-size); margin-inline-start: var(--space-xs);
-      vertical-align: -0.2em; background: #2e9e6a;
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
-              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+    .icon-btn.eat-btn.eaten, .hero-meal-buttons .btn.eat-btn.eaten {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
     }
+    .hero-meal-buttons .btn.hero-eat { white-space: nowrap; }
 
-    .meal-row {
+    .meal-row-title {
+      font-size: var(--text-md);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-rule);
+    }
+    .meal-row-meta { font-size: var(--text-sm); color: var(--text-muted); }
+    .meal-row.empty {
       display: flex;
       align-items: center;
-      gap: var(--space-md);
-      padding: var(--space-md);
+      justify-content: space-between;
+      gap: var(--space-sm);
       width: 100%;
+      min-height: 54px;
+      padding: 6px 14px 6px 8px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       color: var(--text);
       text-align: right;
     }
-    .meal-row-thumb { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: var(--card-bg); }
-    .meal-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
-    .meal-row-label { font-size: var(--text-sm); font-weight: 700; color: var(--primary-text); }
-    .meal-row-title { font-size: var(--text-base); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .meal-row-meta { font-size: var(--text-sm); color: var(--text-muted); }
-    .meal-row.empty {
-      background: transparent;
-      border: 1px dashed var(--slot-empty-border);
-      padding: var(--space-md) var(--space-lg);
-      justify-content: space-between;
-    }
     .meal-row.empty:hover { border-color: var(--primary-text); }
-    .meal-row.empty .meal-row-label { color: var(--text-muted); font-size: var(--text-sm); }
-    .meal-row-add { font-size: var(--text-sm); font-weight: 600; color: var(--primary-text); }
+    .meal-row.empty .meal-row-label { color: var(--text-muted); font-size: var(--text-base); font-weight: 500; }
+    .meal-row-add {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
 
     /* Free-text meals ("3 משולשי פיצה האט") — no recipe, no photo */
     .meal-row-icon {
-      width: 60px; height: 60px; border-radius: 12px; flex-shrink: 0;
+      width: 72px; height: 72px; border-radius: var(--radius-sm); flex-shrink: 0;
       background: var(--card-bg); border: 1px solid var(--card-border);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 1.6rem;
+      color: var(--primary-text);
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .slot-thumb.ff-thumb { display: inline-flex; align-items: center; justify-content: center; font-size: 1.3rem; background: var(--card-bg); }
     .meal-row-items { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1610,19 +1850,67 @@
     .ff-busy { font-size: var(--text-base); color: var(--text-muted); padding: var(--space-sm) var(--space-2xs); }
     .ff-error { font-size: var(--text-base); color: var(--danger); line-height: 1.5; }
 
-    /* Chef bar on the daily planner */
+    /* Chef bar on the daily planner (Mochi lives inside #plannerChefBar so week mode hides her too) */
     .chef-bar {
-      display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-sm);
-      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
     }
-    .chef-bar:focus-within { border-color: var(--primary-text); }
-    .chef-bar-icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 18px; background: var(--card-bg); display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
-    .chef-bar-input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font-size: var(--text-base); outline: none; padding: var(--space-sm) var(--space-2xs); }
-    .chef-bar-input::placeholder { color: var(--text-muted); }
+    .mochi-wrap {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mochi-img {
+      width: 64px;
+      height: 64px;
+      display: block;
+      object-fit: contain;
+    }
+    :root[data-theme="dark"] .mochi-wrap {
+      background: #EEF3F0;
+      border-radius: 50%;
+      padding: 6px;
+    }
+    :root[data-theme="dark"] .mochi-img {
+      width: 100%;
+      height: 100%;
+    }
+    .chef-bar-input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--text-base);
+      outline: none;
+      padding: 0 12px;
+    }
+    .chef-bar-input:focus { border-color: var(--primary-text); }
+    .chef-bar-input::placeholder { color: var(--text-muted); opacity: 1; }
     .chef-bar-send {
-      min-height: 40px; padding: 0 var(--space-lg); border-radius: 20px; border: 0; cursor: pointer; flex-shrink: 0;
-      background: var(--tag-active-bg); color: var(--tag-active-text); font-weight: 700; font-size: var(--text-sm);
+      min-height: 44px;
+      min-width: 58px;
+      padding: 0 14px;
+      border-radius: 16px;
+      border: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+      font-size: var(--text-sm);
     }
+    .chef-bar-send:hover { background: var(--primary-hover); }
     .chef-bar-send:disabled { opacity: 0.6; cursor: default; }
     .chef-result { display: flex; flex-direction: column; gap: var(--space-md); }
     .chef-result:empty { display: none; }
@@ -1691,14 +1979,14 @@
     }
     .prep-empty { font-size: var(--text-sm); color: var(--text-muted); width: 100%; }
 
-    /* Buttons: Solid Flat (44px+ Mobile Friendly) */
+    /* Buttons: Flat rounded (44px+ Mobile Friendly) */
     .btn {
       padding: var(--space-md) var(--space-lg);
       min-height: 44px;
-      border-radius: 999px;
+      border-radius: 18px;
       border: 1px solid transparent;
       cursor: pointer;
-      font-weight: 700;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: var(--space-sm);
@@ -1794,7 +2082,7 @@
         align-items: flex-end;
       }
       .modal-content {
-        border-radius: 16px 16px 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
         border-bottom: none;
         max-height: 92vh;
         padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) + env(safe-area-inset-bottom, 0px)) var(--space-lg);
@@ -1835,10 +2123,10 @@
     }
     .form-control {
       width: 100%;
-      min-height: 42px;
+      min-height: 44px;
       padding: var(--space-sm) var(--space-md);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 16px;
       font-size: var(--text-base); /* 16px+: stops iOS from zooming in on focus */
       background: var(--bg);
       color: var(--text);
@@ -1869,16 +2157,25 @@
     .ingredient-row input:nth-child(2) { flex: 1; }
     .ingredient-row input:nth-child(3) { flex: 1; }
 
-    /* Tables (Responsive Scroll Wrapper) */
+    /* Tables (fits 360px/375px cleanly with no horizontal overflow) */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: var(--space-md); min-width: 420px; }
-    th, td { text-align: right; padding: var(--space-md) var(--space-sm); border-bottom: 1px solid var(--border); font-size: var(--text-sm); color: var(--text); }
-    th { color: var(--text-muted); font-weight: 700; background: var(--card-bg); }
-    .status-badge { padding: var(--space-xs) var(--space-sm); border-radius: 6px; font-size: var(--text-sm); font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; margin-top: var(--space-md); }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: var(--text-sm); color: var(--text); vertical-align: middle; }
+    th { color: var(--text-muted); font-weight: 600; background: var(--card-bg); }
+    .pantry-table { table-layout: fixed; width: 100%; }
+    .pantry-table td:first-child { overflow-wrap: anywhere; word-break: break-word; }
+    .pantry-table th:nth-child(2), .pantry-table td:nth-child(2) { width: 52px; text-align: center; }
+    .pantry-table th:nth-child(3), .pantry-table td:nth-child(3) { width: 112px; }
+    @media (max-width: 520px) {
+      .pantry-table th:nth-child(4),
+      .pantry-table td:nth-child(4) { display: none; }
+      .pantry-table th, .pantry-table td { padding: 10px 6px; }
+    }
+    .status-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
     .status-in_pantry { background: var(--olive-bg); color: var(--olive-text); border-color: var(--olive-border); }
     .status-missing { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
     .status-grocery { background: var(--card-bg); color: var(--text); border-color: var(--card-border); }
@@ -1895,43 +2192,38 @@
     }
 
     /* =========================================================
-       BOTTOM NAVIGATION BAR (SOLID OPAQUE WARM DARK, MOBILE FIRST)
+       BOTTOM NAVIGATION BAR (DOCKED FULL-WIDTH, WHITE + HAIRLINE)
        ========================================================= */
-    /* Floating rounded bar (Wool design) */
     .bottom-nav {
       position: fixed;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-      left: 14px;
-      right: 14px;
-      max-width: 560px;
-      margin: 0 auto;
-      height: 68px;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
       background: var(--nav-bg);
-      border: 1px solid var(--nav-border);
-      border-radius: 34px;
-      display: flex;
-      align-items: stretch;
-      justify-content: space-around;
+      border-top: 1px solid var(--nav-border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
       z-index: 1500;
-      padding: 0 var(--space-sm);
-      overflow: hidden;
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
     }
     .bottom-nav-item {
-      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: var(--space-xs);
+      gap: 2px;
+      min-height: 44px;
       background: transparent;
       border: none;
-      border-top: 0;
+      border-radius: var(--radius-sm);
       color: var(--nav-text);
       cursor: pointer;
-      padding: var(--space-sm) var(--space-2xs);
+      padding: 4px 2px;
       text-decoration: none;
       user-select: none;
-      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: color 0.15s ease, background 0.15s ease;
       min-width: 0;
     }
     .bottom-nav-item:active {
@@ -1939,15 +2231,15 @@
     }
     .bottom-nav-item:focus-visible {
       outline-color: var(--nav-active-text);
-      outline-offset: -4px;
-      border-radius: 24px;
+      outline-offset: -3px;
+      border-radius: var(--radius-sm);
     }
     .bottom-nav-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
     }
     .bottom-nav-icon svg {
       stroke: currentColor;
@@ -1958,7 +2250,7 @@
     }
     .bottom-nav-label {
       font-size: var(--text-sm);
-      font-weight: 700;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1980,19 +2272,8 @@
         display: none;
       }
       body {
-        padding: var(--gutter) var(--gutter) calc(var(--bottom-nav-height) + var(--space-xl) + env(safe-area-inset-bottom, 0px)) var(--gutter);
+        padding: 0 var(--gutter) calc(var(--bottom-nav-height) + var(--space-xl) + env(safe-area-inset-bottom, 0px)) var(--gutter);
       }
-      header {
-        padding: var(--space-md) var(--space-lg);
-      }
-      .app-title-group p {
-        display: none;
-      }
-      .knit-band { margin-bottom: var(--space-xs); }
-    }
-    @media (max-width: 520px) {
-      /* Not enough room next to the title on phones */
-      header .badge-mint { display: none; }
     }
     /* Toast notifications (save confirmations etc.) */
     .toast-stack {
@@ -2017,8 +2298,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-inline-start: 4px solid var(--primary);
-      border-radius: var(--radius-md, 12px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border-radius: var(--radius-sm);
       font-size: var(--text-base);
       font-weight: 600;
       pointer-events: auto;
@@ -2056,12 +2336,13 @@
     .search-row .search-input { min-width: 0; }
     .smart-search-btn {
       flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
-      min-height: 52px; min-width: 52px; padding: 0 var(--space-lg); border: 0; border-radius: 999px; cursor: pointer;
-      background: var(--tag-active-bg); color: var(--tag-active-text); font-size: var(--text-sm); font-weight: 700;
+      min-height: 48px; min-width: 48px; padding: 0 var(--space-lg); border: 1px solid var(--primary-border); border-radius: 16px; cursor: pointer;
+      background: var(--primary-soft); color: var(--primary-text); font-size: var(--text-sm); font-weight: 600;
     }
+    .smart-search-btn:hover { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
     .smart-search-btn:disabled { opacity: 0.6; cursor: default; }
     @media (max-width: 420px) {
-      .smart-search-btn { padding: 0; width: 52px; }
+      .smart-search-btn { padding: 0; width: 48px; }
       .smart-search-btn span { display: none; }
     }
     .smart-note {
@@ -2071,47 +2352,48 @@
     }
     .smart-note svg.icon { color: var(--tip-icon); margin-top: 2px; }
     .smart-note-text { flex: 1; min-width: 0; }
-    .smart-note .link-btn { padding: 0 var(--space-2xs); font-size: var(--text-sm); }
+    .smart-note .link-btn { padding: 0 var(--space-2xs); min-height: 36px; font-size: var(--text-sm); }
     .tag-chip.removable { padding-inline-end: var(--space-md); }
     .tag-chip.removable svg.icon { width: 14px; height: 14px; opacity: 0.75; }
 
     .finder-home { display: flex; flex-direction: column; gap: var(--space-xl); margin-top: var(--space-md); }
-    .finder-section { display: flex; flex-direction: column; gap: var(--space-md); }
+    .finder-section { display: flex; flex-direction: column; gap: var(--space-sm); }
     .finder-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); }
-    .finder-section-title { font-size: var(--text-md); font-weight: 700; color: var(--text); }
-    .finder-section-head .link-btn { padding: var(--space-xs) var(--space-2xs); font-size: var(--text-sm); }
+    .finder-section-title { font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); }
+    .finder-section-head .link-btn { padding: var(--space-xs) var(--space-2xs); min-height: 44px; font-size: var(--text-sm); }
 
-    .recent-row { display: flex; gap: var(--space-md); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-2xs); margin: 0 calc(-1 * var(--space-2xs)); padding-inline: var(--space-2xs); }
+    .recent-row { display: flex; gap: var(--space-sm); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-2xs); margin: 0 calc(-1 * var(--space-2xs)); padding-inline: var(--space-2xs); }
     .recent-row::-webkit-scrollbar { display: none; }
     .recent-card {
-      flex: 0 0 148px; display: flex; flex-direction: column; gap: var(--space-xs); text-align: right;
-      background: none; border: 0; padding: 0; cursor: pointer; color: var(--text);
+      flex: 0 0 138px; display: flex; flex-direction: column; gap: 6px; text-align: right;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; cursor: pointer; color: var(--text);
     }
-    .recent-card img { width: 148px; height: 104px; object-fit: cover; border-radius: var(--radius-sm); background: var(--card-bg); border: 1px solid var(--border); }
-    .recent-card-title { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .recent-card:hover { border-color: var(--primary-text); }
+    .recent-card img { width: 100%; height: 84px; object-fit: cover; border-radius: 10px; background: var(--card-bg); display: block; }
+    .recent-card-title { font-size: var(--text-sm); font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .recent-card-when { font-size: var(--text-xs); color: var(--text-muted); }
 
-    .category-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
-    @media (min-width: 640px) { .category-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (min-width: 1000px) { .category-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    /* Categories: tidy 2-column slim flat cards with small tinted marker, wrapping names */
+    .category-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+    @media (min-width: 720px) { .category-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .category-tile {
-      display: flex; flex-direction: column; gap: var(--space-sm); padding: 0; border: 0; background: none;
-      cursor: pointer; text-align: right; color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 54px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); cursor: pointer; text-align: right; color: var(--text); min-width: 0;
     }
-    .tile-collage {
-      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr; gap: 3px;
-      aspect-ratio: 1 / 1; width: 100%; border-radius: var(--radius-md); overflow: hidden; background: var(--card-bg);
-      border: 1px solid var(--border);
+    .category-tile:hover { border-color: var(--primary-text); background: var(--card-bg); }
+    @media (max-width: 719px) {
+      .category-tile:last-child:nth-child(odd) { grid-column: span 2; }
     }
-    .tile-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tile-collage img:first-child { grid-column: 1 / -1; }
-    .tile-collage.one img:first-child { grid-row: 1 / -1; }
-    .tile-collage.two img:nth-child(2) { grid-column: 1 / -1; }
-    .tile-collage.empty { display: flex; align-items: center; justify-content: center; color: var(--primary-text); }
-    .tile-collage.empty svg.icon { width: 36px; height: 36px; stroke-width: 1.6; }
-    .category-tile:hover .tile-collage { border-color: var(--primary-text); }
-    .tile-name { font-size: var(--text-base); font-weight: 700; line-height: 1.3; padding: 0 var(--space-2xs); }
-    .tile-count { font-size: var(--text-sm); color: var(--text-muted); padding: 0 var(--space-2xs); margin-top: calc(-1 * var(--space-sm)); }
+    .cat-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .cat-marker {
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--cat-sage-bg); color: var(--cat-sage-ink);
+    }
+    .cat-marker svg.icon { width: 16px; height: 16px; }
+    .tile-name { font-size: var(--text-sm); font-weight: 500; line-height: 1.25; white-space: normal; min-width: 0; color: var(--text); }
+    .tile-count { font-size: var(--text-sm); color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
     .category-tile.is-empty .tile-name { color: var(--text-muted); }
 
     .finder-banner {
@@ -2178,23 +2460,141 @@
     .settings-link:hover { border-color: var(--primary-text); }
 
     /* =========================================================
-       RECIPE VIEW: servings, "start cooking", numbered steps
+       RECIPE VIEW: one big recipe card ("מהמטבח שלי", red rule, ruled ingredients)
        ========================================================= */
-    .detail-cook-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-lg); }
-    .detail-cook-btn { min-height: 50px; padding-inline: var(--space-xl); font-size: var(--text-base); flex: 1 1 200px; }
-    .servings-stepper { display: inline-flex; align-items: center; gap: var(--space-sm); }
+    .detail-card {
+      max-width: 650px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+      border-bottom: 2px solid var(--card-rule);
+    }
+    .detail-hand {
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+      line-height: 1.15;
+      color: var(--primary-text);
+      margin-bottom: 2px;
+    }
+    #detailTitle {
+      font-size: var(--text-xl);
+      line-height: 1.2;
+      color: var(--text);
+    }
+    #detailSubtitle {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+    .detail-scroll {
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      padding-inline-end: 2px;
+      margin-bottom: var(--space-md);
+    }
+    .detail-photo-wrap {
+      position: relative;
+      margin-bottom: var(--space-md);
+    }
+    #detailImg {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .detail-desc {
+      color: var(--text-muted);
+      font-size: var(--text-base);
+      line-height: 1.55;
+      margin-bottom: var(--space-md);
+    }
+    .detail-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 10px 12px;
+      margin-bottom: var(--space-md);
+      background: var(--card-bg);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      color: var(--text);
+    }
+    .detail-facts span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .detail-cook-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-lg); }
+    .detail-cook-btn { min-height: 48px; padding-inline: var(--space-xl); font-size: var(--text-base); flex: 1 1 180px; }
+    .servings-stepper { display: inline-flex; align-items: center; gap: var(--space-xs); }
     .servings-stepper span { min-width: 72px; text-align: center; font-weight: 700; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
     .round-btn {
-      width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
     }
     .round-btn:hover { background: var(--card-bg); }
     .round-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Ruled ingredient lines: one --card-line rule under each item (aligns cleanly even when wrapped) */
+    .detail-section { margin-bottom: var(--space-lg); }
+    .detail-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-xs); }
+    .detail-ingredients {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--card-line);
+    }
+    .detail-ingredients li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      min-height: 46px;
+      padding: 4px 2px;
+      border-bottom: 1px solid var(--card-line);
+      font-size: var(--text-base);
+      line-height: 1.5;
+    }
+    .detail-ingredients input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .detail-ingredients label {
+      cursor: pointer;
+      flex: 1;
+      padding: 8px 0;
+      user-select: none;
+    }
+    .detail-ingredients input:checked + label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .detail-ingredients .detail-ing-empty {
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      border-bottom: 0;
+    }
+
     .detail-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-md); max-width: 68ch; counter-reset: step; }
     .detail-steps li { display: flex; gap: var(--space-md); align-items: flex-start; line-height: 1.7; font-size: var(--text-base); }
     .detail-steps li::before {
-      counter-increment: step; content: counter(step); flex-shrink: 0; width: 30px; height: 30px; border-radius: 15px; margin-top: 1px;
-      background: var(--card-bg); border: 1px solid var(--border); color: var(--text-muted);
+      counter-increment: step; content: counter(step); flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; margin-top: 2px;
+      background: var(--primary-soft); color: var(--primary-text);
       display: inline-flex; align-items: center; justify-content: center; font-size: var(--text-sm); font-weight: 700;
     }
     .detail-steps b { font-weight: 700; }
@@ -2202,11 +2602,37 @@
     .step-timer-chip {
       display: inline-flex; align-items: center; gap: var(--space-2xs); vertical-align: baseline;
       padding: 0 var(--space-sm); margin: 0 var(--space-2xs); border-radius: 999px; min-height: 28px;
-      border: 1px solid var(--border); background: var(--card-bg); color: var(--primary-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+      border: 1px solid var(--primary-border); background: var(--primary-soft); color: var(--primary-text); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer;
     }
     .step-timer-chip svg.icon { width: 14px; height: 14px; }
     .tidy-steps { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-md); font-size: var(--text-sm); color: var(--text-muted); }
     .tidy-steps .link-btn { padding: var(--space-xs) 0; font-size: var(--text-sm); display: inline-flex; gap: var(--space-xs); align-items: center; }
+
+    /* Single-row recipe view footer: primary assign + 3 icon buttons (delete last and quiet) */
+    .detail-footer {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border-top: 1px solid var(--border);
+      padding-top: var(--space-md);
+      flex-shrink: 0;
+    }
+    .detail-footer .btn-primary {
+      flex: 1;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+    .detail-footer .icon-btn.quiet-danger {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .detail-footer .icon-btn.quiet-danger:hover,
+    .detail-footer .icon-btn.quiet-danger:focus-visible {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
 
     /* =========================================================
        COOKING MODE (full screen, one step at a time)
@@ -2298,11 +2724,11 @@
       position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%); z-index: 3100;
       width: min(480px, calc(100vw - 24px)); display: flex; align-items: center; gap: var(--space-md);
       padding: var(--space-md) var(--space-lg); border-radius: var(--radius-md);
-      background: var(--danger); color: #fff; font-size: var(--text-base); font-weight: 700;
+      background: var(--danger-solid); color: var(--danger-on); font-size: var(--text-base); font-weight: 700;
     }
     .cook-alarm[hidden] { display: none; }
     .cook-alarm-text { flex: 1; min-width: 0; }
-    .cook-alarm-stop { min-height: 44px; padding: 0 var(--space-lg); border-radius: 22px; border: 0; background: #fff; color: var(--danger); font-weight: 700; font-size: var(--text-sm); cursor: pointer; }
+    .cook-alarm-stop { min-height: 44px; padding: 0 var(--space-lg); border-radius: 16px; border: 0; background: var(--danger-on); color: var(--danger-solid); font-weight: 700; font-size: var(--text-sm); cursor: pointer; }
     .cook-timer-pill {
       position: fixed; z-index: 1600; left: 50%; transform: translateX(-50%);
       bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 10px);
@@ -2436,28 +2862,15 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
   </svg>
-  <svg class="knit-band" aria-hidden="true" focusable="false">
-    <defs>
-      <pattern id="knitPattern" width="20" height="12" patternUnits="userSpaceOnUse">
-        <path d="M2 2l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#knitPattern)"/>
-  </svg>
   <div class="container">
     <header>
       <div class="app-brand">
-        <img src="icons/icon.svg" alt="MY RECIPES" class="app-brand-icon">
-        <div class="app-title-group">
-          <h1>MY RECIPES</h1>
-          <p>התפריט, המתכונים והמזווה שלך במקום אחד</p>
-        </div>
+        <h1>MY RECIPES</h1>
       </div>
-      <div style="display: flex; gap: var(--space-sm); align-items: center;">
-        <button id="btnInstallApp" class="btn btn-primary btn-sm" style="display: none; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm);" onclick="triggerPwaInstall()">
-          <svg class=icon aria-hidden=true><use href=#i-download></use></svg> התקנה למסך הבית
+      <div class="header-actions">
+        <button type="button" id="btnInstallApp" class="theme-toggle" style="display: none;" onclick="triggerPwaInstall()" aria-label="התקנה למסך הבית" title="התקנה למסך הבית">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
         </button>
-        <span class="badge badge-mint"><svg class=icon aria-hidden=true><use href=#i-check></use></svg> ענן מסונכרן</span>
         <button type="button" id="aiLimitIndicator" class="theme-toggle ai-limit-indicator" hidden onclick="toggleApiKeyModal()">
           <svg class="icon" aria-hidden="true"><use href="#i-gauge"></use></svg>
         </button>
@@ -2482,16 +2895,28 @@
     <!-- 1. WEEKLY MEAL PREP TAB -->
     <section id="tab-planner" class="tab-content">
       <div class="planner-wrap">
-        <!-- Planner header: date and title -->
+        <!-- Planner header: greeting + date on the right, + new recipe on the left -->
         <div class="planner-head">
-          <div>
+          <div class="planner-head-text">
             <h2 id="plannerGreeting" class="planner-title">שבוע נעים</h2>
             <p id="plannerTodayLabel" class="planner-date"></p>
           </div>
+          <button type="button" class="btn btn-primary planner-new-btn" onclick="openAddRecipeModal()">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> מתכון חדש
+          </button>
         </div>
 
-        <!-- Food fact of the day (dismissible until tomorrow) -->
-        <div id="plannerFact"></div>
+        <!-- Chef bar with Mochi inside #plannerChefBar so week mode hides both together -->
+        <form id="plannerChefBar" class="chef-bar" onsubmit="event.preventDefault(); sendPlannerChef();">
+          <span class="mochi-wrap" aria-hidden="true">
+            <img src="icons/mochi.svg" alt="" class="mochi-img" width="64" height="64">
+          </span>
+          <input type="text" id="plannerChefInput" class="chef-bar-input" autocomplete="off" enterkeyhint="send"
+                 aria-label="ספרי לשף מה אכלת, או שאלי מה לאכול"
+                 placeholder="מה אכלת?">
+          <button type="submit" id="plannerChefSend" class="chef-bar-send">שליחה</button>
+        </form>
+        <div id="plannerChefResult" class="chef-result" aria-live="polite"></div>
 
         <!-- Week strip (Sunday → Saturday) -->
         <div id="plannerWeekStrip" class="week-strip" role="tablist" aria-label="ימי השבוע"></div>
@@ -2499,22 +2924,16 @@
         <!-- Selected day (or whole week) -->
         <section class="planner-section">
           <div class="planner-section-head">
-            <h2 id="plannerDayHeading" class="planner-section-title">היום</h2>
+            <div class="planner-day-title-grp">
+              <h2 id="plannerDayHeading" class="planner-section-title">היום</h2>
+              <span id="plannerDayCount" class="planner-day-count"></span>
+            </div>
             <div class="planner-head-actions">
               <button type="button" id="plannerResetWeek" class="link-btn" onclick="resetWeekPlan(this)">איפוס השבוע</button>
               <button type="button" id="plannerViewToggle" class="link-btn" onclick="togglePlannerView()">לכל השבוע</button>
             </div>
           </div>
-          <!-- Chef bar: log what you ate in free text, or ask what to eat -->
-          <form id="plannerChefBar" class="chef-bar" onsubmit="event.preventDefault(); sendPlannerChef();">
-            <span class="chef-bar-icon" aria-hidden="true"><svg class=icon aria-hidden=true><use href=#i-sparkles></use></svg></span>
-            <input type="text" id="plannerChefInput" class="chef-bar-input" autocomplete="off" enterkeyhint="send"
-                   aria-label="ספרי לשף מה אכלת, או שאלי מה לאכול"
-                   placeholder="ספרי לשף: ״בצהריים אכלתי 2 טוסטים״ או ״מה לאכול בערב?״">
-            <button type="submit" id="plannerChefSend" class="chef-bar-send">שליחה</button>
-          </form>
-          <div id="plannerChefResult" class="chef-result" aria-live="polite"></div>
-          <div id="plannerDayTotals" class="planner-day-totals"></div>
+          <div id="plannerDayTotals" class="planner-day-totals" aria-label="סיכום יומי"></div>
           <div id="plannerDayView" class="planner-day-view"></div>
           <div id="weeklyPlannerDaysGrid" class="planner-days-grid" style="display: none;"></div>
         </section>
@@ -2541,6 +2960,9 @@
             <!-- Populated by JS -->
           </div>
         </section>
+
+        <!-- Food fact of the day (dismissible until tomorrow), last on the page -->
+        <div id="plannerFact"></div>
       </div>
     </section>
 
@@ -2703,7 +3125,7 @@
           </div>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="pantry-table">
             <thead>
               <tr>
                 <th>מצרך</th>
@@ -3010,26 +3432,27 @@
   </div>
 
 
-  <!-- MODAL: RECIPE DETAILS -->
+  <!-- MODAL: RECIPE DETAILS (one big index card from a recipe box) -->
   <div id="recipeDetailsModal" class="modal-overlay">
-    <div class="modal-content" style="max-width: 650px; max-height: 90vh; display: flex; flex-direction: column;">
-      <div class="modal-header" style="align-items: flex-start;">
-        <div>
-          <h2 id="detailTitle" style="font-size: var(--text-xl); line-height: 1.2; color: var(--text); margin-bottom: var(--space-xs);"></h2>
-          <div id="detailSubtitle" style="font-size: var(--text-sm); color: var(--text-muted); font-weight: 600;"></div>
+    <div class="modal-content detail-card">
+      <div class="detail-header">
+        <div style="min-width: 0; flex: 1;">
+          <p class="detail-hand" aria-hidden="true">מהמטבח שלי</p>
+          <h2 id="detailTitle"></h2>
+          <div id="detailSubtitle"></div>
         </div>
         <button class="close-btn" onclick="closeRecipeDetailsModal()" aria-label="סגירה"><svg class=icon aria-hidden=true><use href=#i-x></use></svg></button>
       </div>
 
-      <div style="overflow-y: auto; padding-right: var(--space-sm); margin-bottom: var(--space-lg); flex-grow: 1;">
-        <div style="position: relative; margin-bottom: var(--space-lg);">
-          <img id="detailImg" src="" alt="" style="width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--border); display: block;">
+      <div class="detail-scroll">
+        <div class="detail-photo-wrap">
+          <img id="detailImg" src="" alt="">
           <button type="button" class="btn btn-sm photo-change-btn" onclick="openImageModal()"><svg class=icon aria-hidden=true><use href=#i-camera></use></svg> שינוי תמונה</button>
         </div>
-        
-        <p id="detailDesc" style="color: var(--text); font-size: var(--text-base); line-height: 1.5; margin-bottom: var(--space-lg); background: var(--card-bg); padding: var(--space-md) var(--space-lg); border-radius: var(--radius-sm); border: 1px solid var(--border);"></p>
-        
-        <div class="recipe-meta" style="margin-bottom: var(--space-lg); font-size: var(--text-sm);">
+
+        <p id="detailDesc" class="detail-desc"></p>
+
+        <div class="detail-facts">
           <span id="detailTime"></span>
           <span id="detailCalories"></span>
           <span id="detailProtein"></span>
@@ -3045,16 +3468,16 @@
           </button>
         </div>
 
-        <div style="margin-bottom: var(--space-lg);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
-            <h3 class="sub-title"><svg class=icon aria-hidden=true><use href=#i-clipboard-list></use></svg> מצרכים נדרשים</h3>
-            <span style="font-size: var(--text-sm); color: var(--text-muted);">(סמני מצרכים שקיימים או חסרים)</span>
+        <div class="detail-section">
+          <div class="detail-section-head">
+            <h3 class="sub-title"><svg class=icon aria-hidden=true><use href=#i-clipboard-list></use></svg> מצרכים</h3>
+            <span style="font-size: var(--text-xs); color: var(--text-muted);">לסימון תוך כדי הכנה</span>
           </div>
-          <ul id="detailIngredientsList" style="list-style: none; padding: 0; display: grid; gap: var(--space-sm);"></ul>
+          <ul id="detailIngredientsList" class="detail-ingredients"></ul>
         </div>
 
-        <div style="margin-bottom: var(--space-lg);">
-          <div id="detailTip" style="margin-bottom: var(--space-lg); max-width: 68ch;"></div>
+        <div class="detail-section">
+          <div id="detailTip" style="margin-bottom: var(--space-md); max-width: 68ch;"></div>
           <h3 class="sub-title" style="margin-bottom: var(--space-sm);"><svg class=icon aria-hidden=true><use href=#i-chef-hat></use></svg> אופן ההכנה</h3>
           <ol id="detailInstructions" class="detail-steps"></ol>
           <div id="detailTidySteps"></div>
@@ -3064,21 +3487,17 @@
           <div id="detailTags" class="tag-cloud"></div>
         </div>
 
-        <div style="margin-bottom: var(--space-md);">
-          <div style="font-size: var(--text-sm); font-weight: 700; color: var(--text-muted); margin-bottom: var(--space-sm);"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> קטגוריות (לחיצה מוסיפה או מסירה):</div>
+        <div style="margin-bottom: var(--space-xs);">
+          <div style="font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); margin-bottom: var(--space-sm);"><svg class=icon aria-hidden=true><use href=#i-folder></use></svg> קטגוריות (לחיצה מוסיפה או מסירה):</div>
           <div id="detailCategoryChips" class="tag-cloud"></div>
         </div>
       </div>
 
-      <div style="display: flex; justify-content: space-between; gap: var(--space-sm); border-top: 1px solid var(--border); padding-top: var(--space-lg); flex-wrap: wrap;">
-        <div style="display: flex; gap: var(--space-sm);">
-          <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger-border);" onclick="deleteCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-trash-2></use></svg> מחיקה</button>
-          <button class="btn btn-outline" onclick="editCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-pencil></use></svg> עריכה</button>
-        </div>
-        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
-          <button class="btn btn-outline" onclick="quickAddCurrentRecipeToListi()"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg> הוספה לרשימת הקניות</button>
-          <button class="btn btn-primary" onclick="quickAssignCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שיבוץ בתפריט</button>
-        </div>
+      <div class="detail-footer">
+        <button type="button" class="btn btn-primary" onclick="quickAssignCurrentRecipe()"><svg class=icon aria-hidden=true><use href=#i-calendar-plus></use></svg> שיבוץ בתפריט</button>
+        <button type="button" class="icon-btn" onclick="quickAddCurrentRecipeToListi()" aria-label="הוספה לרשימת הקניות" title="הוספה לרשימת הקניות"><svg class=icon aria-hidden=true><use href=#i-shopping-cart></use></svg></button>
+        <button type="button" class="icon-btn" onclick="editCurrentRecipe()" aria-label="עריכת המתכון" title="עריכה"><svg class=icon aria-hidden=true><use href=#i-pencil></use></svg></button>
+        <button type="button" class="icon-btn quiet-danger" onclick="deleteCurrentRecipe()" aria-label="מחיקת המתכון" title="מחיקה"><svg class=icon aria-hidden=true><use href=#i-trash-2></use></svg></button>
       </div>
     </div>
   </div>
@@ -4214,23 +4633,34 @@
     }
 
     // ---------------------------------------------------------
-    // Generated picture tiles: a soft color per recipe (from its name) + an icon for the
-    // kind of dish, so no two recipes look identical when there is no real photo.
+    // Category / meal tones (five calm tints) + flat filled food drawings.
+    // Canvas is 400x300 with every illustration centered in x:110..290, y:60..240
+    // so object-fit: cover never crops any dish in 1:1, 3:2 or 2:1 containers.
     // ---------------------------------------------------------
-    const TILE_COLORS = ['#E3D3BF', '#D7C2AE', '#C9D1BC', '#C5CEDA', '#D9CFC0', '#DDC4AE', '#CEC6D3', '#D5CFB2', '#CDBFB3'];
-    const TILE_ICONS = [
-      { kw: ['סלמון', 'דג', 'טונה', 'אמנון', 'לברק', 'בקלה', 'דניס'], svg: '<path d="M90 150c40-50 120-50 160 0-40 50-120 50-160 0z"/><path d="M250 150l50-35v70z"/><circle cx="125" cy="140" r="7" fill="#2E2A27"/>' },
-      { kw: ['גלידה', 'קרימי', 'סורבה'], svg: '<path d="M150 150h100l-50 110z"/><path d="M150 150a50 50 0 0 1 100 0"/><path d="M165 112a35 35 0 0 1 70 0"/>' },
-      { kw: ['ברד', 'סלאשי', 'שייק', 'משקה', 'סמוזי', 'לימונדה'], svg: '<path d="M140 110h120l-15 150h-90z"/><path d="M215 110l25-60h30"/><path d="M146 160h108"/>' },
-      { kw: ['ביצ', 'שקשוקה', 'חביתה', 'חביתת', 'פריטטה'], svg: '<path d="M200 70c45 0 75 70 75 115a75 75 0 0 1-150 0c0-45 30-115 75-115z"/><circle cx="200" cy="190" r="28" fill="#2E2A27" fill-opacity="0.35"/>' },
-      { kw: ['עוג', 'קינוח', 'מאפין', 'בראוני', 'פנקייק', 'עוגיות'], svg: '<path d="M110 200l180-70v110H110z"/><path d="M110 200h180"/><path d="M200 165v-55"/><circle cx="200" cy="100" r="10"/>' },
-      { kw: ['לחם', 'טוסט', 'פיתה', 'כוסמין', 'לחמני', 'מחמצת', 'בייגל'], svg: '<path d="M115 230v-70a85 55 0 0 1 170 0v70z"/><path d="M160 135l20 35M200 125l20 35M240 135l20 35"/>' },
-      { kw: ['טחינה', 'ממרח', 'רוטב', 'פסטו', 'מטבל', 'קונפי', 'ריבה'], svg: '<path d="M140 120h120v130a20 20 0 0 1-20 20h-80a20 20 0 0 1-20-20z"/><path d="M130 95h140v25H130z"/><path d="M160 175h80"/>' },
-      { kw: ['סלט', 'ירקות', 'ברוקולי', 'קייל', 'תרד', 'עלים'], svg: '<path d="M200 260c-70-30-90-110-30-180 60 70 40 150 30 180z"/><path d="M200 260c10-60 0-110-30-180"/>' },
-      { kw: ['פסטה', 'ספגטי', 'טוקבוקי', 'נודלס', 'אורז', 'קינואה', 'פתיתים'], svg: '<path d="M100 170h200a100 70 0 0 1-200 0z"/><path d="M230 60l-40 110M265 70l-55 100"/>' },
-      { kw: ['מרק', 'עדשים', 'תבשיל', 'קדרה', 'חומוס', 'שעועית'], svg: '<path d="M95 160h210"/><path d="M105 160a95 80 0 0 0 190 0"/><path d="M165 135c-10-15 10-25 0-40M200 135c-10-15 10-25 0-40M235 135c-10-15 10-25 0-40"/>' }
-    ];
-    const TILE_DEFAULT_ICON = '<circle cx="200" cy="160" r="85"/><circle cx="200" cy="160" r="55"/><path d="M315 80v160M300 80v45a15 15 0 0 0 30 0V80"/>';
+    const TONE_NAMES = ['lemon', 'tomato', 'sage', 'aub', 'blue'];
+    const TILE_TONE_BG = {
+      lemon: '#F2EBC2',
+      tomato: '#EEDAD4',
+      sage: '#DCE8DF',
+      aub: '#E5DFEC',
+      blue: '#DCE6EE'
+    };
+    const LABEL_TONE_MAP = {
+      'בוקר': 'lemon',
+      'ביניים בוקר': 'sage',
+      'צהריים': 'tomato',
+      'ביניים אחה"צ': 'blue',
+      'ארוחת ערב': 'aub',
+      'ארוחות בוקר': 'lemon',
+      'מנות עיקריות': 'tomato',
+      'מרקים': 'aub',
+      'תוספות': 'sage',
+      'לחמים ומאפים': 'lemon',
+      'קינוחים': 'blue',
+      'נשנושים': 'sage',
+      'שייקים ומשקאות': 'blue',
+      'רטבים וממרחים': 'tomato'
+    };
 
     function tileHash(str) {
       let h = 0;
@@ -4239,21 +4669,140 @@
       return Math.abs(h);
     }
 
+    function categoryTone(label) {
+      const key = String(label || '').trim();
+      if (LABEL_TONE_MAP[key]) return LABEL_TONE_MAP[key];
+      return TONE_NAMES[tileHash(key) % TONE_NAMES.length];
+    }
+
+    const TILE_COLORS = Object.values(TILE_TONE_BG);
+    const TILE_ICONS = [
+      {
+        // Salmon fillet with skin band, pale marbling stripes & zucchini slice
+        kw: ['סלמון', 'דג', 'טונה', 'אמנון', 'לברק', 'בקלה', 'דניס'],
+        tone: 'tomato',
+        svg: '<circle cx="158" cy="196" r="30" fill="#4A7A59"/><circle cx="158" cy="196" r="22" fill="#DCE8B8"/><circle cx="158" cy="196" r="6" fill="#B6C987"/>'
+          + '<path d="M138 160 L232 94 L270 136 L176 204 Z" fill="#D06F5B"/>'
+          + '<path d="M138 160 L176 204 L162 214 L126 170 Z" fill="#5D6B73"/>'
+          + '<path d="M164 143 L198 184 M186 127 L220 168 M208 111 L242 152 M228 98 L260 136" stroke="#F8DFD8" stroke-width="5" stroke-linecap="round"/>'
+          + '<path d="M236 188 A24 24 0 0 1 276 172 L254 204 Z" fill="#E8C652"/><path d="M242 187 A17 17 0 0 1 270 176 L254 198 Z" fill="#FBF2CC"/>'
+      },
+      {
+        // Vanilla protein ice cream cone with two scoops and berry
+        kw: ['גלידה', 'קרימי', 'סורבה'],
+        tone: 'blue',
+        svg: '<polygon points="168,146 232,146 200,228" fill="#CE9E66"/>'
+          + '<path d="M177 164 L216 192 M223 164 L184 192 M186 196 L210 212" stroke="#AB7B44" stroke-width="3.5" stroke-linecap="round"/>'
+          + '<circle cx="200" cy="130" r="36" fill="#FFFDF6"/><circle cx="200" cy="96" r="25" fill="#FAF6E8"/>'
+          + '<circle cx="186" cy="126" r="2.8" fill="#6D7A82"/><circle cx="212" cy="136" r="2.8" fill="#6D7A82"/><circle cx="202" cy="98" r="2.5" fill="#6D7A82"/>'
+          + '<circle cx="218" cy="78" r="8" fill="#C95B4B"/><path d="M214 70 Q222 64 226 72 Z" fill="#4A7A59"/>'
+      },
+      {
+        // Tall chilled slushi / smoothie glass with straw & citrus wheel
+        kw: ['ברד', 'סלאשי', 'שייק', 'משקה', 'סמוזי', 'לימונדה'],
+        tone: 'blue',
+        svg: '<circle cx="238" cy="104" r="22" fill="#E6C14F"/><circle cx="238" cy="104" r="16" fill="#FBF2CC"/>'
+          + '<line x1="216" y1="68" x2="202" y2="132" stroke="#2F624A" stroke-width="7" stroke-linecap="round"/>'
+          + '<path d="M158 102 H242 L230 220 Q228 228 220 228 H180 Q172 228 170 220 Z" fill="#FFFFFF" fill-opacity="0.88"/>'
+          + '<path d="M164 126 H236 L226 218 H174 Z" fill="#6EA58A"/>'
+          + '<path d="M162 126 Q180 116 200 124 Q220 132 238 124 L236 138 H164 Z" fill="#B9DCC9"/>'
+          + '<rect x="178" y="148" width="18" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.55" transform="rotate(-12 187 157)"/>'
+          + '<rect x="204" y="164" width="16" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.5" transform="rotate(14 212 172)"/>'
+      },
+      {
+        // Frittata / eggs in a dark frying pan with mushrooms, mozzarella & herbs
+        kw: ['ביצ', 'שקשוקה', 'חביתה', 'חביתת', 'פריטטה'],
+        tone: 'lemon',
+        svg: '<rect x="112" y="143" width="46" height="14" rx="7" fill="#3B4540"/><circle cx="122" cy="150" r="3" fill="#F2EBC2"/>'
+          + '<circle cx="216" cy="150" r="64" fill="#3B4540"/><circle cx="216" cy="150" r="52" fill="#E6BC53"/>'
+          + '<path d="M192 126 A16 14 0 0 1 220 126 Z" fill="#8C6E5B"/><rect x="201" y="126" width="10" height="12" rx="2" fill="#EDE4DC"/>'
+          + '<path d="M226 164 A13 11 0 0 1 248 164 Z" fill="#8C6E5B"/><rect x="233" y="164" width="8" height="10" rx="2" fill="#EDE4DC"/>'
+          + '<circle cx="192" cy="168" r="13" fill="#FFFFFF"/><circle cx="240" cy="132" r="11" fill="#FFFFFF"/>'
+          + '<circle cx="216" cy="152" r="4.5" fill="#4A7A59"/><circle cx="182" cy="144" r="4" fill="#4A7A59"/><circle cx="222" cy="182" r="4" fill="#4A7A59"/>'
+      },
+      {
+        // Layered cake slice with cream frosting & berry
+        kw: ['עוג', 'קינוח', 'מאפין', 'בראוני', 'פנקייק', 'עוגיות'],
+        tone: 'aub',
+        svg: '<path d="M138 134 L256 106 L266 134 Z" fill="#FFFDF6"/>'
+          + '<rect x="138" y="134" width="128" height="72" rx="6" fill="#D9A76A"/>'
+          + '<rect x="138" y="156" width="128" height="11" fill="#FFFDF6"/>'
+          + '<rect x="138" y="182" width="128" height="9" fill="#C95B4B"/>'
+          + '<path d="M214 82 C226 82 232 96 226 108 C220 118 208 118 202 108 C196 96 202 82 214 82 Z" fill="#C95B4B"/>'
+          + '<path d="M204 86 L214 76 L224 86 L218 90 L214 84 L210 90 Z" fill="#4A7A59"/>'
+      },
+      {
+        // Scored sourdough loaf with warm golden crust
+        kw: ['לחם', 'טוסט', 'פיתה', 'כוסמין', 'לחמני', 'מחמצת', 'בייגל'],
+        tone: 'lemon',
+        svg: '<path d="M132 194 V152 A68 56 0 0 1 268 152 V194 Q268 206 254 206 H146 Q132 206 132 194 Z" fill="#C88E51"/>'
+          + '<rect x="132" y="186" width="136" height="20" rx="8" fill="#E3BC89"/>'
+          + '<path d="M162 124 L182 152 M194 116 L214 146 M226 124 L244 150" stroke="#F8F1E1" stroke-width="6" stroke-linecap="round"/>'
+      },
+      {
+        // Ceramic bowl of tahini / spread with olive oil swirl & herb leaves
+        kw: ['טחינה', 'ממרח', 'רוטב', 'פסטו', 'מטבל', 'קונפי', 'ריבה'],
+        tone: 'sage',
+        svg: '<path d="M144 148 C150 116 250 116 256 148 Z" fill="#F5EED8"/>'
+          + '<ellipse cx="200" cy="144" rx="34" ry="8" fill="#D4C27A"/>'
+          + '<path d="M196 134 Q182 114 200 108 Q210 120 196 134 Z" fill="#4A7A59"/>'
+          + '<path d="M204 134 Q220 116 226 128 Q214 138 204 134 Z" fill="#63967E"/>'
+          + '<path d="M134 148 H266 C264 198 238 218 200 218 C162 218 136 198 134 148 Z" fill="#3B6E57"/>'
+          + '<rect x="150" y="148" width="100" height="7" fill="#63967E"/>'
+      },
+      {
+        // Fresh bowl of greens, cherry tomatoes & cucumber
+        kw: ['סלט', 'ירקות', 'ברוקולי', 'קייל', 'תרד', 'עלים'],
+        tone: 'sage',
+        svg: '<circle cx="168" cy="134" r="24" fill="#4A7A59"/><circle cx="202" cy="122" r="26" fill="#63967E"/><circle cx="234" cy="136" r="22" fill="#4A7A59"/>'
+          + '<circle cx="178" cy="142" r="12" fill="#C95B4B"/><circle cx="226" cy="140" r="11" fill="#C95B4B"/>'
+          + '<circle cx="202" cy="142" r="14" fill="#4A7A59"/><circle cx="202" cy="142" r="10" fill="#DCE8B8"/>'
+          + '<path d="M134 150 H266 C264 200 238 220 200 220 C162 220 136 200 134 150 Z" fill="#FFFFFF"/>'
+          + '<rect x="148" y="150" width="104" height="7" fill="#3B6E57"/>'
+      },
+      {
+        // Noodle / grain bowl with tomato sauce & chopsticks
+        kw: ['פסטה', 'ספגטי', 'טוקבוקי', 'נודלס', 'אורז', 'קינואה', 'פתיתים'],
+        tone: 'tomato',
+        svg: '<line x1="258" y1="84" x2="210" y2="148" stroke="#7A5B44" stroke-width="6" stroke-linecap="round"/>'
+          + '<line x1="274" y1="96" x2="220" y2="150" stroke="#7A5B44" stroke-width="6" stroke-linecap="round"/>'
+          + '<path d="M148 150 C154 114 246 114 252 150 Z" fill="#E6BE58"/>'
+          + '<circle cx="194" cy="132" r="18" fill="#C85A4B"/>'
+          + '<ellipse cx="212" cy="124" rx="10" ry="5" fill="#4A7A59" transform="rotate(-24 212 124)"/>'
+          + '<path d="M134 150 H266 C264 200 238 220 200 220 C162 220 136 200 134 150 Z" fill="#3B6E57"/>'
+          + '<rect x="150" y="150" width="100" height="7" fill="#63967E"/>'
+      },
+      {
+        // Warm soup bowl with amber broth, cream swirl & gentle steam
+        kw: ['מרק', 'עדשים', 'תבשיל', 'קדרה', 'חומוס', 'שעועית'],
+        tone: 'aub',
+        svg: '<path d="M174 116 Q168 102 176 90 M200 112 Q194 98 202 86 M226 116 Q220 102 228 90" fill="none" stroke="#8C7B9E" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.6"/>'
+          + '<path d="M132 148 H268 C266 198 240 220 200 220 C160 220 134 198 132 148 Z" fill="#FFFFFF"/>'
+          + '<path d="M142 174 H258 L252 186 H148 Z" fill="#6C5582"/>'
+          + '<ellipse cx="200" cy="148" rx="60" ry="16" fill="#D87A44"/>'
+          + '<path d="M176 148 Q200 138 224 148 Q204 156 184 150" fill="none" stroke="#FFFDF6" stroke-width="4" stroke-linecap="round"/>'
+          + '<circle cx="200" cy="146" r="4.5" fill="#4A7A59"/>'
+      }
+    ];
+    const TILE_DEFAULT_ICON = {
+      tone: 'sage',
+      svg: '<circle cx="200" cy="150" r="68" fill="#FFFFFF"/><circle cx="200" cy="150" r="52" fill="#EEF3F0"/>'
+        + '<ellipse cx="182" cy="142" rx="26" ry="18" fill="#D99B58" transform="rotate(-14 182 142)"/>'
+        + '<circle cx="222" cy="134" r="14" fill="#4A7A59"/><circle cx="232" cy="152" r="12" fill="#63967E"/>'
+        + '<circle cx="196" cy="174" r="11" fill="#D06F5B"/><circle cx="216" cy="172" r="9" fill="#E6BC53"/>'
+    };
+
     function recipeTileImage(recipe) {
       const title = String(recipe?.title || '');
       const text = (title + ' ' + (recipe?.description || '') + ' ' + (recipe?.tags || '')).toLowerCase();
-      // The dish name decides the icon first; description/tags only when the name says nothing.
-      const icon = (TILE_ICONS.find(i => i.kw.some(k => title.toLowerCase().includes(k)))
-        || TILE_ICONS.find(i => i.kw.some(k => text.includes(k))) || { svg: TILE_DEFAULT_ICON }).svg;
-      const h = tileHash(title || recipe?.id);
-      const bg = TILE_COLORS[h % TILE_COLORS.length];
-      // Two soft circles in a per-recipe position make tiles with the same color/icon still differ.
-      const cx1 = 40 + (h % 320), cy1 = 30 + ((h >> 4) % 240), cx2 = 40 + ((h >> 8) % 320);
+      // The dish name decides the drawing first; description/tags only when the name says nothing.
+      const match = TILE_ICONS.find(i => i.kw.some(k => title.toLowerCase().includes(k)))
+        || TILE_ICONS.find(i => i.kw.some(k => text.includes(k)))
+        || TILE_DEFAULT_ICON;
+      const bg = TILE_TONE_BG[match.tone] || TILE_TONE_BG.sage;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">`
         + `<rect width="400" height="300" fill="${bg}"/>`
-        + `<circle cx="${cx1}" cy="${cy1}" r="120" fill="#FFFFFF" fill-opacity="0.22"/>`
-        + `<circle cx="${cx2}" cy="270" r="90" fill="#2E2A27" fill-opacity="0.05"/>`
-        + `<g fill="none" stroke="#2E2A27" stroke-opacity="0.6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`
+        + match.svg
         + `</svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
@@ -4524,7 +5073,7 @@
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#1E1B19' : '#EDE6DC');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#161917' : '#F3F6F4');
       const btn = document.getElementById('themeToggle');
       if (btn) {
         const label = theme === 'dark' ? 'מעבר למצב בהיר' : 'מעבר למצב כהה';
@@ -5065,13 +5614,15 @@
 
       carousel.innerHTML = airFryerRecipes.map(r => {
         const img = getSmartRecipeImage(r);
+        const fallbackImg = escapeHtml(recipeTileImage(r));
+        const prepMins = Number(r.prep_time_minutes) || 0;
         return `
         <div class="carousel-card">
-          <img class="carousel-img" src="${escapeHtml(img)}" alt="${escapeHtml(r.title)}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800'">
+          <img class="carousel-img" src="${escapeHtml(img)}" alt="${escapeHtml(r.title)}" onerror="this.onerror=null; this.src='${fallbackImg}'">
           <div class="carousel-body">
             <div class="carousel-title">${escapeHtml(r.title)}</div>
             <div class="carousel-meta">
-              <span><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes} דק'</span>
+              ${prepMins ? `<span><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${prepMins} דק'</span>` : ''}
               <span><svg class=icon aria-hidden=true><use href=#i-flame></use></svg> ${r.calories} קל'</span>
               <span><svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> ${r.protein_grams}g</span>
             </div>
@@ -5147,12 +5698,14 @@
         el.setAttribute('aria-busy', 'true');
         el.setAttribute('aria-label', label);
       };
+      busy('plannerDayTotals', `
+        <div class="day-stat" aria-hidden="true"><div class="skeleton skeleton-line mid"></div><div class="skeleton skeleton-line short"></div></div>
+        <div class="day-stat" aria-hidden="true"><div class="skeleton skeleton-line mid"></div><div class="skeleton skeleton-line short"></div></div>
+        <div class="day-stat" aria-hidden="true"><div class="skeleton skeleton-line mid"></div><div class="skeleton skeleton-line short"></div></div>
+        <div class="day-stat" aria-hidden="true"><div class="skeleton skeleton-line mid"></div><div class="skeleton skeleton-line short"></div></div>`, 'טוענת סיכום יומי');
       busy('plannerDayView', `
-        <div class="skeleton-card" aria-hidden="true">
-          <div class="skeleton skeleton-img"></div>
-          <div class="skeleton skeleton-line title"></div>
-          <div class="skeleton skeleton-line short"></div>
-        </div>
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>
+        <div class="skeleton skeleton-row" aria-hidden="true"></div>
         <div class="skeleton skeleton-row" aria-hidden="true"></div>
         <div class="skeleton skeleton-row" aria-hidden="true"></div>`, 'טוענת את התפריט');
       busy('ninjaAirFryerCarousel', skeletonCardsHtml(2), 'טוענת רעיונות');
@@ -5168,13 +5721,13 @@
 
     const TIP_BULB_ICON = '<svg class="icon" aria-hidden="true"><use href="#i-lightbulb"></use></svg>';
 
-    function tipBubbleHtml(text, { label = 'טיפ', tail = false, onCloseJs = '', closeLabel = 'סגירה' } = {}) {
+    function tipBubbleHtml(text, { label = 'טיפ', onCloseJs = '', closeLabel = 'סגירה' } = {}) {
       if (!text) return '';
       const close = onCloseJs
         ? `<button type="button" class="tip-close" aria-label="${escapeHtml(closeLabel)}" title="${escapeHtml(closeLabel)}" onclick="event.stopPropagation(); ${onCloseJs}"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>`
         : '';
       return `
-        <div class="tip-bubble ${tail ? 'has-tail' : ''}" role="note">
+        <div class="tip-bubble" role="note">
           <span class="tip-icon">${TIP_BULB_ICON}</span>
           <div class="tip-body">
             <span class="tip-label">${escapeHtml(label)}</span>
@@ -5207,7 +5760,7 @@
         return;
       }
       el.innerHTML = tipBubbleHtml(CookingTips.factOfTheDay(), {
-        label: 'ידעת? · העובדה של היום',
+        label: 'ידעת?',
         onCloseJs: 'dismissFactOfDay()',
         closeLabel: 'הסתרת העובדה עד מחר'
       });
@@ -5217,8 +5770,6 @@
       try { localStorage.setItem(FACT_DISMISS_KEY, CookingTips.dayKey()); } catch (e) {}
       renderPlannerFact();
     }
-
-    const PLANNER_FALLBACK_IMG ='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800';
 
     let plannerSelectedDay = new Date().getDay();
     let plannerViewMode = 'day';
@@ -5277,26 +5828,27 @@
     }
 
     /**
-     * Day totals chips: meals planned, then each nutrient (against the daily target when one is set).
+     * Day totals: 4 equal cells (calories, protein, sodium, added sugar) with unknown "?",
+     * partial "+" markers, daily targets and over-target warning tooltips.
      * `meals`: the slot contents (recipes and free-text entries) of one day.
      */
     function dayTotalsHtml(meals, mealCount) {
       const totals = FoodLog.sumNutrients(meals);
       const targets = FoodLog.getTargets();
-      const chips = FoodLog.NUTRIENTS.map(({ key, label, unit }) => {
+      return FoodLog.NUTRIENTS.map(({ key, label, short, unit }) => {
         const value = totals[key];
+        const cellLabel = key === 'calories' ? short : `${short} (${unit})`;
         if (value === null) {
-          return `<span class="totals-chip muted" title="אין נתונים על ${label} במנות האלה. אפשר להשלים בהגדרות ← מעקב תזונה.">${label} ?</span>`;
+          const tip = `אין נתונים על ${label} במנות האלה. אפשר להשלים בהגדרות ← מעקב תזונה.`;
+          return `<div class="day-stat muted" title="${escapeHtml(tip)}"><span class="day-stat-val">?</span><span class="day-stat-label">${escapeHtml(cellLabel)}</span></div>`;
         }
         const partial = totals.missing.includes(key);
         const shown = `${FoodLog.formatValue(key, value)}${partial ? '+' : ''}`;
-        const target = targets[key] ? ` / ${FoodLog.formatValue(key, targets[key])}` : '';
+        const target = targets[key] ? `/ ${FoodLog.formatValue(key, targets[key])}` : '';
         const over = FoodLog.isOverTarget(key, value, targets);
-        const text = key === 'calories' ? `${shown}${target} קל׳` : `${shown}${target} ${unit} ${label}`;
         const title = [partial ? `בחלק מהמנות אין נתונים על ${label}, אז הסכום חלקי` : '', over ? 'מעל היעד היומי' : ''].filter(Boolean).join(' · ');
-        return `<span class="totals-chip${over ? ' over' : ''}"${title ? ` title="${escapeHtml(title)}"` : ''}>${escapeHtml(text)}</span>`;
+        return `<div class="day-stat${over ? ' over' : ''}"${title ? ` title="${escapeHtml(title)}"` : ''}><span class="day-stat-val">${escapeHtml(shown)}</span>${target ? `<span class="day-stat-target">${escapeHtml(target)}</span>` : ''}<span class="day-stat-label">${escapeHtml(cellLabel)}</span></div>`;
       }).join('');
-      return `<span class="totals-chip">${meals.length} מתוך ${mealCount} ארוחות</span>${chips}`;
     }
 
     // =========================================================
@@ -6170,9 +6722,9 @@
         const plannedToday = MEALS.filter(meal => resolveSlotRecipe(DAYS[todayIdx], meal)).length;
         const dateText = new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long' }).format(new Date());
         const countText = plannedToday === 0
-          ? 'עוד לא תוכננו ארוחות להיום'
-          : plannedToday === 1 ? 'ארוחה אחת מתוכננת להיום' : `${plannedToday} ארוחות מתוכננות להיום`;
-        todayLabel.textContent = `${countText} · ${dateText}`;
+          ? 'עוד אין ארוחות'
+          : plannedToday === 1 ? 'ארוחה אחת להיום' : `${plannedToday} ארוחות להיום`;
+        todayLabel.textContent = `${dateText} · ${countText}`;
       }
 
       // Day pills, starting from today: "היום", "מחר", then weekday names
@@ -6201,6 +6753,7 @@
       if (toggleBtn) toggleBtn.textContent = isWeek ? 'תצוגת יום' : 'לכל השבוע';
 
       const heading = document.getElementById('plannerDayHeading');
+      const countBadge = document.getElementById('plannerDayCount');
       const totalsEl = document.getElementById('plannerDayTotals');
       const dayView = document.getElementById('plannerDayView');
       const weekGrid = document.getElementById('weeklyPlannerDaysGrid');
@@ -6212,6 +6765,7 @@
 
       if (isWeek) {
         if (heading) heading.textContent = 'כל השבוע';
+        if (countBadge) countBadge.textContent = '';
         totalsEl.style.display = 'none';
         dayView.style.display = 'none';
         weekGrid.style.display = '';
@@ -6233,10 +6787,12 @@
 
       const filled = MEALS.map(meal => ({ meal, recipe: resolveSlotRecipe(day, meal) }));
       const filledOnly = filled.filter(f => f.recipe);
+      if (countBadge) countBadge.textContent = `${filledOnly.length}/${MEALS.length} ארוחות`;
       totalsEl.innerHTML = dayTotalsHtml(filledOnly.map(f => f.recipe), MEALS.length);
+      doneLoading(totalsEl);
 
       // Hero: today → the meal for the current hour (or the next planned one); other days → lunch, else dinner.
-      // Only real recipes are heroes ("להתחיל לבשל"); free-text entries stay as rows.
+      // Only real recipes are heroes ("להתחיל לבשל"); rendered in its own chronological place among the 5 meals.
       const cookable = f => f.recipe && !isFreeformSlot(f.recipe);
       let hero = null;
       if (plannerSelectedDay === todayIdx) {
@@ -6253,80 +6809,112 @@
 
       let html = '';
       if (filledOnly.length === 0) {
-        // Empty day: a friendly note + a general tip instead of just empty slots
-        html += emptyStateHtml({
-          iconName: 'calendar',
-          title: plannerSelectedDay === todayIdx ? 'עוד אין ארוחות להיום' : `עוד אין ארוחות ליום ${day}`,
-          text: 'אפשר לשבץ מנה בכל אחת מהארוחות למטה, או לספר לשף מה אכלת.',
-          compact: true
-        }) + tipBubbleHtml(generalTipText(plannerSelectedDay));
-      }
-      if (hero) {
-        const r = hero.recipe;
-        const safeId = escapeHtml(r.id || r.recipeId || '');
-        html += `
-          <article class="hero-meal ${isEaten(day, hero.meal) ? 'eaten' : ''}" onclick="openRecipeDetails('${safeId}')">
-            <div class="hero-meal-img">
-              <img src="${escapeHtml(getSmartRecipeImage(r))}" alt="" onerror="this.onerror=null; this.src='${PLANNER_FALLBACK_IMG}'">
-              <span class="hero-meal-chip">${escapeHtml(hero.meal)}</span>
-            </div>
-            <div class="hero-meal-body">
-              <h3 class="hero-meal-title">${escapeHtml(r.title)}</h3>
-              <div class="meal-meta">${plannerMealMeta(r)}</div>
-            </div>
-            ${tipBubbleHtml(recipeTip(r), { tail: true })}
-            <div class="hero-meal-buttons">
-              <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); openRecipeDetails('${safeId}')">להתחיל לבשל</button>
-              ${plannerEatButton(day, hero.meal, r.title, { hero: true })}
-              ${plannerDateButton(day, hero.meal, r.title)}
-              <button type="button" class="btn btn-outline" onclick="event.stopPropagation(); openRecipeChooser('${escapeHtml(day)}', '${escapeHtml(hero.meal)}')">החלפה</button>
-              <button type="button" class="icon-btn danger" aria-label="הסרת ${escapeHtml(r.title)}" title="הסרה" onclick="event.stopPropagation(); removeSlot('${escapeHtml(day)}', '${escapeHtml(hero.meal)}')">${PLANNER_ICONS.close}</button>
-            </div>
-          </article>
-        `;
+        const emptyTitle = plannerSelectedDay === todayIdx
+          ? 'עוד אין ארוחות להיום — בחרי ארוחה למטה או ספרי לשף מה אכלת.'
+          : `עוד אין ארוחות ליום ${day} — בחרי ארוחה למטה.`;
+        html += `<p class="planner-empty-note">${escapeHtml(emptyTitle)}</p>`;
       }
 
-      html += filled.filter(f => f !== hero).map(({ meal, recipe }) => {
+      html += filled.map(entry => {
+        const { meal, recipe } = entry;
         const safeDay = escapeHtml(day);
         const safeMeal = escapeHtml(meal);
+        const tone = categoryTone(meal);
+
         if (!recipe) {
           return `
             <button type="button" class="meal-row empty" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
               <span class="meal-row-label">${safeMeal}</span>
-              <span class="meal-row-add">+ מנה או מה אכלתי</span>
+              <span class="meal-row-add">+ הוספה</span>
             </button>
           `;
         }
+
+        const eaten = isEaten(day, meal);
+
+        if (entry === hero) {
+          const r = recipe;
+          const safeId = escapeHtml(r.id || r.recipeId || '');
+          const safeTitle = escapeHtml(r.title);
+          const fallbackImg = escapeHtml(recipeTileImage(r));
+          const heroBadge = eaten ? 'נאכל' : (plannerSelectedDay === todayIdx ? 'הבאה' : '');
+          return `
+            <article class="meal-card hero-meal ${eaten ? 'eaten' : ''}" data-tone="${tone}" onclick="openRecipeDetails('${safeId}')">
+              <div class="card-tab">
+                <span class="card-tab-dot" aria-hidden="true"></span>
+                <span>${safeMeal}</span>
+                ${heroBadge ? `<span class="card-tab-badge">${heroBadge}</span>` : ''}
+              </div>
+              <div class="hero-meal-head">
+                ${plannerDateButton(day, meal, r.title)}
+                <button type="button" class="icon-btn" aria-label="החלפת ${safeTitle}" title="החלפה" onclick="event.stopPropagation(); openRecipeChooser('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.swap}</button>
+                <button type="button" class="icon-btn danger" aria-label="הסרת ${safeTitle}" title="הסרה" onclick="event.stopPropagation(); removeSlot('${safeDay}', '${safeMeal}')">${PLANNER_ICONS.close}</button>
+              </div>
+              <div class="meal-card-top">
+                <div class="meal-card-info">
+                  <h3 class="hero-meal-title">${safeTitle}</h3>
+                  <div class="meal-meta">${plannerMealMeta(r)}</div>
+                </div>
+                <img class="meal-tile" src="${escapeHtml(getSmartRecipeImage(r))}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
+              </div>
+              ${tipBubbleHtml(recipeTip(r))}
+              <div class="hero-meal-buttons">
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); openRecipeDetails('${safeId}')">להתחיל לבשל</button>
+                ${plannerEatButton(day, meal, r.title, { hero: true })}
+              </div>
+            </article>
+          `;
+        }
+
         if (isFreeformSlot(recipe)) {
           const safeTitle = escapeHtml(recipe.title);
           const itemsText = freeformItemsSummary(recipe);
           return `
-            <div class="meal-row ${isEaten(day, meal) ? 'eaten' : ''}" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
-              <span class="meal-row-icon" aria-hidden="true">${freeformIcon(recipe)}</span>
-              <div class="meal-row-info">
-                <span class="meal-row-label">${safeMeal}<span class="ff-badge">${freeformBadge(recipe)}</span></span>
-                <span class="meal-row-title" title="${safeTitle}">${safeTitle}</span>
-                ${itemsText ? `<span class="meal-row-items" title="${escapeHtml(itemsText)}">${escapeHtml(itemsText)}</span>` : ''}
-                <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
+            <article class="meal-card meal-row ${eaten ? 'eaten' : ''}" data-tone="${tone}" onclick="openRecipeChooser('${safeDay}', '${safeMeal}')">
+              <div class="card-tab">
+                <span class="card-tab-dot" aria-hidden="true"></span>
+                <span>${safeMeal}</span>
+                ${eaten ? '<span class="card-tab-badge">נאכל</span>' : ''}
+                <span class="ff-badge">${freeformBadge(recipe)}</span>
+              </div>
+              <div class="meal-card-top">
+                <div class="meal-card-info">
+                  <div class="meal-row-title" title="${safeTitle}">${safeTitle}</div>
+                  ${itemsText ? `<span class="meal-row-items" title="${escapeHtml(itemsText)}">${escapeHtml(itemsText)}</span>` : ''}
+                  <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
+                </div>
+                <span class="meal-row-icon" aria-hidden="true">${freeformIcon(recipe)}</span>
               </div>
               ${plannerMealActions(day, meal, recipe.title, { freeform: true })}
-            </div>
+            </article>
           `;
         }
+
         const safeId = escapeHtml(recipe.id || recipe.recipeId || '');
         const safeTitle = escapeHtml(recipe.title);
+        const fallbackImg = escapeHtml(recipeTileImage(recipe));
         return `
-          <div class="meal-row ${isEaten(day, meal) ? 'eaten' : ''}" onclick="openRecipeDetails('${safeId}')">
-            <img class="meal-row-thumb" src="${escapeHtml(getSmartRecipeImage(recipe))}" alt="" onerror="this.onerror=null; this.src='${PLANNER_FALLBACK_IMG}'">
-            <div class="meal-row-info">
-              <span class="meal-row-label">${safeMeal}</span>
-              <span class="meal-row-title" title="${safeTitle}">${safeTitle}</span>
-              <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
+          <article class="meal-card meal-row ${eaten ? 'eaten' : ''}" data-tone="${tone}" onclick="openRecipeDetails('${safeId}')">
+            <div class="card-tab">
+              <span class="card-tab-dot" aria-hidden="true"></span>
+              <span>${safeMeal}</span>
+              ${eaten ? '<span class="card-tab-badge">נאכל</span>' : ''}
+            </div>
+            <div class="meal-card-top">
+              <div class="meal-card-info">
+                <div class="meal-row-title" title="${safeTitle}">${safeTitle}</div>
+                <span class="meal-row-meta">${escapeHtml(mealMetaLine(recipe))}</span>
+              </div>
+              <img class="meal-tile" src="${escapeHtml(getSmartRecipeImage(recipe))}" alt="" onerror="this.onerror=null; this.src='${fallbackImg}'">
             </div>
             ${plannerMealActions(day, meal, recipe.title)}
-          </div>
+          </article>
         `;
       }).join('');
+
+      if (filledOnly.length === 0) {
+        html += tipBubbleHtml(generalTipText(plannerSelectedDay));
+      }
 
       dayView.innerHTML = html;
       doneLoading(dayView);
@@ -6465,7 +7053,7 @@
             const openJs = freeform ? `openRecipeChooser('${safeDay}', '${safeMeal}')` : `openRecipeDetails('${safeId}')`;
             const thumb = freeform
               ? `<span class="slot-thumb ff-thumb" aria-hidden="true">${freeformIcon(recipe)}</span>`
-              : `<img class="slot-thumb" src="${escapeHtml(getSmartRecipeImage(recipe))}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">`;
+              : `<img class="slot-thumb" src="${escapeHtml(getSmartRecipeImage(recipe))}" alt="" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(recipe))}'">`;
 
             return `
               <div class="meal-slot filled" style="cursor: pointer;" onclick="${openJs}">
@@ -6680,12 +7268,14 @@
           : `${canCombo ? `<button class="btn btn-outline btn-sm" title="שילוב עם מנות אחרות, עם כמות" aria-label="הוספת ${safeTitle} לארוחה משולבת" onclick="startComboWithRecipe('${safeId}')">+ לארוחה</button>` : ''}
              <button class="btn btn-primary btn-sm" onclick="selectRecipeForActiveSlot('${safeId}')">בחירה</button>`;
         const unit = servingUnitOf(r);
+        const prepMins = Number(r.prep_time_minutes) || 0;
+        const fallbackImg = escapeHtml(recipeTileImage(r));
         return `
         <div class="choose-row">
-          <img src="${escapeHtml(img)}" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border);" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800'">
+          <img src="${escapeHtml(img)}" alt="" style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border);" onerror="this.onerror=null; this.src='${fallbackImg}'">
           <div style="flex-grow: 1; min-width: 0;">
             <div style="font-weight: 700; font-size: var(--text-base); color: var(--text);">${safeTitle}</div>
-            <div style="font-size: var(--text-sm); color: var(--text-muted);"><svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${r.prep_time_minutes} דק' | ${escapeHtml(mealMetaLine(r))}${unit !== 'מנה' ? ` <small>(לכל ${escapeHtml(unit)})</small>` : ''}</div>
+            <div style="font-size: var(--text-sm); color: var(--text-muted);">${prepMins ? `<svg class=icon aria-hidden=true><use href=#i-timer></use></svg> ${prepMins} דק' | ` : ''}${escapeHtml(mealMetaLine(r))}${unit !== 'מנה' ? ` <small>(לכל ${escapeHtml(unit)})</small>` : ''}</div>
           </div>
           <div class="choose-row-actions">${buttons}</div>
         </div>
@@ -8257,7 +8847,7 @@ ${FREEFORM_RULES}${myFoodsPrompt()}
           const r = s.recipe;
           return `
             <div class="chef-suggest">
-              <img src="${escapeHtml(getSmartRecipeImage(r))}" alt="" onerror="this.onerror=null; this.src='${PLANNER_FALLBACK_IMG}'">
+              <img src="${escapeHtml(getSmartRecipeImage(r))}" alt="" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(r))}'">
               <div class="chef-suggest-info">
                 <span class="chef-suggest-title">${escapeHtml(r.title)}</span>
                 <span class="chef-suggest-why">${escapeHtml([s.why, `${Number(r.calories) || 0} קל׳ · ${Number(r.protein_grams) || 0} ג׳ חלבון`].filter(Boolean).join(' · '))}</span>
@@ -8561,29 +9151,21 @@ ${FREEFORM_RULES}${myFoodsPrompt()}
       renderGalleryCategories();
     }
 
-    /** Up to three pictures for a tile, the user's own photos and imported pictures first. */
-    function tileImages(recipes) {
-      const imgs = recipes.map(r => getSmartRecipeImage(r));
-      const real = imgs.filter(src => !src.startsWith('data:'));
-      const generated = imgs.filter(src => src.startsWith('data:'));
-      return [...real, ...generated].slice(0, 3);
-    }
-
     function renderGalleryCategories() {
       const box = document.getElementById('categoryTiles');
       if (!box) return;
       const ctx = finderCtx();
       const tile = (name, label, onclick, recipes) => {
-        const imgs = tileImages(recipes);
-        const collage = imgs.length === 0
-          ? `<div class="tile-collage empty">${icon(RF.CATEGORY_ICONS[name] || 'folder')}</div>`
-          : `<div class="tile-collage ${imgs.length === 1 ? 'one' : imgs.length === 2 ? 'two' : ''}">${imgs.map(src => `<img src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.onerror=null; this.style.visibility='hidden'">`).join('')}</div>`;
         const n = recipes.length;
+        const tone = categoryTone(name || label);
+        const ic = icon(RF.CATEGORY_ICONS[name] || 'folder');
         return `
           <button type="button" class="category-tile ${n ? '' : 'is-empty'}" onclick="${onclick}">
-            ${collage}
-            <span class="tile-name">${escapeHtml(label)}</span>
-            <span class="tile-count">${n === 0 ? 'עוד אין' : n === 1 ? 'מתכון אחד' : `${n} מתכונים`}</span>
+            <span class="cat-left">
+              <span class="cat-marker" data-tone="${tone}" aria-hidden="true">${ic}</span>
+              <span class="tile-name">${escapeHtml(label)}</span>
+            </span>
+            <span class="tile-count">${n}</span>
           </button>`;
       };
       const categories = getCategories();
@@ -8684,19 +9266,25 @@ ${FREEFORM_RULES}${myFoodsPrompt()}
         const safeId = escapeHtml(r.id);
         const safeDesc = escapeHtml(r.description || '');
         const time = Number(r.prep_time_minutes) || 0;
+        const cat = getRecipeCategories(r)[0] || String(r.category || '').trim();
+        const tone = categoryTone(cat || r.title);
+        const pantryHtml = pantryLineHtml(r, pantry);
         return `
-          <div class="recipe-card" role="link" tabindex="0" onclick="openRecipeDetails('${safeId}')" onkeydown="if (event.key === 'Enter') openRecipeDetails('${safeId}')">
-            <img class="recipe-img" src="${escapeHtml(getSmartRecipeImage(r))}" alt="" loading="lazy" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(r))}'">
-            <div class="recipe-body">
-              <div class="recipe-title">${escapeHtml(r.title)}</div>
-              ${safeDesc ? `<div class="recipe-desc">${safeDesc}</div>` : ''}
-              <div class="recipe-meta">
-                ${time ? `<span>${icon('timer')} ${time} דק'</span>` : ''}
-                <span>${icon('gauge')} ${escapeHtml(RF.normalizeDifficulty(r.difficulty))}</span>
-                ${Number(r.protein_grams) ? `<span>${icon('dumbbell')} ${escapeHtml(r.protein_grams)} ג' חלבון</span>` : ''}
+          <div class="recipe-card${cat ? ' has-tab' : ''}" data-tone="${tone}" role="link" tabindex="0" onclick="openRecipeDetails('${safeId}')" onkeydown="if (event.key === 'Enter') openRecipeDetails('${safeId}')">
+            ${cat ? `<div class="card-tab"><span class="card-tab-dot" aria-hidden="true"></span><span>${escapeHtml(cat)}</span></div>` : ''}
+            <div class="recipe-card-main">
+              <img class="recipe-img" src="${escapeHtml(getSmartRecipeImage(r))}" alt="" loading="lazy" onerror="this.onerror=null; this.src='${escapeHtml(recipeTileImage(r))}'">
+              <div class="recipe-body">
+                <div class="recipe-title">${escapeHtml(r.title)}</div>
+                ${safeDesc ? `<div class="recipe-desc">${safeDesc}</div>` : ''}
+                <div class="recipe-meta">
+                  ${time ? `<span>${icon('timer')} ${time} דק'</span>` : ''}
+                  <span>${icon('gauge')} ${escapeHtml(RF.normalizeDifficulty(r.difficulty))}</span>
+                  ${Number(r.protein_grams) ? `<span>${icon('dumbbell')} ${escapeHtml(r.protein_grams)} ג' חלבון</span>` : ''}
+                </div>
               </div>
-              ${pantryLineHtml(r, pantry)}
             </div>
+            ${pantryHtml ? `<div class="recipe-card-pantry">${pantryHtml}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -8980,13 +9568,13 @@ ${FREEFORM_RULES}${myFoodsPrompt()}
       const ingListEl = document.getElementById('detailIngredientsList');
       const ings = getRecipeIngredients(currentDetailRecipe);
       if (!ings.length) {
-        ingListEl.innerHTML = '<li style="color: var(--text-muted); font-size: var(--text-sm);">אין פירוט מצרכים למתכון זה.</li>';
+        ingListEl.innerHTML = '<li class="detail-ing-empty">אין פירוט מצרכים למתכון זה.</li>';
         return;
       }
       ingListEl.innerHTML = ings.map((ing, idx) => `
-        <li style="display: flex; align-items: center; gap: var(--space-md); padding: var(--space-xs) var(--space-md); min-height: 48px; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: var(--text-base);">
-          <input type="checkbox" id="detail_ing_${idx}" style="width: 22px; height: 22px; flex-shrink: 0; cursor: pointer; accent-color: var(--primary);">
-          <label for="detail_ing_${idx}" style="cursor: pointer; flex: 1; padding: var(--space-md) 0; user-select: none;">${escapeHtml(window.CookMode.scaleIngredient(ing, detailFactor))}</label>
+        <li>
+          <input type="checkbox" id="detail_ing_${idx}">
+          <label for="detail_ing_${idx}">${escapeHtml(window.CookMode.scaleIngredient(ing, detailFactor))}</label>
         </li>`).join('');
     }
 
@@ -9339,13 +9927,22 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       currentDetailRecipe = recipe;
 
       document.getElementById('detailTitle').textContent = recipe.title;
-      document.getElementById('detailSubtitle').textContent = (recipe.category ? recipe.category + ' • ' : '') + (recipe.appliance || '');
+      const subtitleText = [recipe.category, recipe.appliance].filter(Boolean).join(' • ');
+      const subEl = document.getElementById('detailSubtitle');
+      subEl.textContent = subtitleText;
+      subEl.hidden = !subtitleText;
       const detailImg = getSmartRecipeImage(recipe);
       const imgEl = document.getElementById('detailImg');
       imgEl.onerror = function() { this.onerror = null; this.src = recipeTileImage(recipe); };
       imgEl.src = detailImg;
-      document.getElementById('detailDesc').textContent = recipe.description || 'ללא תיאור נוסף';
-      document.getElementById('detailTime').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-timer></use></svg> <b>${recipe.prep_time_minutes || 0}</b> דק'`;
+      const descEl = document.getElementById('detailDesc');
+      const descText = String(recipe.description || '').trim();
+      descEl.textContent = descText;
+      descEl.hidden = !descText;
+      const timeEl = document.getElementById('detailTime');
+      const prepMins = Number(recipe.prep_time_minutes) || 0;
+      timeEl.hidden = !prepMins;
+      timeEl.innerHTML = prepMins ? `<svg class=icon aria-hidden=true><use href=#i-timer></use></svg> <b>${prepMins}</b> דק'` : '';
       document.getElementById('detailCalories').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-flame></use></svg> <b>${recipe.calories || 0}</b> קל'`;
       document.getElementById('detailProtein').innerHTML = `<svg class=icon aria-hidden=true><use href=#i-dumbbell></use></svg> <b>${recipe.protein_grams || 0}g</b> חלבון`;
       const knownOrQ = (key) => FoodLog.optNum(recipe[key]) === null ? '?' : FoodLog.formatValue(key, recipe[key]);
@@ -9362,7 +9959,7 @@ ${typeof CHEF_PROFILE !== 'undefined' ? CHEF_PROFILE : ''}
       renderDetailIngredients();
       renderDetailSteps();
       const detailTipEl = document.getElementById('detailTip');
-      if (detailTipEl) detailTipEl.innerHTML = tipBubbleHtml(recipeTip(recipe), { label: 'טיפ למתכון הזה' });
+      if (detailTipEl) detailTipEl.innerHTML = tipBubbleHtml(recipeTip(recipe), { label: 'טיפ' });
 
       renderDetailTags(recipe);
       renderDetailCategories();
