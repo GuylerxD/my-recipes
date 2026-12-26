@@ -4,7 +4,7 @@
     <clipPath id="mochi-head"><path d="M44 140C44 98 78 78 120 78s76 20 76 62c0 40-34 62-76 62s-76-22-76-62z"/></clipPath>
     <clipPath id="mochi-neck"><path d="M84 182h72l12 52q-48 10-96 0z"/></clipPath>
   </defs>
-  <g stroke="#2F2624" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="#2F2624" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     <!-- Neck, white bib, collar with its ring -->
     <path d="M84 182h72l12 52q-48 10-96 0z" fill="#423D40"/>
     <path d="M98 190h44l8 50H90z" fill="#FFFDF9" stroke="none" clip-path="url(#mochi-neck)"/>
@@ -38,8 +38,8 @@
       <circle cx="77" cy="156" r="2.6" fill="#FFF"/>
       <circle cx="153" cy="156" r="2.6" fill="#FFF"/>
       <!-- Cheeks -->
-      <ellipse cx="66" cy="177" rx="11" ry="6.5" fill="#F3B5A6" opacity=".75"/>
-      <ellipse cx="174" cy="177" rx="11" ry="6.5" fill="#F3B5A6" opacity=".75"/>
+      <ellipse cx="71" cy="176" rx="11" ry="6.5" fill="#F3B5A6" opacity=".75"/>
+      <ellipse cx="169" cy="176" rx="11" ry="6.5" fill="#F3B5A6" opacity=".75"/>
       <!-- Nose -->
       <path d="M109 163q11-7 22 0c1 6-6 12-11 12s-12-6-11-12z" fill="#2A1A16"/>
       <ellipse cx="116" cy="164.500" rx="3.500" ry="1.700" fill="#FFF" opacity=".55"/>
